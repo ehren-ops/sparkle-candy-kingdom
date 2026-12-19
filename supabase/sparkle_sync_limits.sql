@@ -335,3 +335,30 @@ alter function sparkle.over(text, text, interval, int) set search_path = '';
 alter function sparkle.check_player(text, text, text) set search_path = '';
 alter function sparkle.purge_inactive() set search_path = '';
 alter function sparkle.status_json(uuid) set search_path = '';
+
+-- Refunds and cancellations (applied after the sync migration)
+create table if not exists sparkle.stripe_events (
+  id text primary key, type text not null, customer text, note text, at timestamptz not null default now());
+alter table sparkle.stripe_events enable row level security;
+revoke all on sparkle.stripe_events from public, anon, authenticated;
+create or replace function public.sparkle_event_seen(p_id text)
+returns boolean language sql security definer set search_path = '' as $$
+  select exists (select 1 from sparkle.stripe_events where id = p_id) $$;
+create or replace function public.sparkle_event_log(p_id text, p_type text, p_customer text, p_note text)
+returns void language sql security definer set search_path = '' as $$
+  insert into sparkle.stripe_events(id, type, customer, note) values (p_id, p_type, p_customer, p_note) on conflict (id) do nothing $$;
+create or replace function public.sparkle_end_access(p_customer text, p_until timestamptz)
+returns int language plpgsql security definer set search_path = '' as $$
+declare n int;
+begin
+  update sparkle.billing set paid_until = least(coalesce(paid_until, p_until), p_until), updated_at = now()
+   where customer = p_customer and (paid_until is null or paid_until > p_until);
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.sparkle_event_seen(text) from public, anon, authenticated;
+revoke all on function public.sparkle_event_log(text, text, text, text) from public, anon, authenticated;
+revoke all on function public.sparkle_end_access(text, timestamptz) from public, anon, authenticated;
+grant execute on function public.sparkle_event_seen(text) to service_role;
+grant execute on function public.sparkle_event_log(text, text, text, text) to service_role;
+grant execute on function public.sparkle_end_access(text, timestamptz) to service_role;

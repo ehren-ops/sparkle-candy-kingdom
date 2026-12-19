@@ -11,10 +11,17 @@ Plans: $2.99 per month, or $30 for a full year paid up front. Free plan: Garden 
 3. For each product, create a Payment Link. Turn on email collection. After payment, redirect to https://ehren-ops.github.io/sparkle-candy-kingdom/
 4. Developers, Webhooks, add endpoint:
    `https://szsgxlbvleviuzobhuty.supabase.co/functions/v1/sparkle-stripe`
-   Events: `checkout.session.completed` and `invoice.paid`. Copy the signing secret (starts with `whsec_`).
+   Events: `checkout.session.completed`, `invoice.paid`, `charge.refunded`, `customer.subscription.deleted` and `charge.dispute.created`. Copy the signing secret (starts with `whsec_`).
 5. Supabase dashboard, Edge Functions, Secrets: add `STRIPE_WEBHOOK_SECRET` with that value.
 6. In `index.html` set `const PAY={month:'<monthly link>',year:'<yearly link>'};` and push.
 7. Test with a Stripe test card (4242 4242 4242 4242), then repeat in live mode with live links, a live webhook and its own secret.
+
+Refunds, cancellations and disputes:
+- A full refund ends paid access right away. A partial refund changes nothing.
+- A cancel at the end of the period keeps access to the end of what they paid for. An immediate cancel ends access then.
+- A dispute (chargeback) is written to `sparkle.stripe_events` with a note. Stripe does not say which customer it was, so open the charge in Stripe, then end access by hand if you want: `select public.sparkle_end_access('cus_xxx', now())`.
+- Every Stripe event id is recorded in `sparkle.stripe_events`, so a retry never applies twice. Read it with `select * from sparkle.stripe_events order by at desc`.
+- Stripe's own money side (the refund itself, fees, tax) is done in the Stripe dashboard.
 
 Customers cancel from the Stripe receipt email or a Customer Portal link (Stripe, Settings, Billing, Customer portal). Access runs to the end of the paid period plus 2 days.
 
