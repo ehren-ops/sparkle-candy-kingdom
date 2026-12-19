@@ -152,3 +152,10 @@ grant execute on function public.sparkle_link_customer(text, uuid) to service_ro
 grant execute on function public.sparkle_apply_invoice(text, timestamptz, text) to service_role;
 revoke all on function sparkle.check_player(text, text) from public, anon, authenticated;
 revoke all on function sparkle.status_json(uuid) from public, anon, authenticated;
+
+-- Promo codes can end on a fixed date instead of N days after redeeming.
+-- Example, free for everyone who redeems before the end of December 2026 (midnight Mountain time):
+--   insert into sparkle.promos(code, days, max_uses, expires_at, fixed_until, note)
+--   values ('XMAS2026', 0, 100000, timestamptz '2027-01-01 07:00:00+00', timestamptz '2027-01-01 07:00:00+00', 'December free access');
+alter table sparkle.promos add column if not exists fixed_until timestamptz;
+-- sparkle_redeem uses fixed_until when set (see the live function).
