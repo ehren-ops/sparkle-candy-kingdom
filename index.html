@@ -763,7 +763,17 @@ const prizeOf=i=>{const p=T().prizes[i%12];return [drawn()?badge(i):p[0],(i>=12?
 function badge(i){const c=['#ff5fa8','#7d4fd6','#3fa2ff','#3cc98b','#ff9a3c','#ffd23f'][i%6];return svg('<path d="M20 40L12 62L26 56L32 62L38 56L52 62L44 40Z" fill="#ff5d6c"/><circle cx="32" cy="28" r="24" fill="'+c+'"/><circle cx="32" cy="28" r="18" fill="#ffffff55"/><polygon points="32,12 36.5,23 48,24 39,31.5 42,43 32,36.5 22,43 25,31.5 16,24 27.5,23" fill="#fff"/>');}
 
 /* ---------- hand drawn pictures for words with no emoji ---------- */
-const svg=i=>'<svg class="svgp" viewBox="0 0 64 64" aria-hidden="true">'+i+'</svg>';
+/* Drawings get a thin plum edge: the first layer is the same art with strokes recoloured and widened, the second is the art itself. */
+const EDGE_C='#4a2a73',EDGE_W=2.4;
+const svg=inner=>{
+  const under=inner.replace(/<(path|circle|ellipse|rect|polygon|line|polyline)\b[^>]*?\/?>/g,t=>{
+    const m=/stroke-width="([\d.]+)"/.exec(t);
+    if(/\bstroke="/.test(t)&&(m?+m[1]:1)>=3.5){
+      t=t.replace(/stroke-width="([\d.]+)"/,(x,n)=>'stroke-width="'+(+n+EDGE_W).toFixed(2)+'"').replace(/stroke="[^"]*"/,'stroke="'+EDGE_C+'"');
+    }
+    return t;});
+  return '<svg class="svgp" viewBox="0 0 64 64" aria-hidden="true" shape-rendering="geometricPrecision"><g stroke="'+EDGE_C+'" stroke-width="'+EDGE_W+'" stroke-linejoin="round" stroke-linecap="round" opacity=".85">'+under+'</g>'+inner+'</svg>';
+};
 const ART={
  mop:svg('<line x1="46" y1="6" x2="28" y2="40" stroke="#b9772f" stroke-width="5" stroke-linecap="round"/><path d="M14 44Q27 36 40 44L44 60H10Z" fill="#ff8ac4"/><path d="M18 46V58M26 44V58M34 44V58M40 48V58" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'),
  rug:svg('<rect x="8" y="18" width="48" height="28" rx="6" fill="#7d4fd6"/><rect x="14" y="24" width="36" height="16" rx="4" fill="#ff8ac4"/><circle cx="32" cy="32" r="5" fill="#ffd23f"/><path d="M8 24H3M8 32H3M8 40H3M56 24h5M56 32h5M56 40h5" stroke="#b992ff" stroke-width="3" stroke-linecap="round"/>'),
