@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sparkle">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="claude:search" content="A colorful learning game for a preschooler with a princess and unicorn theme, plus a switchable boy mode with trucks, dinosaurs and tools. It has a reading world (letter sounds, building words from three to five letters, matching words to pictures) and a math world (counting, matching amounts, adding, taking away, number order). Five gardens raise the difficulty. Correct answers earn treasures, fireworks and milestone prizes, with several background music tunes. Based on Montessori sound and number methods.">
+<meta name="claude:search" content="A colorful learning game for a preschooler with a princess and unicorn theme, plus a switchable boy mode with trucks, dinosaurs and tools. It has a reading world (letter sounds, building words from three to five letters, matching words to pictures) and a math world (counting, matching amounts, adding, taking away, number order). Five gardens raise the difficulty. Correct answers earn stars earned each round, a castle that builds piece by piece, skill badges and a parent progress report, with several background music tunes. Based on Montessori sound and number methods.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Layout idea: one screen at a time, every screen scales to fit with no scrolling. Pink consonants, blue vowels, green letter teams. Boy mode swaps the palette. */
@@ -100,7 +100,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
       <button class="door d2" data-go="math"><span class="ico" aria-hidden="true">🌷</span><span class="dn">Number Garden</span><small>Counting and math</small></button>
       <button class="door d3" data-go="helpers"><span class="ico" aria-hidden="true">🧺</span><span class="dn">Little Helpers</span><small>Everyday skills</small></button>
     </div>
-    <div class="menubtns"><button class="prizebtn" id="toPrizes"><span data-ic="trophy">🏆</span> My Prizes</button><button class="prizebtn gbtn" id="grownBtn">For grown-ups</button></div>
+    <div class="menubtns"><button class="prizebtn" id="toPrizes"><span data-ic="trophy">🏆</span> Trophy Case</button><button class="prizebtn gbtn" id="grownBtn">For grown-ups</button></div>
   </div></section>
 
   <style>
@@ -258,13 +258,15 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
   #done .giant{font-size:clamp(100px,34vw,190px);line-height:1;animation:cast 1.2s}
   #done h2,#prizes h2{margin:0;font-size:clamp(30px,9vw,48px);color:var(--purple);text-shadow:0 3px 0 #fff;text-wrap:balance}
   #done p{margin:0;font-size:clamp(18px,5vw,24px);font-weight:500}
+  #done .rc{display:block;margin:3px 0}
+  #done .giant .svgp{width:1em;height:1em}
   .btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
   .btn{border:0;border-radius:999px;padding:12px 30px;font-size:clamp(22px,6vw,28px);font-weight:700;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.16);min-height:56px}
   .btn.p{background:var(--pink)}
   .btn.q{background:var(--purple)}
   </style>
   <section id="done" class="screen" hidden><div class="inner">
-    <div class="giant" id="giant" aria-hidden="true">👑</div>
+    <div class="giant" id="giant" aria-hidden="true"></div>
     <h2 id="doneH">You did it!</h2>
     <p id="doneP"></p>
     <div class="btns"><button class="btn p" id="again">Play again</button><button class="btn q" id="toMenu">Menu</button><button class="btn q" id="doneUnlock" hidden>Unlock all gardens</button></div>
@@ -292,6 +294,15 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
   .pz .pn{font-size:clamp(11px,3vw,14px);font-weight:600;line-height:1.1}
   .pz.on{opacity:1;background:#fff;box-shadow:0 4px 0 var(--lilac)}
   .pz.on .pe{filter:none}
+  .pz.next{opacity:.9;outline:3px dashed var(--purple);outline-offset:-3px}
+  #prizes .sech{margin:8px 0 0;font-size:clamp(20px,5.4vw,26px);color:var(--purple)}
+  #prizes .fine2{font-size:14px;opacity:.85}
+  .bdgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+  .bd{background:#fff;border-radius:20px;box-shadow:0 4px 0 var(--lilac);padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;height:112px;justify-content:center;text-align:center}
+  .bd .bm{font-size:38px;line-height:1;width:1em;height:1em;display:grid;place-items:center}
+  .bd .bm .svgp{width:1em;height:1em}
+  .bd .bn{font-size:14px;font-weight:700;line-height:1.1}
+  .bd .bt{font-size:12px;font-weight:500;opacity:.8;line-height:1.15}
 
   #prizes{overflow-y:auto;-webkit-overflow-scrolling:touch}
   .screen#prizes .inner{justify-content:flex-start;flex:none}
@@ -321,7 +332,11 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <h2>Trophy Case</h2>
     <p id="pinfo"></p>
     <div class="meter"><i id="pbar" style="width:0"></i></div>
+    <h3 class="sech" id="buildH">My Castle</h3>
     <div class="pgrid" id="pgrid"></div>
+    <h3 class="sech">Skill badges</h3>
+    <p class="fine2" id="bdInfo"></p>
+    <div class="bdgrid" id="bdgrid"></div>
     <div id="stats"></div>
   </div></section>
 </div>
@@ -400,7 +415,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <div class="btns"><button class="btn p" id="svSave">Save</button><button class="btn q" id="svLoad">Load</button></div>
     <div class="btns"><button class="btn small2" id="svClose">Close</button><button class="btn small2" id="svForget" hidden>Forget on this device</button></div>
     <div class="btns"><button class="btn small2 danger" id="svDelete">Delete this family profile</button></div>
-    <p class="vnote">Saves treasures, prizes, gardens and the progress report. Recorded voices stay on the device. To delete, type the name and code, then tap Delete.</p>
+    <p class="vnote">Saves stars, castle pieces, badges, gardens and the progress report. Recorded voices stay on the device. To delete, type the name and code, then tap Delete.</p>
     <p class="legalrow"><a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> &middot; <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
   </div>
 </div>
@@ -439,19 +454,19 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <h2>For grown-ups</h2>
     <div class="gtext">
       <p>Reading follows the Montessori order: I Spy sound games and sandpaper letters, then building words with a moveable alphabet (pink consonants, blue vowels, green letter teams), object boxes, reading words, command cards and flag words. Math follows number rods, sandpaper numerals, spindle boxes with zero, counting, even and odd, golden bead tens and ones, the bead snake, then adding and taking away. Little Helpers covers matching, pouring, sorting and sequencing.</p><p>Words and numbers come from a pool of over 150 words and rotate so the same ones do not repeat back to back. In settings, My voice lets you record your own sounds and numbers (turn Voice on to hear them).</p>
-      <p>Each round has 5 questions and 5 hearts. When all hearts are used the round restarts (treasures stay). The gear button has switches for music, effects, voice, restart and theme. A prize arrives at every treasure milestone.</p>
+      <p>Each round has 5 questions and 5 hearts. When all hearts are used the round restarts (stars stay). The gear button has switches for music, effects, voice, restart and theme. Each finished round earns a star, or two for a round with no mistakes. Stars build a castle piece by piece, and rounds with no mistakes earn Bronze, Silver and Gold skill badges for each game.</p>
       <p>Spoken sounds come from your device voice and are approximate. Say the real sounds yourself when you can (mmm, sss).</p>
     </div>
     <div class="btns"><button class="btn p" id="grownClose">Got it</button></div>
   </div>
 </div>
-<div class="modal" id="prize" hidden role="dialog" aria-label="New prize">
+<div class="modal" id="prize" hidden role="dialog" aria-label="New castle piece">
   <div class="sheet" id="sheetP">
     <div class="pe" id="prizeE">👑</div>
-    <h2>New prize!</h2>
+    <h2>New piece!</h2>
     <p id="prizeN"></p>
     <p id="prizeC"></p>
-    <button class="btn p" id="prizeOk">Hooray!</button>
+    <button class="btn p" id="prizeOk">Nice!</button>
   </div>
 </div>
 
@@ -732,7 +747,7 @@ const TH={
   doors:{reading:['📖','Reading Castle'],math:['🌷','Number Garden'],helpers:['🧺','Little Helpers']},
   games:{stars:['⭐','Sound Stars'],spell:['🪄','Spell Magic'],wizard:['🧙','Word Wizard'],count:['🦄','Count the Sparkles'],basket:['🧺','Which Basket?'],give:['👑','Fill the Tray'],add:['✨','Magic Adding'],minus:['🫧','Take Away'],order:['🌈','Rainbow Path'],ispy:['👀','I Spy'],sand:['✋','Sand Letters'],objbox:['🎁','Object Box'],command:['📜','Read and Do'],sight:['🚩','Flag Words'],rods:['📏','Number Rods'],spindle:['📦','Spindle Box'],sandnum:['✋','Sand Numbers'],evenodd:['👯','Even or Odd'],beads:['🟡','Golden Beads'],snake:['🐍','Bead Snake'],socks:['🧦','Sock Match'],pour:['🫖','Tea Party Pour'],sortit:['🧺','Sort It Out'],routine:['🔢','First, Next, Last']},
   d:{obj:['star','heart','gem','crown','flower','rainbow'],rew:['crown','gem','star','heart','flower','rainbow'],empty:'star',mascot:'unicorn',hero:['crown','castle','crown'],jar:'gem',sky:['star','heart','gem','flower'],doors:{reading:'book',math:'flower',helpers:'basket'},games:{stars:'star',spell:'wand',wizard:'book',count:'heart',basket:'basket',give:'crown',add:'flower',minus:'gem',order:'rainbow',ispy:'owl',sand:'hand',objbox:'gift',command:'book',sight:'flag',rods:'rainbow',spindle:'box',sandnum:'hand',evenodd:'heart',beads:'sun',snake:'snake',socks:'sock',pour:'cup',sortit:'basket',routine:'clock'},wand:'wand'},
-  prizes:[['👑','Tiny Tiara'],['🪄','Magic Wand'],['🦄','Unicorn Friend'],['🧚','Fairy Helper'],['🌈','Rainbow Bridge'],['🏰','Sparkle Castle'],['💎','Royal Jewel'],['🦋','Butterfly Wings'],['👗','Sparkle Gown'],['🎠','Carousel Ride'],['🎀','Golden Bow'],['🌟','Princess Star']]},
+  prizes:[['🛤️','Garden Path'],['🧱','Castle Walls'],['🚪','Front Gate'],['🗼','Tall Tower'],['🚩','Royal Flag'],['🌷','Flower Garden'],['⛲','Fountain'],['🌉','Drawbridge'],['🐴','Unicorn Stable'],['🔔','Bell Tower'],['🎀','Golden Banners'],['👑','Crown on Top']],build:'My Castle'},
  boy:{title:'Dino Truck Adventure',sub:'Sounds, words and numbers with trucks, dinosaurs, cars and tools.',hero:'<span class="flip">🦖</span>🚚🦖',jar:'🏆',empty:'⚙️',mascot:'🦖',
   obj:['🚚','🚗','🦖','🔧','🚀','🚜','🔨','🦕'],
   rew:['🚒','🦖','🚀','🏆','🚜','🏎️','🔧','🦕','🚓','⚙️'],
@@ -742,7 +757,7 @@ const TH={
   doors:{reading:['📖','Reading Base'],math:['🏗️','Number Workshop'],helpers:['🧰','Busy Crew']},
   games:{stars:['🚀','Sound Rockets'],spell:['🔧','Word Builder'],wizard:['🏎️','Word Racer'],count:['🚚','Count the Trucks'],basket:['🧰','Which Toolbox?'],give:['🚛','Load the Truck'],add:['🦖','Dino Adding'],minus:['🔨','Take Away'],order:['🛣️','Road Path'],ispy:['🔭','I Spy'],sand:['✋','Sand Letters'],objbox:['🧰','Object Box'],command:['📜','Read and Do'],sight:['🚩','Flag Words'],rods:['📏','Number Rods'],spindle:['📦','Spindle Box'],sandnum:['✋','Sand Numbers'],evenodd:['👯','Even or Odd'],beads:['🟡','Golden Beads'],snake:['🐍','Bead Snake'],socks:['🧦','Sock Match'],pour:['⛽','Fill It Up'],sortit:['🚛','Sort the Load'],routine:['📋','What Comes Next?']},
   d:{obj:['truck','car','rocket','wrench','gear','cone'],rew:['trophy','rocket','truck','gear','wrench','car'],empty:'gear',mascot:'dino',hero:['dino','truck','dino~'],jar:'trophy',sky:['star','gear','cloud','rocket'],doors:{reading:'book',math:'gear',helpers:'box'},games:{stars:'rocket',spell:'wrench',wizard:'car',count:'truck',basket:'box',give:'truck',add:'dino',minus:'gear',order:'cone',ispy:'owl',sand:'hand',objbox:'box',command:'book',sight:'flag',rods:'cone',spindle:'box',sandnum:'hand',evenodd:'gear',beads:'sun',snake:'snake',socks:'sock',pour:'cup',sortit:'truck',routine:'clock'},wand:'rocket'},
-  prizes:[['🪖','Hard Hat'],['🚒','Fire Truck'],['🦖','T-Rex Friend'],['🚀','Space Rocket'],['🏎️','Race Car'],['🚜','Big Tractor'],['🔧','Golden Wrench'],['🚁','Helicopter'],['🦕','Long Neck Dino'],['🏗️','Giant Crane'],['🚓','Police Car'],['🏆','Champion Cup']]}
+  prizes:[['🪖','Hard Hat'],['🛣️','Dirt Road'],['🧱','Foundation'],['🏗️','Giant Crane'],['🏭','Workshop'],['🚜','Tractor Bay'],['🚒','Fire Station'],['🚀','Launch Pad'],['🚁','Helipad'],['🦖','Dino Park'],['🗼','Control Tower'],['🏆','Champion Cup']],build:'My Base'}
 };
 /* Mixed theme: every list takes alternate items from the girl and boy sets, so no new art or wording is needed. */
 (function(){
@@ -754,11 +769,11 @@ const TH={
   doors:{reading:g.doors.reading,math:b.doors.math,helpers:g.doors.helpers},
   games:altObj(g.games,b.games),
   d:{obj:alt(g.d.obj,b.d.obj),rew:alt(g.d.rew,b.d.rew),empty:g.d.empty,mascot:g.d.mascot,hero:['dino','castle','crown'],jar:b.d.jar,sky:alt(g.d.sky,b.d.sky),doors:{reading:g.d.doors.reading,math:b.d.doors.math,helpers:g.d.doors.helpers},games:altObj(g.d.games,b.d.games),wand:g.d.wand},
-  prizes:alt(g.prizes,b.prizes)};
+  prizes:[['🛤️','Stone Path'],['🧱','Castle Walls'],['🚪','Front Gate'],['🗼','Tall Tower'],['🚩','Dino Flag'],['🌷','Flower Garden'],['⛲','Fountain'],['🌉','Drawbridge'],['🦖','Dino Den'],['🔔','Bell Tower'],['🎀','Golden Banners'],['👑','Crown on Top']],build:'My Castle'};
 })();
 const T=()=>TH[S.theme];
-const MS=[10,25,50,75,100,150,200,300,400,500,750,1000];
-const nextMS=i=>MS[i]||(1000+(i-11)*250);
+const MS=[3,6,10,15,21,28,36,45,55,66,78,91];
+const nextMS=i=>MS[i]||(91+(i-11)*14);
 const prizeOf=i=>{const p=T().prizes[i%12];return [drawn()?badge(i):p[0],(i>=12?'Bonus ':'')+p[1]];};
 function badge(i){const c=['#ff5fa8','#7d4fd6','#3fa2ff','#3cc98b','#ff9a3c','#ffd23f'][i%6];return svg('<path d="M20 40L12 62L26 56L32 62L38 56L52 62L44 40Z" fill="#ff5d6c"/><circle cx="32" cy="28" r="24" fill="'+c+'"/><circle cx="32" cy="28" r="18" fill="#ffffff55"/><polygon points="32,12 36.5,23 48,24 39,31.5 42,43 32,36.5 22,43 25,31.5 16,24 27.5,23" fill="#fff"/>');}
 
@@ -925,6 +940,7 @@ const pics=()=>drawn()?PICS.filter(p=>hasArt(p[1])):PICS;
 const D=()=>T().d;
 const OBJL=()=>drawn()?D().obj.map(n=>ART[n]):T().obj;
 const REWL=()=>drawn()?D().rew.map(n=>ART[n]):T().rew;
+const PROGI=()=>drawn()?ART.star:'⭐';
 const EMPT=()=>drawn()?ART[D().empty]:T().empty;
 const WANDI=()=>drawn()?ART[D().wand]:T().wand;
 
@@ -1017,6 +1033,7 @@ const sfx={
   [523,659,784,1047,1319,1568].forEach(f=>bell(f,3.1,2.2,.1));
   for(let i=0;i<28;i++)tone(1800+rnd(2600),3+i*.06,.35,'sine',.035);
  },
+ chime(){bell(784,0,.5,.07);bell(1047,.09,.6,.06);bell(1319,.2,.8,.05);},
  coin(){bell(1568,0,.4,.08);bell(2093,.08,.5,.07);},
  pop(){tone(880,0,.12,'sine',.14);tone(1320,.05,.12,'sine',.1);},
  oops(){tone(300,0,.2,'sine',.12);tone(240,.14,.25,'sine',.1);},
@@ -1121,20 +1138,9 @@ function tick(){
   cx.globalAlpha=1;PT=PT.filter(p=>p.age<p.life);
   raf=PT.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,W,H);
 }
-function finale(n){n=n||11;sfx.fanfare();for(let k=0;k<n;k++)setTimeout(()=>{sfx.boom();burst(W*(.12+Math.random()*.76),H*(.12+Math.random()*.4),64,1.35);},k*260);sprinkleRain(110);}
+/* big=true is for a perfect round or a new castle piece. Everything else is a short, softer burst. */
+function finale(n,big){n=n||5;if(big)sfx.fanfare();else sfx.chime();for(let k=0;k<n;k++)setTimeout(()=>{if(big||k%2===0)sfx.boom();burst(W*(.15+Math.random()*.7),H*(.15+Math.random()*.35),big?64:34,big?1.35:.9);},k*(big?260:320));if(big)sprinkleRain(110);}
 function renderJar(){$('#jarN').textContent=S.candy;}
-function rewardFly(){
-  const e=el('div','flycandy',pick(REWL()));document.body.appendChild(e);
-  const j=$('#jar').getBoundingClientRect();
-  const dx=j.left+j.width/2-W/2,dy=j.top+j.height/2-H*.42;
-  const a=e.animate([
-    {transform:'translate(-50%,-50%) scale(0) rotate(-30deg)',opacity:0},
-    {transform:'translate(-50%,-50%) scale(1.3) rotate(10deg)',opacity:1,offset:.35},
-    {transform:'translate(-50%,-50%) scale(1) rotate(0deg)',opacity:1,offset:.62},
-    {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.2)`,opacity:.9}
-  ],{duration:1600,easing:'ease-in-out'});
-  a.onfinish=()=>{e.remove();S.candy++;renderJar();save();const jr=$('#jar');jr.classList.remove('bump');void jr.offsetWidth;jr.classList.add('bump');sfx.coin();checkMilestone(0);};
-}
 function buildSky(){const s=$('#sky');s.innerHTML='';for(let i=0;i<7;i++){const x=el('i','',drawn()?ART[pick(D().sky)]:pick(T().sky));x.style.left=rnd(96)+'%';x.style.top=rnd(94)+'%';x.style.fontSize=(14+rnd(12))+'px';x.style.animationDelay=(Math.random()*3)+'s';s.appendChild(x);}}
 
 /* ---------- milestone prizes ---------- */
@@ -1147,11 +1153,11 @@ function pumpPrize(){
   if(prizeOpen||!prizeQ.length)return;
   const i=prizeQ.shift(),p=prizeOf(i);prizeOpen=true;
   $('#prizeE').innerHTML=p[0];$('#prizeN').textContent=p[1];
-  $('#prizeC').textContent='You collected '+nextMS(i)+' treasures!';
+  $('#prizeC').textContent='You reached '+nextMS(i)+' stars! It goes in '+T().build.replace('My ','your ').toLowerCase()+'.';
   $('#prize').hidden=false;fitAll();
   const pe=$('#prizeE');pe.style.animation='none';void pe.offsetWidth;pe.style.animation='';
-  sfx.milestone();finale(14);
-  say('Wow'+(nm()?', '+nm():'')+'! You collected '+nextMS(i)+' treasures! You won a '+p[1]+'!',{rate:.8});
+  sfx.fanfare();finale(6,false);
+  say((nm()?nm()+', you':'You')+' added the '+p[1]+' to '+T().build.replace('My ','your ').toLowerCase()+'!',{rate:.8});
 }
 $('#prizeOk').onclick=()=>{$('#prize').hidden=true;prizeOpen=false;sfx.pop();if(prizeQ.length)setTimeout(pumpPrize,300);};
 
@@ -1170,7 +1176,7 @@ function renderStats(){
   const who=S.name?S.name+"'s progress":'Progress report';
   let h='<h3>Progress report</h3><p class="sub" id="whoRep"></p>';
   h+='<div class="st-tiles">'+[
-   [S.candy,'Treasures earned'],[S.mi,'Prizes won'],[R,'Rounds finished'],[Q,'Questions answered'],
+   [S.candy,'Stars earned'],[S.mi,T().build.replace('My ','')+' pieces'],[R,'Rounds finished'],[Q,'Questions answered'],
    [Q?pct(F,Q)+'%':'None yet','Right on the first try'],[fmtTime(MS),'Time playing'],[days,'Days played'],[streak+(streak===1?' day':' days'),'Current streak']
   ].map(x=>'<div class="st-tile"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>';
   h+='<div class="card2"><h4>By world</h4><div class="grow">'+['reading','math','helpers'].map(w=>{
@@ -1206,12 +1212,22 @@ function renderStats(){
   $('#whoRep').textContent=who;if(S.sync&&$('#syName'))$('#syName').textContent=S.sync.name;const os=$('#openSave');if(os)os.onclick=()=>{sfx.pop();openSave();};const op=$('#openPay');if(op)op.onclick=()=>{sfx.pop();openPay();};const oi=$('#openInst');if(oi)oi.onclick=()=>{sfx.pop();openInstall(false);};
 }
 
+const medalC=['','#cd7f32','#b8c4d0','#ffd23f'];
+const medal=t=>drawn()?svg('<path d="M20 38L12 62L26 56L32 62L38 56L52 62L44 38Z" fill="#ff5d6c"/><circle cx="32" cy="28" r="22" fill="'+medalC[t]+'"/><circle cx="32" cy="28" r="16" fill="#ffffff55"/><polygon points="32,15 35.5,24 45,24.5 37.5,30.5 40,40 32,34.5 24,40 26.5,30.5 19,24.5 28.5,24" fill="'+medalC[t]+'"/>'):['','🥉','🥈','🥇'][t];
+function renderBadges(){
+  const g=ST().g,keys=Object.keys(GAMES).filter(k=>g[k]&&g[k].p>0).sort((a,b)=>g[b].p-g[a].p);
+  $('#bdInfo').textContent=keys.length?'A round with no mistakes earns a point. 1 point is Bronze, 3 is Silver, 6 is Gold.':'Finish a round with no mistakes to earn your first badge.';
+  const box=$('#bdgrid');box.innerHTML='';
+  keys.forEach(k=>{const p=g[k].p,t=tierOf(p),nx=t<3?tierNeed[t]-p:0;
+    box.appendChild(el('div','bd','<span class="bm">'+medal(t)+'</span><span class="bn">'+T().games[k][1]+'</span><span class="bt">'+TIERN[t]+(nx?' &middot; '+nx+' more for '+TIERN[t+1]:' &middot; top badge')+'</span>'));});
+}
 function renderPrizes(){renderStats();
   const t=nextMS(S.mi),prev=S.mi?nextMS(S.mi-1):0;
-  $('#pinfo').textContent='You have '+S.candy+' treasures. Next prize at '+t+'.';
+  $('#pinfo').textContent='You have '+S.candy+' stars. '+(t-S.candy)+' more for the '+prizeOf(S.mi)[1]+'.';
+  $('#buildH').textContent=T().build;renderBadges();
   $('#pbar').style.width=Math.max(4,Math.min(100,(S.candy-prev)/(t-prev)*100))+'%';
   const g=$('#pgrid');g.innerHTML='';const n=Math.max(12,S.mi+(S.mi%4?4-S.mi%4:0));
-  for(let i=0;i<n;i++){const on=i<S.mi;const p=prizeOf(i);g.appendChild(el('div','pz'+(on?' on':''),on?'<span class="pe">'+p[0]+'</span><span class="pn">'+p[1]+'</span>':'<span class="pe">'+IC('lock')+'</span><span class="pn">'+nextMS(i)+' treasures</span>'));}
+  for(let i=0;i<n;i++){const on=i<S.mi;const p=prizeOf(i);g.appendChild(el('div','pz'+(on?' on':(i===S.mi?' next':'')),on?'<span class="pe">'+p[0]+'</span><span class="pn">'+p[1]+'</span>':'<span class="pe">'+IC('lock')+'</span><span class="pn">'+nextMS(i)+' stars</span>'));}
 }
 
 /* ---------- screens ---------- */
@@ -1231,9 +1247,11 @@ function applyTheme(){const t=T();document.body.dataset.theme=S.theme;
 /* ---------- round runner ---------- */
 const stage=()=>$('#fit');
 function setPrompt(text,spoken,opts){$('#prompt').textContent=text;cur.say=spoken||text;if(!opts||!opts.silent)return say(cur.say);return Promise.resolve();}
-function renderProg(){const p=$('#prog');p.innerHTML='';for(let i=0;i<ROUND;i++){const s=el('span','',cur.idx>i?pick(REWL()):EMPT());if(cur.idx>i)s.classList.add('full');p.appendChild(s);}}
-function renderHearts(){const h=$('#hearts');h.hidden=!S.restart;h.innerHTML='';for(let i=0;i<HEARTS;i++){h.appendChild(el('span',i<HEARTS-cur.miss?'':'lost',IC('heart')));}}
-function startGame(key){commitName();cur.key=key;cur.idx=0;cur.miss=0;cur.last=null;cur.restarting=false;show('play');renderProg();renderHearts();nextQ();}
+function renderProg(){const p=$('#prog');p.innerHTML='';for(let i=0;i<ROUND;i++){const s=el('span','',cur.idx>i?PROGI():EMPT());if(cur.idx>i)s.classList.add('full');p.appendChild(s);}}
+const HEARTC={girl:['💗','#ff5fa8'],boy:['💙','#3fa2ff'],mix:['💜','#9b6bff']};
+const heartI=()=>{const c=HEARTC[S.theme]||HEARTC.girl;return drawn()?ART.heart.split('#ff5fa8').join(c[1]):c[0];};
+function renderHearts(){const h=$('#hearts');h.hidden=!S.restart;h.innerHTML='';for(let i=0;i<HEARTS;i++){h.appendChild(el('span',i<HEARTS-cur.miss?'':'lost',heartI()));}}
+function startGame(key){commitName();cur.key=key;cur.idx=0;cur.miss=0;cur.wq=0;cur.last=null;cur.restarting=false;show('play');renderProg();renderHearts();nextQ();}
 function nextQ(){cur.t0=Date.now();cur.locked=false;cur.restarting=false;cur.q={wrong:0};stage().innerHTML='';GAMES[cur.key].make(effLvl(GAMES[cur.key].w),cur.tok);}
 async function restartRound(){
   cur.restarting=true;cur.locked=true;const tok=cur.tok;GS(cur.key).rs++;
@@ -1241,7 +1259,7 @@ async function restartRound(){
   $('#prompt').textContent='Hearts are all used up.';
   await say((nm()?nm()+', ':'')+'that is okay. Let us start again.',{rate:.8});
   await sleep(1800);if(tok!==cur.tok)return;
-  cur.idx=0;cur.miss=0;cur.last=null;renderProg();renderHearts();nextQ();
+  cur.idx=0;cur.miss=0;cur.wq=0;cur.last=null;renderProg();renderHearts();nextQ();
 }
 function slip(node){
   if(cur.restarting)return;
@@ -1253,38 +1271,47 @@ function slip(node){
 async function win(node,phrase){
   if(cur.locked)return;cur.locked=true;const tok=cur.tok;
   logAnswer();save();
-  sfx.win();
-  const m=$('#mascot');m.classList.remove('cast');void m.offsetWidth;m.classList.add('cast');
+  sfx.chime();
   const r=node?node.getBoundingClientRect():{left:W/2,top:H/2,width:0,height:0};
-  burst(r.left+r.width/2,r.top+r.height/2,56);setTimeout(()=>{burst(W*.22,H*.3,36);},180);setTimeout(()=>{burst(W*.78,H*.3,36);},340);setTimeout(()=>{burst(W*.5,H*.2,40);},520);
-  rewardFly();cur.idx++;renderProg();
+  burst(r.left+r.width/2,r.top+r.height/2,16,.55);
+  cur.idx++;renderProg();
   if(phrase)await say(phrase,{rate:.8});
   if(tok!==cur.tok)return;
   await say(pick(T().praise)+(nm()&&Math.random()<.5?' '+nm()+'!':''),{cancel:false});
   if(tok!==cur.tok)return;
-  await sleep(500);if(tok!==cur.tok)return;
+  await sleep(400);if(tok!==cur.tok)return;
   if(cur.idx>=ROUND)finish();else nextQ();
 }
+const TIERN=['','Bronze','Silver','Gold'];
+const tierOf=p=>p>=6?3:p>=3?2:p>=1?1:0;
+const tierNeed=[1,3,6];
 function finish(){
   const w=GAMES[cur.key].w;let msg='';
-  S.candy+=3;renderJar();GS(cur.key).r++;
+  const g=GS(cur.key),perfect=cur.miss===0,firstTry=Math.max(0,ROUND-(cur.wq||0)),gname=T().games[cur.key][1];
+  const tb=tierOf(g.p);g.r++;if(perfect)g.p++;const ta=tierOf(g.p);
+  const earn=perfect?2:1;S.candy+=earn;renderJar();
   let locked=false;
   if(cur.miss<=2){S.wins[w]++;if(S.wins[w]>=2&&S.lvl[w]<5){if(isPro()){S.lvl[w]++;S.wins[w]=0;msg='A new garden is open: Garden '+S.lvl[w]+'!';}else if(S.lvl[w]===1){locked=true;S.wins[w]=2;msg='Garden 2 is part of the full game. Ask a grown-up to unlock it!';}}}
   $('#doneUnlock').hidden=!locked;
   save();autoSave();show('done');renderLevels();
-  const g=$('#giant');g.innerHTML=pick(REWL());g.style.animation='none';void g.offsetWidth;g.style.animation='';
-  $('#doneH').textContent=S.name?('You did it, '+S.name+'!'):'You did it!';
-  $('#doneP').textContent='A giant prize and 3 bonus treasures for you. '+msg;
-  finale();say((S.name?S.name+', ':'')+'you earned a giant prize! '+msg,{rate:.8});
-  checkMilestone(3200);
+  const gi=$('#giant');gi.innerHTML=avHTML();gi.style.animation='none';void gi.offsetWidth;gi.style.animation='';
+  $('#doneH').textContent=perfect?(S.name?'Perfect round, '+S.name+'!':'Perfect round!'):(S.name?'Nice work, '+S.name+'!':'Nice work!');
+  const lines=[perfect?'All 5 on the first try!':'You got '+firstTry+' of 5 on the first try.','You practiced '+gname+'.','+'+earn+(earn>1?' stars':' star')+' for your collection.'];
+  const left=nextMS(S.mi)-S.candy;if(left>0)lines.push(left+(left>1?' more stars':' more star')+' until the '+prizeOf(S.mi)[1]+'.');
+  if(ta>tb)lines.push('New badge: '+TIERN[ta]+' '+gname+'!');
+  if(msg)lines.push(msg);
+  const dp=$('#doneP');dp.innerHTML='';lines.forEach(t=>dp.appendChild(el('span','rc',t)));
+  finale(perfect?10:5,perfect);
+  say((perfect?'Perfect round'+(nm()?', '+nm():'')+'! All five on the first try. ':'Nice work'+(nm()?', '+nm():'')+'. You got '+firstTry+' of five on the first try. ')+(ta>tb?'You earned a '+TIERN[ta]+' badge! ':'')+msg,{rate:.8});
+  checkMilestone(perfect?4200:2600);
 }
 /* ---------- progress report data ---------- */
 const dayKey=(d)=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const ST=()=>{S.st=S.st||{};S.st.g=S.st.g||{};S.st.d=S.st.d||{};return S.st;};
-const GS=k=>{const g=ST().g;return g[k]||(g[k]={q:0,f:0,w:0,r:0,ms:0,rs:0});};
+const GS=k=>{const g=ST().g;const o=g[k]||(g[k]={q:0,f:0,w:0,r:0,ms:0,rs:0,p:0});if(o.p===undefined)o.p=0;return o;};
 function logAnswer(){
   if(!cur.key||!GAMES[cur.key])return;
-  const g=GS(cur.key);g.q++;if(!cur.q||!cur.q.wrong)g.f++;
+  const g=GS(cur.key);g.q++;if(!cur.q||!cur.q.wrong)g.f++;else cur.wq=(cur.wq||0)+1;
   g.ms+=Math.min(Math.max(Date.now()-(cur.t0||Date.now()),0),60000);
   const d=ST().d,k=dayKey();d[k]=(d[k]||0)+1;
   const ks=Object.keys(d).sort();while(ks.length>180)delete d[ks.shift()];
@@ -1845,12 +1872,12 @@ async function rpc(fn,args){
     if(!r.ok)throw new Error('http '+r.status);return await r.json();}
   finally{clearTimeout(t);}
 }
-const syncPayload=()=>{kidStash();return {v:2,avatar:S.avatar||'',candy:S.candy,mi:S.mi,lvl:S.lvl,wins:S.wins,st:ST(),name:S.name||'',kids:S.kids,consent:S.consent||null};};
+const syncPayload=()=>{kidStash();return {v:2,rv:2,avatar:S.avatar||'',candy:S.candy,mi:S.mi,lvl:S.lvl,wins:S.wins,st:ST(),name:S.name||'',kids:S.kids,consent:S.consent||null};};
 function applyPayload(d,name){
   S.avatar=d.avatar||'';S.candy=+d.candy||0;S.mi=+d.mi||0;
   S.lvl=Object.assign({reading:1,math:1,helpers:1},d.lvl);S.wins=Object.assign({reading:0,math:0,helpers:0},d.wins);
   S.st=d.st&&typeof d.st==='object'?d.st:{};ST();
-  S.name=d.name||name||S.name;S.kid=kidKey(S.name);S.kids=(d.kids&&typeof d.kids==='object')?d.kids:{};kidStash();$('#name').value=S.name||'';
+  S.name=d.name||name||S.name;S.kid=kidKey(S.name);S.kids=(d.kids&&typeof d.kids==='object')?d.kids:{};kidStash();if(!d.rv){cvRewards(S);Object.values(S.kids).forEach(cvRewards);}$('#name').value=S.name||'';
   renderAvatar();renderJar();renderLevels();save();
 }
 const SYNC_ERR={bad_name:'Use a name of 1 to 16 letters.',bad_code:'The code needs 4 to 6 numbers.',wrong_code:'That name is saved with a different code.',locked:'Too many tries. Please wait 15 minutes and try again.',not_found:'No saved progress under that name yet. Tap Save to make it.',bad_state:'This progress is too large to save.'};
@@ -1885,7 +1912,7 @@ async function svRun(kind){
     if(kind==='save'){
       let r=await rpc('sparkle_save',{p_name:name,p_code:code,p_state:syncPayload(),p_force:false});
       if(!r.ok&&r.error==='older'){
-        if(confirm('The saved copy has more treasures ('+r.server_candy+') than this device ('+S.candy+'). Replace the saved copy with this one?'))r=await rpc('sparkle_save',{p_name:name,p_code:code,p_state:syncPayload(),p_force:true});
+        if(confirm('The saved copy has more stars ('+r.server_candy+') than this device ('+S.candy+'). Replace the saved copy with this one?'))r=await rpc('sparkle_save',{p_name:name,p_code:code,p_state:syncPayload(),p_force:true});
         else{svMsg('Nothing changed. Tap Load to use the saved copy.');return;}
       }
       if(!r.ok){svMsg(SYNC_ERR[r.error]||'Could not save. Try again.','bad');return;}
@@ -1896,7 +1923,7 @@ async function svRun(kind){
       const r=await rpc('sparkle_load',{p_name:name,p_code:code});
       if(!r.ok){svMsg(SYNC_ERR[r.error]||'Could not load. Try again.','bad');return;}
       const d=r.state||{};
-      if(S.candy>(+d.candy||0)&&!confirm('This device has more treasures ('+S.candy+') than the saved copy ('+(+d.candy||0)+'). Replace this device with the saved copy?')){svMsg('Nothing changed.');return;}
+      if(S.candy>(+d.candy||0)&&!confirm('This device has more stars ('+S.candy+') than the saved copy ('+(+d.candy||0)+'). Replace this device with the saved copy?')){svMsg('Nothing changed.');return;}
       applyPayload(d,r.name);S.sync={name:r.name,code,at:Date.now()};save();
       svMsg('Loaded '+r.name+'\u2019s progress!','good');
       refreshStatus().then(()=>{if(S.after==='pay'){S.after=null;$('#saveM').hidden=true;openPay();}});
@@ -2058,6 +2085,8 @@ $('#avClose').onclick=()=>{$('#avM').hidden=true;};
 $('#avM').addEventListener('click',e=>{if(e.target.id==='avM')$('#avM').hidden=true;});
 /* Each name keeps its own trophy case on this device. Changing the name switches to that player's progress. */
 const kidKey=n=>(n||'').trim().toLowerCase();
+/* Rewards changed from per-answer treasures to stars per round (about 8 treasures a round). Old totals are converted once. */
+function cvRewards(o){o.candy=Math.round((+o.candy||0)/8);let m=0;while(nextMS(m)<=o.candy)m++;o.mi=m;}
 const freshKid=()=>({avatar:'',candy:0,mi:0,lvl:{reading:1,math:1,helpers:1},wins:{reading:0,math:0,helpers:0},st:{}});
 function kidStash(){S.kids=S.kids||{};S.kids[S.kid||'']={name:S.name||'',avatar:S.avatar||'',candy:S.candy,mi:S.mi,lvl:S.lvl,wins:S.wins,st:ST()};}
 function kidLoad(k){S.avatar=k.avatar||'';S.candy=+k.candy||0;S.mi=+k.mi||0;S.lvl=Object.assign({reading:1,math:1,helpers:1},k.lvl);S.wins=Object.assign({reading:0,math:0,helpers:0},k.wins);S.st=k.st&&typeof k.st==='object'?k.st:{};ST();}
@@ -2069,7 +2098,7 @@ function commitName(){
   const old=S.kids[S.kid||''];
   let msg;
   if(S.kids[nk]){kidLoad(S.kids[nk]);msg='Welcome back, '+(S.kids[nk].name||v)+'! This is '+(S.kids[nk].name||v)+'\u2019s trophy case.';}
-  else if(wasGuest&&old&&(old.candy>0||Object.keys(old.st.g||{}).length)){msg='Nice to meet you, '+v+'! Your treasures so far are now '+v+'\u2019s.';delete S.kids[''];}
+  else if(wasGuest&&old&&(old.candy>0||Object.keys(old.st.g||{}).length)){msg='Nice to meet you, '+v+'! Your stars so far are now '+v+'\u2019s.';delete S.kids[''];}
   else{kidLoad(freshKid());msg=v?'New player: '+v+'. A fresh trophy case is ready.':'Playing as a guest.';}
   S.name=(S.kids[nk]&&S.kids[nk].name)||v;$('#name').value=S.name;S.kid=nk;kidStash();save();renderAvatar();renderJar();renderLevels();if(!$('#prizes').hidden)renderPrizes();
   whoNote(msg);autoSave();
@@ -2084,7 +2113,9 @@ function start(d){
   if(!TH[S.theme])S.theme='girl';
   S.voice=false;
   if(!S.artV){S.art='drawn';S.artV=1;}else if(S.art!=='emoji')S.art='drawn';if(!['auto','girl','boy','calm','all'].includes(S.musicMode))S.musicMode='auto';
-  S.kids=S.kids||{};if(S.kid===undefined)S.kid=kidKey(S.name);kidStash();
+  S.kids=S.kids||{};if(S.kid===undefined)S.kid=kidKey(S.name);
+  if(!S.rv){cvRewards(S);Object.values(S.kids).forEach(cvRewards);S.rv=2;}
+  kidStash();
   $('#name').value=S.name||'';renderJar();renderLevels();applyTheme();show('menu');
   if(GATE&&S.sync){refreshStatus();setInterval(refreshStatus,30*60*1000);}
 }

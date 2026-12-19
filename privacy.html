@@ -27,7 +27,7 @@
 <tr><th>What</th><th>Why</th><th>Where it is kept</th></tr>
 <tr><td><b>Profile name.</b> A nickname the parent picks, up to 16 characters.</td><td>To find the saved progress again.</td><td>Our database (Supabase)</td></tr>
 <tr><td><b>Secret code.</b> 4 to 6 numbers.</td><td>To protect the profile. We store only a scrambled (hashed) version, never the number itself.</td><td>Our database</td></tr>
-<tr><td><b>Game progress.</b> Treasures, prizes, garden levels, which games were played, answers right or wrong on the first try, time played, days played.</td><td>To resume play on other devices, show the parent progress report and suggest what to play next.</td><td>On the device, and in our database if a profile is saved</td></tr>
+<tr><td><b>Game progress.</b> Stars, castle pieces, skill badges, garden levels, which games were played, answers right or wrong on the first try, time played, days played.</td><td>To resume play on other devices, show the parent progress report and suggest what to play next.</td><td>On the device, and in our database if a profile is saved</td></tr>
 <tr><td><b>Plan status.</b> Whether a plan or promo is active and until when. The Stripe customer number linked to the profile.</td><td>To unlock the full game.</td><td>Our database</td></tr>
 <tr><td><b>Payment details.</b> The parent's name, email, billing address and card.</td><td>To take payment, send receipts and work out sales tax.</td><td>Stripe only. We never see or store card numbers.</td></tr>
 <tr><td><b>Recorded voices</b> (optional).</td><td>So the game can play a parent's own voice.</td><td>On the device only. Never uploaded.</td></tr>
