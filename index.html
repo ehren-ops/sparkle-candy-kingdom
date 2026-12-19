@@ -411,6 +411,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <p class="vnote" id="payHow">Payment opens in a new tab. When you come back, your access turns on within a minute.</p>
     <label class="vf">Have a promo code?<input id="promoIn" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Promo code"></label>
     <div class="btns"><button class="btn q" id="promoGo">Use code</button><button class="btn small2" id="payCheck">I paid, check again</button></div>
+    <div class="btns"><button class="btn small2" id="payManage" hidden>Manage or cancel my plan</button></div>
     <p class="vmsg" id="promoMsg" role="status" aria-live="polite"></p>
     <div class="btns"><button class="btn small2" id="payClose">Close</button></div>
     <p class="legalrow"><a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> &middot; <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
@@ -1865,8 +1866,8 @@ $('#svForget').onclick=()=>{S.sync=null;save();$('#svForget').hidden=true;svMsg(
 $('#saveM').addEventListener('click',e=>{if(e.target.id==='saveM')$('#saveM').hidden=true;});
 /* ---------- plans, promo codes, install help ---------- */
 /* Paste the two Stripe Payment Link URLs here to switch the paywall on. While both are empty the whole game stays free. */
-const PAY={month:'',year:''};
-const GATE=!!(PAY.month||PAY.year);
+const PAY={month:'',year:'',portal:'https://billing.stripe.com/p/login/test_14AeVc0IG6gcg061MW63K00'};
+const GATE=!!(PAY.month||PAY.year);/* portal alone does not switch the paywall on */
 const GRACE=7*864e5;
 const isPro=()=>!GATE||!!(S.sync&&S.ent&&S.ent.until&&new Date(S.ent.until)>new Date()&&Date.now()-(S.ent.at||0)<GRACE);
 const effLvl=w=>isPro()?S.lvl[w]:1;
@@ -1891,6 +1892,7 @@ function renderPay(){
   const mk=(a,url)=>{if(url&&e&&e.id){a.href=url+(url.includes('?')?'&':'?')+'client_reference_id='+encodeURIComponent(e.id);a.classList.remove('off');}else{a.removeAttribute('href');a.classList.add('off');}};
   mk($('#planYear'),PAY.year);mk($('#planMonth'),PAY.month);
   $('#planYear').hidden=!PAY.year;$('#planMonth').hidden=!PAY.month;
+  $('#payManage').hidden=!PAY.portal||!(e&&e.source==='paid');
   $('#promoIn').closest('label').hidden=!has||(e&&e.trial===false);
   $('#promoGo').hidden=$('#promoIn').closest('label').hidden;
 }
@@ -1900,6 +1902,7 @@ async function openPay(){
   renderPay();$('#payM').hidden=false;
   if(S.sync){await refreshStatus();renderPay();}
 }
+$('#payManage').onclick=()=>{window.open(PAY.portal,'_blank','noopener');};
 $('#payClose').onclick=()=>{$('#payM').hidden=true;};
 $('#payM').addEventListener('click',e=>{if(e.target.id==='payM')$('#payM').hidden=true;});
 $('#payMake').onclick=()=>{$('#payM').hidden=true;S.after='pay';openSave();};
