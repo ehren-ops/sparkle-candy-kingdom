@@ -51,3 +51,12 @@ select code, days, uses, max_uses, expires_at from sparkle.promos order by creat
 Refunds in Stripe do not remove access automatically. To end access early:
 `update sparkle.billing set paid_until = now() where customer = 'cus_...';`
 To give a family free time: `update sparkle.players set promo_until = now() + interval '30 days' where name_key = 'their name';`
+
+## Before go-live: new account backend
+
+The email and password accounts go on a separate Supabase account, because the shared org is at its two free project limit and a second org needs a paid plan. Steps for the owner:
+
+1. Sign up at supabase.com with the new email.
+2. Create a Free project named "Sparkle Dino Castle" (East US, Ohio).
+3. Create an access token (Account, Access Tokens) and give it through the secure credential form, never in chat.
+4. Move that project to Pro before real users arrive, since free projects pause after about a week idle.
