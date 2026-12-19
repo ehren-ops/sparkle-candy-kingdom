@@ -13,9 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Sparkle">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="claude:search" content="A colorful learning game for a preschooler with a princess and unicorn theme, plus a switchable boy mode with trucks, dinosaurs and tools. It has a reading world (letter sounds, building words from three to five letters, matching words to pictures) and a math world (counting, matching amounts, adding, taking away, number order). Five gardens raise the difficulty. Correct answers earn treasures, fireworks and milestone prizes, with several background music tunes. Based on Montessori sound and number methods.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Layout idea: one screen at a time, every screen scales to fit with no scrolling. Pink consonants, blue vowels, green letter teams. Boy mode swaps the palette. */
 :root{--pink:#ff5fa8;--pink-deep:#d83a86;--pink-soft:#ffd3e8;--purple:#7d4fd6;--purple-deep:#5b34ad;--lilac:#e9dcff;--blue:#3fa2ff;--blue-deep:#1f7fe0;--sky:#cfeaff;--gold:#ffd23f;--ink:#43246f;--bg:linear-gradient(160deg,#f5b9da,#d2bdf4 45%,#a6d1f4);--d1:linear-gradient(160deg,#ff8ac4,#ff5fa8 60%,#b36bff);--d2:linear-gradient(160deg,#6fc0ff,#3fa2ff 55%,#8b6bff);--disp:'Fredoka',system-ui,sans-serif;--read:'Andika','Comic Sans MS',sans-serif}
@@ -375,16 +373,28 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <p class="note">No sound on iPhone or iPad? Turn the side silent switch off and raise the volume.</p>
   </div>
 </div>
+<div class="modal" id="gateM" hidden role="dialog" aria-label="Grown-ups only">
+  <div class="sheet" id="sheetG">
+    <h2>Grown-ups only</h2>
+    <p class="vnote">This part is for a parent or guardian. To open it, answer this question.</p>
+    <label class="vf"><span id="gateQ">What is 7 times 8?</span><input id="gateA" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="Answer"></label>
+    <p class="vmsg" id="gateMsg" role="status" aria-live="polite"></p>
+    <div class="btns"><button class="btn p" id="gateGo">Open</button><button class="btn small2" id="gateNo">Back to play</button></div>
+  </div>
+</div>
 <div class="modal" id="saveM" hidden role="dialog" aria-label="Save my progress">
   <div class="sheet" id="sheetV">
     <h2>Save my progress</h2>
     <p class="vnote">Pick a name and a secret code of 4 to 6 numbers. Use the same name and code on any device to get your progress back.</p>
     <label class="vf">Name<input id="svName" maxlength="16" autocomplete="off" placeholder="Name"></label>
     <label class="vf">Secret code<input id="svCode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="4 to 6 numbers"></label>
+    <label class="agree" id="svAgreeRow"><input type="checkbox" id="svAgree"><span>I am a parent or legal guardian, 18 or older. I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. I will not use my child's full name.</span></label>
     <p class="vmsg" id="svMsg" role="status" aria-live="polite"></p>
     <div class="btns"><button class="btn p" id="svSave">Save</button><button class="btn q" id="svLoad">Load</button></div>
     <div class="btns"><button class="btn small2" id="svClose">Close</button><button class="btn small2" id="svForget" hidden>Forget on this device</button></div>
-    <p class="vnote">Saves treasures, prizes, gardens and the progress report. Recorded voices stay on the device.</p>
+    <div class="btns"><button class="btn small2 danger" id="svDelete">Delete this family profile</button></div>
+    <p class="vnote">Saves treasures, prizes, gardens and the progress report. Recorded voices stay on the device. To delete, type the name and code, then tap Delete.</p>
+    <p class="legalrow"><a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> &middot; <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
   </div>
 </div>
 <div class="modal" id="payM" hidden role="dialog" aria-label="Unlock the full game">
@@ -397,11 +407,13 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
       <a class="plan" id="planMonth" target="_blank" rel="noopener"><b>$2.99</b><span>per month</span><em>Cancel any time</em></a>
     </div>
     <div id="payProfile" class="btns" hidden><button class="btn p" id="payMake">Make a family profile first</button></div>
+    <p class="vnote" id="payRenew">Plans renew automatically until you cancel. Cancel any time from Manage plan or your receipt email. You can ask for a full refund in the first 14 days.</p>
     <p class="vnote" id="payHow">Payment opens in a new tab. When you come back, your access turns on within a minute.</p>
     <label class="vf">Have a promo code?<input id="promoIn" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Promo code"></label>
     <div class="btns"><button class="btn q" id="promoGo">Use code</button><button class="btn small2" id="payCheck">I paid, check again</button></div>
     <p class="vmsg" id="promoMsg" role="status" aria-live="polite"></p>
     <div class="btns"><button class="btn small2" id="payClose">Close</button></div>
+    <p class="legalrow"><a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> &middot; <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
   </div>
 </div>
 <div class="modal" id="installM" hidden role="dialog" aria-label="Add to Home Screen">
@@ -593,13 +605,19 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 #sheetS .srow.theme .btn.small{margin-left:auto}
 #sheetS .note{font-size:12px}
 #sheetV{width:min(440px,100%)}
-:is(#sheetV,#sheetPay,#sheetI) .vnote{margin:0;font-family:system-ui,sans-serif;font-size:14px;line-height:1.4;text-align:center;opacity:.85}
-:is(#sheetV,#sheetPay,#sheetI) .vf{display:flex;flex-direction:column;gap:4px;font-size:16px;font-weight:700;color:var(--purple-deep)}
-:is(#sheetV,#sheetPay,#sheetI) .vf input{font:inherit;font-size:20px;padding:8px 14px;border-radius:16px;border:3px solid var(--pink-soft);color:var(--ink);user-select:text;-webkit-user-select:text;background:#fff;text-align:center;width:100%;box-sizing:border-box}
-:is(#sheetV,#sheetPay,#sheetI) .vmsg{margin:0;min-height:1.4em;text-align:center;font-family:system-ui,sans-serif;font-size:15px;font-weight:600}
-:is(#sheetV,#sheetPay,#sheetI) .vmsg.bad{color:#b3261e}
-:is(#sheetV,#sheetPay,#sheetI) .vmsg.good{color:#146c43}
-:is(#sheetV,#sheetPay,#sheetI) .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+:is(#sheetV,#sheetPay,#sheetI,#sheetG) .vnote{margin:0;font-family:system-ui,sans-serif;font-size:14px;line-height:1.4;text-align:center;opacity:.85}
+.legalrow{margin:0;font-family:system-ui,sans-serif;font-size:13px;text-align:center;opacity:.85}
+.legalrow a{color:var(--purple-deep);font-weight:700}
+.agree{display:flex;gap:10px;align-items:flex-start;font-family:system-ui,sans-serif;font-size:14px;line-height:1.4;text-align:left;color:var(--ink)}
+.agree input{width:24px;height:24px;flex:none;margin-top:1px;accent-color:var(--purple-deep)}
+.agree a{color:var(--purple-deep);font-weight:700}
+.btn.danger{background:#fff;border:3px solid #d9534f;color:#b3312d}
+:is(#sheetV,#sheetPay,#sheetI,#sheetG) .vf{display:flex;flex-direction:column;gap:4px;font-size:16px;font-weight:700;color:var(--purple-deep)}
+:is(#sheetV,#sheetPay,#sheetI,#sheetG) .vf input{font:inherit;font-size:20px;padding:8px 14px;border-radius:16px;border:3px solid var(--pink-soft);color:var(--ink);user-select:text;-webkit-user-select:text;background:#fff;text-align:center;width:100%;box-sizing:border-box}
+:is(#sheetV,#sheetPay,#sheetI,#sheetG) .vmsg{margin:0;min-height:1.4em;text-align:center;font-family:system-ui,sans-serif;font-size:15px;font-weight:600}
+:is(#sheetV,#sheetPay,#sheetI,#sheetG) .vmsg.bad{color:#b3261e}
+:is(#sheetV,#sheetPay,#sheetI,#sheetG) .vmsg.good{color:#146c43}
+:is(#sheetV,#sheetPay,#sheetI,#sheetG) .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .btn.small2{background:var(--lilac);color:var(--purple-deep);box-shadow:none;font-size:16px!important;min-height:40px!important;padding:6px 16px!important}
 .syncrow{display:flex;flex-direction:column;align-items:center;gap:6px}
 .syncrow .btn{font-size:20px;min-height:48px;padding:8px 24px}
@@ -1757,7 +1775,7 @@ async function rpc(fn,args){
     if(!r.ok)throw new Error('http '+r.status);return await r.json();}
   finally{clearTimeout(t);}
 }
-const syncPayload=()=>({v:1,candy:S.candy,mi:S.mi,lvl:S.lvl,wins:S.wins,st:ST(),name:S.name||''});
+const syncPayload=()=>({v:1,candy:S.candy,mi:S.mi,lvl:S.lvl,wins:S.wins,st:ST(),name:S.name||'',consent:S.consent||null});
 function applyPayload(d,name){
   S.candy=+d.candy||0;S.mi=+d.mi||0;
   S.lvl=Object.assign({reading:1,math:1,helpers:1},d.lvl);S.wins=Object.assign({reading:0,math:0,helpers:0},d.wins);
@@ -1767,7 +1785,23 @@ function applyPayload(d,name){
 }
 const SYNC_ERR={bad_name:'Use a name of 1 to 16 letters.',bad_code:'The code needs 4 to 6 numbers.',wrong_code:'That name is saved with a different code.',locked:'Too many tries. Please wait 15 minutes and try again.',not_found:'No saved progress under that name yet. Tap Save to make it.',bad_state:'This progress is too large to save.'};
 function svMsg(t,kind){const m=$('#svMsg');m.textContent=t||'';m.className='vmsg'+(kind?' '+kind:'');}
+const LEGAL_V='2026-12-19';
+let gateAt=0,gateCb=null,gateAns=0;
+const gateOk=()=>Date.now()-gateAt<10*60*1000;
+function gateNew(){const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);gateAns=a*b;$('#gateQ').textContent='What is '+a+' times '+b+'?';$('#gateA').value='';$('#gateMsg').textContent='';}
+function gateAsk(cb){gateCb=cb;gateNew();$('#gateM').hidden=false;setTimeout(()=>{try{$('#gateA').focus();}catch(e){}},50);}
+function gateTry(){
+  if(+$('#gateA').value.trim()===gateAns){gateAt=Date.now();$('#gateM').hidden=true;const cb=gateCb;gateCb=null;if(cb)cb();}
+  else{$('#gateMsg').className='vmsg bad';$('#gateMsg').textContent='Not quite. Here is a new question.';gateNew();$('#gateMsg').textContent='Not quite. Here is a new question.';}
+}
+$('#gateGo').onclick=gateTry;
+$('#gateA').addEventListener('keydown',e=>{if(e.key==='Enter')gateTry();});
+$('#gateNo').onclick=()=>{$('#gateM').hidden=true;gateCb=null;};
+$('#gateM').addEventListener('click',e=>{if(e.target.id==='gateM'){$('#gateM').hidden=true;gateCb=null;}});
+const needConsent=()=>!(S.consent&&S.consent.v===LEGAL_V);
 function openSave(){
+  if(!gateOk()){gateAsk(openSave);return;}
+  $('#svAgree').checked=false;$('#svAgreeRow').hidden=!needConsent();
   $('#svName').value=(S.sync&&S.sync.name)||S.name||'';$('#svCode').value='';svMsg('');
   $('#svForget').hidden=!S.sync;$('#saveM').hidden=false;
 }
@@ -1775,6 +1809,7 @@ async function svRun(kind){
   const name=$('#svName').value.trim(),code=$('#svCode').value.trim();
   if(!name){svMsg('Type a name first.','bad');return;}
   if(!/^[0-9]{4,6}$/.test(code)){svMsg(SYNC_ERR.bad_code,'bad');return;}
+  if(needConsent()){if(!$('#svAgree').checked){svMsg('A parent or guardian needs to tick the box to agree first.','bad');return;}S.consent={v:LEGAL_V,at:new Date().toISOString()};save();}
   const btns=[$('#svSave'),$('#svLoad')];btns.forEach(b=>b.disabled=true);svMsg('Working...');
   try{
     if(kind==='save'){
@@ -1809,6 +1844,20 @@ function autoSave(){
       if(r.ok){S.sync.at=Date.now();save();}}catch(e){}
   },1500);
 }
+$('#svDelete').onclick=async()=>{
+  const name=$('#svName').value.trim(),code=$('#svCode').value.trim();
+  if(!name||!/^[0-9]{4,6}$/.test(code)){svMsg('Type the profile name and its secret code, then tap Delete.','bad');return;}
+  const paid=S.ent&&S.ent.source==='paid'&&S.ent.until&&new Date(S.ent.until)>new Date();
+  if(!confirm('Delete the family profile "'+name+'" for good? Saved progress and the plan link will be removed from our server. This cannot be undone.'+(paid?'\n\nThis profile has a paid plan. Deleting it does NOT cancel billing. Cancel the plan first from Manage plan, or it will keep renewing.':'')))return;
+  const b=$('#svDelete');b.disabled=true;svMsg('Working...');
+  try{
+    const r=await rpc('sparkle_delete',{p_name:name,p_code:code});
+    if(!r.ok){svMsg(SYNC_ERR[r.error]||'Could not delete. Try again.','bad');return;}
+    S.sync=null;S.ent=null;save();$('#svForget').hidden=true;renderLevels();if(!$('#prizes').hidden)renderStats();
+    svMsg('Deleted. The saved profile is gone from our server. Progress on this device is still here until you clear it.','good');
+  }catch(e){svMsg('No connection. Check the internet and try again.','bad');}
+  finally{b.disabled=false;}
+};
 $('#svSave').onclick=()=>svRun('save');
 $('#svLoad').onclick=()=>svRun('load');
 $('#svClose').onclick=()=>{$('#saveM').hidden=true;};
@@ -1846,6 +1895,7 @@ function renderPay(){
   $('#promoGo').hidden=$('#promoIn').closest('label').hidden;
 }
 async function openPay(){
+  if(!gateOk()){gateAsk(openPay);return;}
   $('#promoMsg').textContent='';$('#promoMsg').className='vmsg';$('#promoIn').value='';
   renderPay();$('#payM').hidden=false;
   if(S.sync){await refreshStatus();renderPay();}

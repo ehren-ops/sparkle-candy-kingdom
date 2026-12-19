@@ -19,3 +19,5 @@ Open `index.html` in any modern browser, or visit the GitHub Pages link once it 
 - Progress is saved in the browser only (localStorage). Recordings are saved in the browser (IndexedDB) and never uploaded.
 - Microphone recording needs a secure page (https or localhost). GitHub Pages is https.
 - Sounds are spoken by the device voice, so they are approximate.
+- Legal: `terms.html` and `privacy.html` (parent managed accounts, COPPA minded). Fill in the business name, email, address and state once in `legal.js`. If you change the wording in a way that needs fresh consent, change `version` in `legal.js` and `LEGAL_V` in `index.html` so parents are asked again. A parent gate (a times table question) guards the profile, plan and delete screens. `supabase/sparkle_delete.sql` lets a parent delete the family profile.
+- Fonts are hosted in `fonts/` (SIL Open Font License), so the game contacts no third party except Supabase and Stripe.
