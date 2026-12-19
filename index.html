@@ -693,7 +693,10 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 /* play screen: bigger prompt with room above it; avatar; equation first */
 #play{padding-top:clamp(6px,2vh,16px)}
 .promptrow{margin-top:clamp(10px,3.4vh,28px);gap:12px;padding:0 6px}
-#prompt{font-size:clamp(23px,6.4vw,33px);line-height:1.2}
+#prompt{font-size:clamp(23px,6.4vw,33px);line-height:1.2;text-align:center;padding:0 calc(clamp(44px,13vw,60px) + 14px);width:100%;box-sizing:border-box}
+.promptrow{position:relative;display:block;min-height:clamp(44px,13vw,60px)}
+.promptrow{display:flex;align-items:center;justify-content:center}
+#mascot{position:absolute;left:6px;top:50%;transform:translateY(-50%)}
 #mascot{font-size:clamp(44px,13vw,60px);width:1em;height:1em;flex:none;display:grid;place-items:center}
 .eqline{font-size:clamp(46px,14vw,74px);font-weight:700;color:var(--purple);line-height:1;letter-spacing:.02em;text-align:center}
 /* menu: avatar + name on one row */
@@ -720,6 +723,19 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 #jar #jarI,#jarN{line-height:1}
 #jarI{display:grid;place-items:center;width:1.2em;height:1.2em}
 #jarI .svgp{width:1em;height:1em}
+/* answer rows stay even: 4 is 2 by 2, 5 is 3 over 2, 6 is 3 by 2 */
+.choices{--tw:clamp(80px,24vw,140px);--g:clamp(14px,4vw,24px)}
+.choices:has(>:nth-child(4):last-child),.wcards:has(>:nth-child(4):last-child){display:grid;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:center;max-width:100%}
+.choices:has(>:nth-child(6):last-child){display:grid;grid-template-columns:repeat(3,minmax(0,max-content));justify-content:center;max-width:100%}
+.choices:has(>:nth-child(5):last-child){display:grid;grid-template-columns:repeat(6,calc((var(--tw) + var(--g)) / 2));column-gap:0;row-gap:var(--g);justify-content:center}
+.choices:has(>:nth-child(5):last-child)>*{grid-column:span 2;justify-self:center}
+.choices:has(>:nth-child(5):last-child)>:nth-child(4){grid-column:2 / 4}
+.choices:has(>:nth-child(5):last-child)>:nth-child(5){grid-column:4 / 6}
+.eqline{font-size:clamp(40px,min(14vw,6.6vh),74px)}
+.eoframe .obj{font-size:clamp(26px,min(9vw,5.2vh),44px)}
+#play .bignum{font-size:clamp(54px,min(20vw,11vh),110px)}
+.eqtail{display:flex;align-items:center;gap:clamp(6px,2vw,14px)}
+.choices:has(>:nth-child(4):last-child){gap:clamp(10px,3vw,18px)}
 </style>
 <script>
 (function(){
@@ -1466,7 +1482,8 @@ add:{w:'math',make(L,tok){
   const mk=(n,em,cls)=>{const g=el('div','bub '+cls+(n>6?' dense':''));chunk(n,n>6?5:3).forEach(c=>{const r=el('div','row');for(let i=0;i<c;i++)r.appendChild(el('button','obj',em));g.appendChild(r);});return g;};
   const A=mk(a,e1,'a'),B=mk(b,e2,'b');
   const eq=el('div','eq');const ans=el('div','ans','?');
-  eq.append(A,el('span','sym','+'),B,el('span','sym','='),ans);
+  const tail=el('div','eqtail');tail.append(el('span','sym','='),ans);
+  eq.append(A,el('span','sym','+'),B,tail);
   const line=el('div','small',a+' + '+b+' = ?');
   const cnt=el('button','count','Count them');
   cnt.onclick=async()=>{if(cur.locked)return;const os=[...eq.querySelectorAll('.obj')];os.forEach(x=>x.classList.remove('flash'));for(let i=0;i<os.length;i++){os[i].classList.add('flash');sfx.ping(i+1);await say(NW[i+1],{rate:.8,cancel:i===0,max:1500});if(tok!==cur.tok)return;}};
@@ -1561,15 +1578,17 @@ function tracer(glyph,color,onDone){
   const wrap=el('div','tracewrap'),cb=document.createElement('canvas'),ct=document.createElement('canvas');
   cb.width=cb.height=ct.width=ct.height=SZ;wrap.append(cb,ct);
   const fam=(getComputedStyle(document.documentElement).getPropertyValue('--read')||'').trim()||'sans-serif';
-  let fs=glyph.length>1?SZ*.56:SZ*.8;
-  const b=cb.getContext('2d');b.font='700 '+fs+'px '+fam;
-  while(b.measureText(glyph).width>SZ*.86&&fs>40){fs-=6;b.font='700 '+fs+'px '+fam;}
-  b.textAlign='center';b.textBaseline='middle';b.fillStyle=color;b.fillText(glyph,SZ/2,SZ*.54);
+  const ink=(c,size,f)=>{c.font='700 '+f+'px '+fam;const m=c.measureText(glyph);return {l:m.actualBoundingBoxLeft,w:m.actualBoundingBoxLeft+m.actualBoundingBoxRight,a:m.actualBoundingBoxAscent,h:m.actualBoundingBoxAscent+m.actualBoundingBoxDescent};};
+  const put=(c,size,f)=>{const k=ink(c,size,f);c.textAlign='left';c.textBaseline='alphabetic';c.fillText(glyph,(size-k.w)/2+k.l,(size-k.h)/2+k.a);};
+  const b=cb.getContext('2d');
+  let fs=glyph.length>1?SZ*.56:SZ*.82;
+  for(;fs>40;fs-=4){const k=ink(b,SZ,fs);if(k.w<=SZ*.76&&k.h<=SZ*.7)break;}
+  b.fillStyle=color;put(b,SZ,fs);
   b.globalCompositeOperation='source-atop';
   for(let i=0;i<1600;i++){b.fillStyle=Math.random()<.5?'rgba(255,255,255,.4)':'rgba(0,0,0,.14)';b.fillRect(Math.random()*SZ,Math.random()*SZ,2,2);}
   b.globalCompositeOperation='source-over';
   const mk=document.createElement('canvas');mk.width=mk.height=M;const mx=mk.getContext('2d');
-  mx.font='700 '+(fs/3)+'px '+fam;mx.textAlign='center';mx.textBaseline='middle';mx.fillStyle='#000';mx.fillText(glyph,M/2,M*.54);
+  mx.fillStyle='#000';put(mx,M,fs/3);
   const md=mx.getImageData(0,0,M,M).data;const need=[];for(let i=0;i<M*M;i++)if(md[i*4+3]>110)need.push(i);
   const pc=document.createElement('canvas');pc.width=pc.height=M;const px=pc.getContext('2d');px.lineCap='round';px.lineJoin='round';px.lineWidth=11;px.strokeStyle='#000';
   const t=ct.getContext('2d');t.lineCap='round';t.lineJoin='round';t.lineWidth=26;t.strokeStyle='rgba(255,210,63,.88)';
