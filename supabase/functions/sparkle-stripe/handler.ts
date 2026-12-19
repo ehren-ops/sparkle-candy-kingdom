@@ -55,7 +55,8 @@ export async function handle(req: Request, rpc: Rpc, secret: string, now = () =>
     const line = obj.lines?.data?.[0];
     const end = line?.period?.end;
     if (customer && end) {
-      const plan = line?.price?.recurring?.interval ?? line?.plan?.interval ?? null;
+      const days = (end - (line?.period?.start ?? end)) / 86400;
+      const plan = line?.price?.recurring?.interval ?? line?.plan?.interval ?? (days > 200 ? "year" : "month");
       res = await rpc("sparkle_apply_invoice", { p_customer: customer, p_period_end: new Date(end * 1000).toISOString(), p_plan: plan });
     }
   } else if (ev.type === "charge.refunded") {
