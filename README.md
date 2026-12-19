@@ -6,6 +6,7 @@ A playful Montessori style reading and math game for little learners (about ages
 - **Number Garden:** counting, number rods, sandpaper numerals, spindle boxes, even and odd, golden beads, bead snake, adding and taking away.
 - **Little Helpers:** matching, pouring, sorting and sequencing.
 - Girl, boy and mixed themes (the mix takes alternate pieces from each), emoji or drawn pictures, music and voice (voice starts off), and an option to record your own sounds.
+- Tap the trophy for a trophy case plus a parent progress report (accuracy by world and game, time played, streak, and tips on what to play next).
 
 ## Play it
 

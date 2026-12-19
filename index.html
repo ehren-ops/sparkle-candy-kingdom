@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
 <title>Sparkle Candy Kingdom</title>
 <meta name="claude:search" content="A colorful learning game for a preschooler with a princess and unicorn theme, plus a switchable boy mode with trucks, dinosaurs and tools. It has a reading world (letter sounds, building words from three to five letters, matching words to pictures) and a math world (counting, matching amounts, adding, taking away, number order). Five gardens raise the difficulty. Correct answers earn treasures, fireworks and milestone prizes, with several background music tunes. Based on Montessori sound and number methods.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +29,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 #bar .sp{flex:1}
 .chip{border:0;background:#fff;border-radius:999px;padding:6px 14px;font-size:22px;font-weight:600;box-shadow:0 3px 0 var(--lilac);min-height:44px;min-width:48px;line-height:1}
 .chip.muted{background:#ffe3ea;box-shadow:0 3px 0 #ffb3c4}
-#jar{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:6px 16px;font-size:24px;font-weight:700;box-shadow:0 3px 0 var(--pink-soft);min-height:44px;box-sizing:border-box}
+#jar{border:0;font-family:inherit;color:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:6px 16px;font-size:24px;font-weight:700;box-shadow:0 3px 0 var(--pink-soft);min-height:44px;box-sizing:border-box}
 #jar.bump{animation:bump .5s}
 @keyframes bump{40%{transform:scale(1.25) rotate(-4deg)}}
 .screen{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
@@ -57,13 +57,14 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <span class="sp"></span>
     <button class="chip" id="mute" aria-label="Sound on or off" aria-pressed="false">🔊</button>
     <button class="chip" id="gear" data-ic="cog" aria-label="Open settings">⚙️</button>
-    <div id="jar" aria-label="Treasures collected"><span id="jarI">💎</span><span id="jarN">0</span></div>
+    <button id="jar" type="button" aria-label="Open my trophy case"><span id="jarI">💎</span><span id="jarN">0</span></button>
   </header>
 
   <style>
   #menu .inner{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
   .castle{font-size:clamp(64px,18vw,104px);line-height:1;animation:float 3.5s ease-in-out infinite}
   body[data-theme="mix"] .castle{display:flex;justify-content:center;align-items:center;gap:4px}
+  .castle .flip{display:inline-flex;transform:scaleX(-1)}
   body[data-theme="mix"] .castle svg{width:.9em;height:.9em;flex:none}
   @keyframes float{50%{transform:translateY(-10px) rotate(3deg)}}
   #menu h1{margin:0;font-size:clamp(34px,10vw,56px);line-height:1.05;color:var(--purple);text-shadow:0 3px 0 #fff;text-wrap:balance}
@@ -285,12 +286,37 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
   .pz .pn{font-size:clamp(11px,3vw,14px);font-weight:600;line-height:1.1}
   .pz.on{opacity:1;background:#fff;box-shadow:0 4px 0 var(--lilac)}
   .pz.on .pe{filter:none}
+
+  #prizes{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .screen#prizes .inner{justify-content:flex-start;flex:none}
+  #stats{width:100%;text-align:left;display:flex;flex-direction:column;gap:12px;margin-top:6px}
+  #stats h3{margin:0;font-size:clamp(20px,5.4vw,26px);color:var(--purple);text-align:center}
+  #stats .sub{margin:0;text-align:center;font-size:15px;font-weight:500}
+  .st-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .st-tile{background:#ffffffc8;border-radius:18px;padding:8px 10px;display:flex;flex-direction:column;gap:0;box-shadow:0 3px 0 var(--lilac)}
+  .st-tile b{font-size:clamp(22px,6.4vw,30px);line-height:1.1;color:var(--purple-deep)}
+  .st-tile span{font-size:14px;font-weight:600}
+  .card2{background:#ffffffc8;border-radius:20px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 3px 0 var(--lilac)}
+  .card2 h4{margin:0;font-size:18px;color:var(--purple-deep)}
+  .grow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center}
+  .grow .gi{font-size:24px;line-height:1;width:30px;text-align:center}
+  .grow .gi svg{width:26px;height:26px}
+  .grow .gn{font-size:15px;font-weight:600;min-width:0;line-height:1.15}
+  .grow .gp{font-size:15px;font-weight:700;color:var(--purple-deep);white-space:nowrap}
+  .grow .gb{grid-column:2/4;height:9px;border-radius:99px;background:var(--lilac);overflow:hidden}
+  .grow .gb i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--purple));border-radius:99px}
+  .grow .gm{grid-column:2/4;font-size:13px;font-weight:500;opacity:.8;margin-top:-2px}
+  .recs{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .recs li{font-family:system-ui,sans-serif;font-size:15px;line-height:1.4;padding-left:26px;position:relative}
+  .recs li::before{content:attr(data-i);position:absolute;left:0;top:0;font-size:18px}
+  .fine{font-family:system-ui,sans-serif;font-size:13px;line-height:1.4;opacity:.75;text-align:center;margin:0}
   </style>
   <section id="prizes" class="screen" hidden><div class="inner">
-    <h2>My Prizes</h2>
+    <h2>Trophy Case</h2>
     <p id="pinfo"></p>
     <div class="meter"><i id="pbar" style="width:0"></i></div>
     <div class="pgrid" id="pgrid"></div>
+    <div id="stats"></div>
   </div></section>
 </div>
 
@@ -567,12 +593,12 @@ const TH={
 (function(){
  const g=TH.girl,b=TH.boy,alt=(x,y)=>x.map((v,i)=>i%2?y[i]:v);
  const altObj=(x,y)=>{const o={};Object.keys(x).forEach((k,i)=>{o[k]=i%2?y[k]:x[k];});return o;};
- TH.mix={title:'Sparkle Roar Kingdom',sub:'Sounds, words and numbers with unicorns, dinosaurs, rockets and magic.',hero:g.hero+b.hero,jar:b.jar,empty:g.empty,mascot:g.mascot,
+ TH.mix={title:'Sparkle Dino Castle',sub:'Sounds, words and numbers with unicorns, dinosaurs, rockets and magic.',hero:'<span class="flip">'+b.hero+'</span>'+g.hero+b.hero,jar:b.jar,empty:g.empty,mascot:g.mascot,
   obj:alt(g.obj,b.obj),rew:alt(g.rew,b.rew),sky:alt(g.sky,b.sky),praise:alt(g.praise,b.praise),
   wand:g.wand,castP:g.castP,castS:g.castS,
   doors:{reading:g.doors.reading,math:b.doors.math,helpers:g.doors.helpers},
   games:altObj(g.games,b.games),
-  d:{obj:alt(g.d.obj,b.d.obj),rew:alt(g.d.rew,b.d.rew),empty:g.d.empty,mascot:g.d.mascot,hero:['castle','dino'],jar:b.d.jar,sky:alt(g.d.sky,b.d.sky),doors:{reading:g.d.doors.reading,math:b.d.doors.math,helpers:g.d.doors.helpers},games:altObj(g.d.games,b.d.games),wand:g.d.wand},
+  d:{obj:alt(g.d.obj,b.d.obj),rew:alt(g.d.rew,b.d.rew),empty:g.d.empty,mascot:g.d.mascot,hero:['dino~','castle','dino'],jar:b.d.jar,sky:alt(g.d.sky,b.d.sky),doors:{reading:g.d.doors.reading,math:b.d.doors.math,helpers:g.d.doors.helpers},games:altObj(g.d.games,b.d.games),wand:g.d.wand},
   prizes:alt(g.prizes,b.prizes)};
 })();
 const T=()=>TH[S.theme];
@@ -788,12 +814,14 @@ function fitBox(box,inner,center){
   inner.style.transform=(z<1||off>1)?`translateY(${off}px) scale(${z})`:'none';
 }
 let fitQ=0;
-function fitAll(){if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;
+const typing=()=>{const a=document.activeElement;return !!a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA');};
+function fitAll(){if(fitQ||typing())return;fitQ=requestAnimationFrame(()=>{fitQ=0;
   const s=$('.screen:not([hidden])');
-  if(s){if(s.id==='play')fitBox($('#stagebox'),$('#fit'),true);else fitBox(s,s.querySelector('.inner'),s.id==='menu'||s.id==='done');}
+  if(s){if(s.id==='play')fitBox($('#stagebox'),$('#fit'),true);else if(s.id==='prizes'){s.querySelector('.inner').style.transform='none';}else fitBox(s,s.querySelector('.inner'),s.id==='menu'||s.id==='done');}
   [['#settings','#sheetS'],['#prize','#sheetP']].forEach(([m,sh])=>{const mm=$(m),h=$(sh);if(mm.hidden)return;h.style.transform='none';const z=Math.max(.4,Math.min(1,(innerHeight-24)/h.offsetHeight,(innerWidth-24)/h.offsetWidth));h.style.transform=z<1?`scale(${z})`:'none';});
 });}
 addEventListener('resize',fitAll);addEventListener('orientationchange',fitAll);
+addEventListener('focusout',()=>setTimeout(()=>{if(typing())return;window.scrollTo(0,0);fit();fitAll();},300));
 try{new ResizeObserver(fitAll).observe($('#app'));new ResizeObserver(fitAll).observe($('#stagebox'));}catch(e){}
 try{new MutationObserver(fitAll).observe($('#play'),{childList:true,subtree:true,characterData:true});}catch(e){}
 try{document.fonts&&document.fonts.ready.then(fitAll);}catch(e){}
@@ -906,7 +934,7 @@ const nm=()=>S.name?S.name:'';
 
 /* ---------- fireworks, sprinkles, rewards ---------- */
 const cv=$('#fx'),cx=cv.getContext('2d');let W=0,H=0;
-function fit(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);}
+function fit(){if(typing())return;const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);}
 fit();addEventListener('resize',fit);
 const COL=['#ff5fa8','#ff9bd0','#7d4fd6','#b992ff','#3fa2ff','#8fd0ff','#ffd23f','#ffffff','#ff7ad9','#ff7a1a','#3cc98b'];
 let PT=[],raf=0;
@@ -960,7 +988,55 @@ function pumpPrize(){
   say('Wow'+(nm()?', '+nm():'')+'! You collected '+nextMS(i)+' treasures! You won a '+p[1]+'!',{rate:.8});
 }
 $('#prizeOk').onclick=()=>{$('#prize').hidden=true;prizeOpen=false;sfx.pop();if(prizeQ.length)setTimeout(pumpPrize,300);};
-function renderPrizes(){
+
+/* ---------- trophy case report ---------- */
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const fmtTime=ms=>{const m=Math.round(ms/60000);if(m<1)return ms>0?'under 1 min':'0 min';if(m<60)return m+' min';return Math.floor(m/60)+' h '+String(m%60)+' min';};
+function streakInfo(){const d=ST().d;let n=0;const t=new Date();if(!d[dayKey(t)])t.setDate(t.getDate()-1);while(d[dayKey(t)]){n++;t.setDate(t.getDate()-1);}return n;}
+function gIcon(k){return drawn()?ART[D().games[k]]:T().games[k][0];}
+function renderStats(){
+  const box=$('#stats');if(!box)return;
+  const st=ST(),keys=Object.keys(GAMES),tt=T();
+  const rows=keys.map(k=>({...GS(k),k,wd:GAMES[k].w,name:tt.games[k][1]}));
+  const sum=f=>rows.reduce((a,r)=>a+r[f],0);
+  const Q=sum('q'),F=sum('f'),R=sum('r'),MS=sum('ms'),days=Object.keys(st.d).length,streak=streakInfo();
+  const WN={reading:tt.doors.reading[1],math:tt.doors.math[1],helpers:tt.doors.helpers[1]};
+  const who=S.name?S.name+"'s progress":'Progress report';
+  let h='<h3>Progress report</h3><p class="sub" id="whoRep"></p>';
+  h+='<div class="st-tiles">'+[
+   [S.candy,'Treasures earned'],[S.mi,'Prizes won'],[R,'Rounds finished'],[Q,'Questions answered'],
+   [Q?pct(F,Q)+'%':'None yet','Right on the first try'],[fmtTime(MS),'Time playing'],[days,'Days played'],[streak+(streak===1?' day':' days'),'Current streak']
+  ].map(x=>'<div class="st-tile"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>';
+  h+='<div class="card2"><h4>By world</h4><div class="grow">'+['reading','math','helpers'].map(w=>{
+    const rs=rows.filter(r=>r.wd===w),q=rs.reduce((a,r)=>a+r.q,0),f=rs.reduce((a,r)=>a+r.f,0);
+    return '<span class="gi">'+({reading:'📖',math:'🔢',helpers:'🧺'}[w])+'</span><span class="gn">'+WN[w]+'</span><span class="gp">'+(q?pct(f,q)+'%':'-')+'</span><span class="gb"><i style="width:'+(q?pct(f,q):0)+'%"></i></span><span class="gm">Garden '+S.lvl[w]+' of 5 · '+q+' questions</span>';
+  }).join('')+'</div></div>';
+  const played=rows.filter(r=>r.q>0).sort((a,b)=>b.q-a.q);
+  h+='<div class="card2"><h4>Every game</h4>'+(played.length?'<div class="grow">'+played.map(r=>
+    '<span class="gi">'+gIcon(r.k)+'</span><span class="gn">'+r.name+'</span><span class="gp">'+pct(r.f,r.q)+'%</span><span class="gb"><i style="width:'+pct(r.f,r.q)+'%"></i></span><span class="gm">'+r.q+' questions · '+r.r+(r.r===1?' round':' rounds')+' · about '+Math.max(1,Math.round(r.ms/r.q/1000))+' sec each</span>'
+  ).join('')+'</div>':'<p class="fine">Nothing played yet.</p>')+'</div>';
+  // recommendations
+  const recs=[],nameOf=r=>gIcon(r.k)+' '+r.name;
+  if(!Q){recs.push(['🌱','Play a few rounds and this report fills in with tips picked for your child.']);}
+  else{
+    rows.filter(r=>r.q>=8&&r.f/r.q<.6).sort((a,b)=>a.f/a.q-b.f/b.q).slice(0,2).forEach(r=>recs.push(['🎯','Practice more: '+r.name+' ('+pct(r.f,r.q)+'% on the first try). Try an easier garden, or play it together and say the answers out loud.']));
+    rows.filter(r=>r.q>=12&&r.f/r.q>=.85&&S.lvl[r.wd]<5).sort((a,b)=>b.q-a.q).slice(0,1).forEach(r=>recs.push(['🚀','Going great: '+r.name+' ('+pct(r.f,r.q)+'% on the first try). Open the next garden in '+WN[r.wd]+' for a fresh challenge.']));
+    const wq={reading:0,math:0,helpers:0};rows.forEach(r=>{wq[r.wd]+=r.q;});
+    const low=Object.keys(wq).sort((a,b)=>wq[a]-wq[b])[0];
+    if(Q>=30&&wq[low]/Q<.15)recs.push(['⚖️',WN[low]+' has had little play so far ('+wq[low]+' of '+Q+' questions). A few rounds there would balance things out.']);
+    const fresh=rows.filter(r=>r.q===0).sort((a,b)=>wq[a.wd]-wq[b.wd]).slice(0,3);
+    if(fresh.length)recs.push(['✨','Not tried yet: '+fresh.map(r=>r.name).join(', ')+'. A new game keeps play fresh.']);
+    rows.filter(r=>r.rs>=2&&r.q>0).sort((a,b)=>b.rs-a.rs).slice(0,1).forEach(r=>recs.push(['💛','Hearts ran out '+r.rs+' times in '+r.name+'. If it feels frustrating, turn off Restart round in settings so it stays relaxed.']));
+    if(streak>=3)recs.push(['🔥','A '+streak+' day streak. Short, regular play is the best way to build skills.']);
+    else if(days>=2&&!ST().d[dayKey()])recs.push(['📅','A little play most days works better than long sessions now and then.']);
+  }
+  h+='<div class="card2"><h4>What to play next</h4><ul class="recs">'+recs.map(r=>'<li data-i="'+r[0]+'">'+r[1]+'</li>').join('')+'</ul></div>';
+  h+='<p class="fine">Accuracy counts questions answered right on the first try. Progress is saved on this device only. Play before this report was added is not counted.</p>';
+  box.innerHTML=h;
+  $('#whoRep').textContent=who;
+}
+
+function renderPrizes(){renderStats();
   const t=nextMS(S.mi),prev=S.mi?nextMS(S.mi-1):0;
   $('#pinfo').textContent='You have '+S.candy+' treasures. Next prize at '+t+'.';
   $('#pbar').style.width=Math.max(4,Math.min(100,(S.candy-prev)/(t-prev)*100))+'%';
@@ -976,7 +1052,7 @@ function renderSettings(){$$('.sw').forEach(b=>{const k=b.dataset.set;const on=!
 function applyIcons(){$$('[data-ic]').forEach(e=>{e.innerHTML=IC(e.dataset.ic);});renderSettings();}
 function applyTheme(){const t=T();document.body.dataset.theme=S.theme;
   $('#ttl').textContent=t.title;$('#sub').textContent=t.sub;
-  $('#hero').innerHTML=drawn()?[].concat(D().hero).map(k=>ART[k]).join(''):t.hero;$('#jarI').innerHTML=drawn()?ART[D().jar]:t.jar;$('#mascot').innerHTML=drawn()?ART[D().mascot]:t.mascot;
+  $('#hero').innerHTML=drawn()?[].concat(D().hero).map(k=>k.slice(-1)==='~'?'<span class="flip">'+ART[k.slice(0,-1)]+'</span>':ART[k]).join(''):t.hero;$('#jarI').innerHTML=drawn()?ART[D().jar]:t.jar;$('#mascot').innerHTML=drawn()?ART[D().mascot]:t.mascot;
   $$('[data-go]').forEach(b=>{const k=b.dataset.go;b.querySelector('.ico').innerHTML=drawn()?ART[D().doors[k]]:t.doors[k][0];b.querySelector('.dn').textContent=t.doors[k][1];});
   $$('[data-game]').forEach(b=>{const k=b.dataset.game;b.querySelector('.ico').innerHTML=drawn()?ART[D().games[k]]:t.games[k][0];b.querySelector('.gn').textContent=t.games[k][1];});
   $$('#reading .wtitle')[0].textContent=t.doors.reading[1];$$('#math .wtitle')[0].textContent=t.doors.math[1];$$('#helpers .wtitle')[0].textContent=t.doors.helpers[1];
@@ -988,9 +1064,9 @@ function setPrompt(text,spoken,opts){$('#prompt').textContent=text;cur.say=spoke
 function renderProg(){const p=$('#prog');p.innerHTML='';for(let i=0;i<ROUND;i++){const s=el('span','',cur.idx>i?pick(REWL()):EMPT());if(cur.idx>i)s.classList.add('full');p.appendChild(s);}}
 function renderHearts(){const h=$('#hearts');h.hidden=!S.restart;h.innerHTML='';for(let i=0;i<HEARTS;i++){h.appendChild(el('span',i<HEARTS-cur.miss?'':'lost',IC('heart')));}}
 function startGame(key){cur.key=key;cur.idx=0;cur.miss=0;cur.last=null;cur.restarting=false;show('play');renderProg();renderHearts();nextQ();}
-function nextQ(){cur.locked=false;cur.restarting=false;cur.q={wrong:0};stage().innerHTML='';GAMES[cur.key].make(S.lvl[GAMES[cur.key].w],cur.tok);}
+function nextQ(){cur.t0=Date.now();cur.locked=false;cur.restarting=false;cur.q={wrong:0};stage().innerHTML='';GAMES[cur.key].make(S.lvl[GAMES[cur.key].w],cur.tok);}
 async function restartRound(){
-  cur.restarting=true;cur.locked=true;const tok=cur.tok;
+  cur.restarting=true;cur.locked=true;const tok=cur.tok;GS(cur.key).rs++;
   sfx.oops();stage().innerHTML='<div class="restart"><div class="big">'+IC('rain')+'</div><h3>That is okay! Let us start again from the beginning.</h3></div>';
   $('#prompt').textContent='Hearts are all used up.';
   await say((nm()?nm()+', ':'')+'that is okay. Let us start again.',{rate:.8});
@@ -999,13 +1075,14 @@ async function restartRound(){
 }
 function slip(node){
   if(cur.restarting)return;
-  cur.miss++;if(cur.q)cur.q.wrong++;renderHearts();sfx.oops();
+  cur.miss++;if(cur.q)cur.q.wrong++;if(cur.key&&GAMES[cur.key])GS(cur.key).w++;renderHearts();sfx.oops();
   if(node){node.classList.remove('wobble');void node.offsetWidth;node.classList.add('wobble');}
   if(S.restart&&cur.miss>=HEARTS){restartRound();return;}
   say(pick(['Try again!','Hmm, look again.','Almost! Try again.']));
 }
 async function win(node,phrase){
   if(cur.locked)return;cur.locked=true;const tok=cur.tok;
+  logAnswer();save();
   sfx.win();
   const m=$('#mascot');m.classList.remove('cast');void m.offsetWidth;m.classList.add('cast');
   const r=node?node.getBoundingClientRect():{left:W/2,top:H/2,width:0,height:0};
@@ -1020,7 +1097,7 @@ async function win(node,phrase){
 }
 function finish(){
   const w=GAMES[cur.key].w;let msg='';
-  S.candy+=3;renderJar();
+  S.candy+=3;renderJar();GS(cur.key).r++;
   if(cur.miss<=2){S.wins[w]++;if(S.wins[w]>=2&&S.lvl[w]<5){S.lvl[w]++;S.wins[w]=0;msg='A new garden is open: Garden '+S.lvl[w]+'!';}}
   save();show('done');renderLevels();
   const g=$('#giant');g.innerHTML=pick(REWL());g.style.animation='none';void g.offsetWidth;g.style.animation='';
@@ -1028,6 +1105,17 @@ function finish(){
   $('#doneP').textContent='A giant prize and 3 bonus treasures for you. '+msg;
   finale();say((S.name?S.name+', ':'')+'you earned a giant prize! '+msg,{rate:.8});
   checkMilestone(3200);
+}
+/* ---------- progress report data ---------- */
+const dayKey=(d)=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const ST=()=>{S.st=S.st||{};S.st.g=S.st.g||{};S.st.d=S.st.d||{};return S.st;};
+const GS=k=>{const g=ST().g;return g[k]||(g[k]={q:0,f:0,w:0,r:0,ms:0,rs:0});};
+function logAnswer(){
+  if(!cur.key||!GAMES[cur.key])return;
+  const g=GS(cur.key);g.q++;if(!cur.q||!cur.q.wrong)g.f++;
+  g.ms+=Math.min(Math.max(Date.now()-(cur.t0||Date.now()),0),60000);
+  const d=ST().d,k=dayKey();d[k]=(d[k]||0)+1;
+  const ks=Object.keys(d).sort();while(ks.length>180)delete d[ks.shift()];
 }
 const RECENT={};
 const seenN=k=>(S.seen&&S.seen[k])||0;
@@ -1570,6 +1658,7 @@ $('#home').onclick=()=>{show('menu');};
 $('#back').onclick=()=>{if(!cur.key)return;const w=GAMES[cur.key].w;renderLevels();show(w);};
 $('#toMenu').onclick=()=>{show('menu');};
 $('#toPrizes').onclick=()=>{sfx.pop();show('prizes');};
+$('#jar').onclick=()=>{sfx.pop();show('prizes');};
 $('#again').onclick=()=>{startGame(cur.key);};
 $('#say').onclick=()=>{if(cur.say)say(cur.say);};
 $('#mute').onclick=()=>{S.mute=!S.mute;renderSettings();save();unlock();if(S.mute){try{speechSynthesis.cancel();}catch(e){}stopMusic();}else{musicSync();sfx.pop();}};
