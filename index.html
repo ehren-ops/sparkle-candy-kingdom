@@ -671,12 +671,12 @@ const TH={
 (function(){
  const g=TH.girl,b=TH.boy,alt=(x,y)=>x.map((v,i)=>i%2?y[i]:v);
  const altObj=(x,y)=>{const o={};Object.keys(x).forEach((k,i)=>{o[k]=i%2?y[k]:x[k];});return o;};
- TH.mix={title:'Sparkle Dino Castle',sub:'Sounds, words and numbers with unicorns, dinosaurs, rockets and magic.',hero:'<span class="flip">'+b.hero+'</span>'+g.hero+b.hero,jar:b.jar,empty:g.empty,mascot:g.mascot,
+ TH.mix={title:'Sparkle Dino Castle',sub:'Sounds, words and numbers with unicorns, dinosaurs, rockets and magic.',hero:'<span class="flip">'+b.hero+'</span>'+g.hero+'👸',jar:b.jar,empty:g.empty,mascot:g.mascot,
   obj:alt(g.obj,b.obj),rew:alt(g.rew,b.rew),sky:alt(g.sky,b.sky),praise:alt(g.praise,b.praise),
   wand:g.wand,castP:g.castP,castS:g.castS,
   doors:{reading:g.doors.reading,math:b.doors.math,helpers:g.doors.helpers},
   games:altObj(g.games,b.games),
-  d:{obj:alt(g.d.obj,b.d.obj),rew:alt(g.d.rew,b.d.rew),empty:g.d.empty,mascot:g.d.mascot,hero:['dino~','castle','dino'],jar:b.d.jar,sky:alt(g.d.sky,b.d.sky),doors:{reading:g.d.doors.reading,math:b.d.doors.math,helpers:g.d.doors.helpers},games:altObj(g.d.games,b.d.games),wand:g.d.wand},
+  d:{obj:alt(g.d.obj,b.d.obj),rew:alt(g.d.rew,b.d.rew),empty:g.d.empty,mascot:g.d.mascot,hero:['dino~','castle','princess'],jar:b.d.jar,sky:alt(g.d.sky,b.d.sky),doors:{reading:g.d.doors.reading,math:b.d.doors.math,helpers:g.d.doors.helpers},games:altObj(g.d.games,b.d.games),wand:g.d.wand},
   prizes:alt(g.prizes,b.prizes)};
 })();
 const T=()=>TH[S.theme];
@@ -769,6 +769,7 @@ Object.entries({
  basket:Pa('M8 28H56L50 56H14Z','#c98a4b')+Pa('M18 28Q18 6 32 6Q46 6 46 28',null,BR,4)+Pa('M14 38H50M16 48H48',null,BR,2),
  dino:E(28,40,22,14,GR)+Pa('M8 42L0 50L14 48Z',GR)+R(18,50,7,10,'#25a06c',2)+R(34,50,7,10,'#25a06c',2)+Pa('M40 34L50 14Q52 8 58 12Q62 18 56 24L48 38Z',GR)+C(54,16,2.3,DK)+Pa('M20 28L24 20L28 28M30 28L34 20L38 28',null,'#25a06c',3),
  unicorn:E(34,40,18,17,WH)+Pa('M30 6L38 22L26 22Z',YL)+Pa('M18 22L22 34L12 30Z',PU)+Pa('M16 40Q8 50 16 60',null,PK,5)+C(40,36,3,DK)+E(44,48,6,4,PK)+Pa('M24 20L30 26',null,PK,4),
+ princess:Pa('M32 34L9 60H55Z',PK)+R(24,32,16,6,PK,2)+Pa('M21 24Q19 6 32 6Q45 6 43 24Q39 14 32 14Q25 14 21 24Z',BR)+C(32,23,10,'#ffd9b8')+C(28,23,1.6,DK)+C(36,23,1.6,DK)+Pa('M28 28Q32 31 36 28',null,RD,1.6)+Pa('M23 12L25 3L29 9L32 1L35 9L39 3L41 12Z',YL),
  castle:R(8,28,48,30,'#e9dcff',2)+R(4,16,14,42,'#d4c4ff',2)+R(46,16,14,42,'#d4c4ff',2)+Pa('M4 16L11 4L18 16Z',PK)+Pa('M46 16L53 4L60 16Z',PK)+Pa('M24 28L32 12L40 28Z',PK)+R(27,42,10,16,PU,5)+C(11,30,3,YL)+C(53,30,3,YL),
  home:Pa('M6 32L32 8L58 32V56H6Z',PU)+R(26,38,12,18,WH,2),
  back:Pa('M54 32H14M30 14L12 32L30 50',null,PU,8),
@@ -1817,7 +1818,8 @@ $('#saveM').addEventListener('click',e=>{if(e.target.id==='saveM')$('#saveM').hi
 /* Paste the two Stripe Payment Link URLs here to switch the paywall on. While both are empty the whole game stays free. */
 const PAY={month:'',year:''};
 const GATE=!!(PAY.month||PAY.year);
-const isPro=()=>!GATE||!!(S.ent&&S.ent.until&&new Date(S.ent.until)>new Date());
+const GRACE=7*864e5;
+const isPro=()=>!GATE||!!(S.sync&&S.ent&&S.ent.until&&new Date(S.ent.until)>new Date()&&Date.now()-(S.ent.at||0)<GRACE);
 const effLvl=w=>isPro()?S.lvl[w]:1;
 const fmtDate=d=>new Date(d).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
 const PAY_ERR=Object.assign({},SYNC_ERR,{bad_promo:'That code is not valid, or it was already used.',promo_used:'This family profile already used a promo code.'});
@@ -1826,6 +1828,7 @@ async function refreshStatus(){
   try{
     const r=await rpc('sparkle_status',{p_name:S.sync.name,p_code:S.sync.code});
     if(r&&r.ok){S.ent={id:r.id,active:r.active,until:r.until,source:r.source,trial:r.trial_available,at:Date.now()};save();renderLevels();if(!$('#prizes').hidden)renderStats();if(!$('#payM').hidden)renderPay();return S.ent;}
+    if(r&&(r.error==='not_found'||r.error==='wrong_code')){S.ent=null;save();renderLevels();}
   }catch(e){}
   return null;
 }
@@ -1933,6 +1936,7 @@ function start(d){
   S.voice=false;
   if(S.art!=='drawn')S.art='emoji';if(!['auto','girl','boy','calm','all'].includes(S.musicMode))S.musicMode='auto';
   $('#name').value=S.name||'';renderJar();renderLevels();applyTheme();show('menu');
+  if(GATE&&S.sync){refreshStatus();setInterval(refreshStatus,30*60*1000);}
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>S);
