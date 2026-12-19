@@ -4,6 +4,10 @@ The paywall stays off, and the whole game stays free, until you paste Stripe lin
 
 Plans: $2.99 per month, or $30 for a full year paid up front. Free plan: Garden 1 in every world.
 
+## Try it in test mode first (no tax, no effect on other visitors)
+
+Open `https://ehren-ops.github.io/sparkle-candy-kingdom/?paytest=1` on one device. That device now sees the paywall wired to the Stripe test links. Pay with card 4242 4242 4242 4242, any future date, any CVC. Open `?paytest=0` to switch it off. Everyone else keeps the free game.
+
 ## One time setup in Stripe (start in test mode)
 
 1. Create a Stripe account and turn on Stripe Tax if you want sales tax handled.

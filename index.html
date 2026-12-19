@@ -2022,6 +2022,10 @@ $('#saveM').addEventListener('click',e=>{if(e.target.id==='saveM')$('#saveM').hi
 /* ---------- plans, promo codes, install help ---------- */
 /* Paste the two Stripe Payment Link URLs here to switch the paywall on. While both are empty the whole game stays free. */
 const PAY={month:'',year:'',portal:'https://billing.stripe.com/p/login/test_14AeVc0IG6gcg061MW63K00'};
+/* Stripe TEST mode links. Open the game with ?paytest=1 on one device to try the paywall with test cards (4242 4242 4242 4242). ?paytest=0 turns it off. Other visitors are not affected. */
+const PAY_TEST={month:'https://buy.stripe.com/test_14AeVc0IG6gcg061MW63K00',year:'https://buy.stripe.com/test_6oUaEW2QO9soeW263c63K01'};
+try{const q=new URLSearchParams(location.search).get('paytest');if(q==='1')localStorage.setItem('sparkle-paytest','1');if(q==='0')localStorage.removeItem('sparkle-paytest');}catch(e){}
+if(!PAY.month&&!PAY.year&&(()=>{try{return localStorage.getItem('sparkle-paytest')==='1';}catch(e){return false;}})()){PAY.month=PAY_TEST.month;PAY.year=PAY_TEST.year;}
 const GATE=!!(PAY.month||PAY.year);/* portal alone does not switch the paywall on */
 const GRACE=7*864e5;
 /* Access is a short lived token signed by the server (sparkle-token). The page checks the signature with this public key. */
