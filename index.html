@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
-<title>Sparkle Candy Kingdom</title>
+<title>Sparkle Dino Castle</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#cfd0f0">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sparkle">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="claude:search" content="A colorful learning game for a preschooler with a princess and unicorn theme, plus a switchable boy mode with trucks, dinosaurs and tools. It has a reading world (letter sounds, building words from three to five letters, matching words to pictures) and a math world (counting, matching amounts, adding, taking away, number order). Five gardens raise the difficulty. Correct answers earn treasures, fireworks and milestone prizes, with several background music tunes. Based on Montessori sound and number methods.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -261,7 +269,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <div class="giant" id="giant" aria-hidden="true">👑</div>
     <h2 id="doneH">You did it!</h2>
     <p id="doneP"></p>
-    <div class="btns"><button class="btn p" id="again">Play again</button><button class="btn q" id="toMenu">Menu</button></div>
+    <div class="btns"><button class="btn p" id="again">Play again</button><button class="btn q" id="toMenu">Menu</button><button class="btn q" id="doneUnlock" hidden>Unlock all gardens</button></div>
   </div></section>
 
   <section id="voice" class="screen" hidden><div class="inner">
@@ -377,6 +385,33 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <div class="btns"><button class="btn p" id="svSave">Save</button><button class="btn q" id="svLoad">Load</button></div>
     <div class="btns"><button class="btn small2" id="svClose">Close</button><button class="btn small2" id="svForget" hidden>Forget on this device</button></div>
     <p class="vnote">Saves treasures, prizes, gardens and the progress report. Recorded voices stay on the device.</p>
+  </div>
+</div>
+<div class="modal" id="payM" hidden role="dialog" aria-label="Unlock the full game">
+  <div class="sheet" id="sheetPay">
+    <h2>Unlock the full game</h2>
+    <p class="vnote" id="payLead">Garden 1 of every world is free. A subscription opens all five gardens in reading, math and helpers.</p>
+    <p class="vmsg" id="payStat" role="status" aria-live="polite"></p>
+    <div id="payPlans" class="plans">
+      <a class="plan" id="planYear" target="_blank" rel="noopener"><b>$30</b><span>for the full year</span><em>Best value</em></a>
+      <a class="plan" id="planMonth" target="_blank" rel="noopener"><b>$2.99</b><span>per month</span><em>Cancel any time</em></a>
+    </div>
+    <div id="payProfile" class="btns" hidden><button class="btn p" id="payMake">Make a family profile first</button></div>
+    <p class="vnote" id="payHow">Payment opens in a new tab. When you come back, your access turns on within a minute.</p>
+    <label class="vf">Have a promo code?<input id="promoIn" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Promo code"></label>
+    <div class="btns"><button class="btn q" id="promoGo">Use code</button><button class="btn small2" id="payCheck">I paid, check again</button></div>
+    <p class="vmsg" id="promoMsg" role="status" aria-live="polite"></p>
+    <div class="btns"><button class="btn small2" id="payClose">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="installM" hidden role="dialog" aria-label="Add to Home Screen">
+  <div class="sheet" id="sheetI">
+    <h2 id="instH">Put the game on your Home Screen</h2>
+    <p class="vnote" id="instLead">Then it opens full screen like an app, with its own icon. No App Store needed.</p>
+    <div class="seg" id="instTabs" role="group" aria-label="Device"><button data-os="ios">iPhone or iPad</button><button data-os="android">Android</button><button data-os="desktop">Computer</button></div>
+    <div id="instBody" class="instbody"></div>
+    <div class="btns"><button class="btn p" id="instNow" hidden>Install now</button></div>
+    <div class="btns"><button class="btn small2" id="instClose">Done</button></div>
   </div>
 </div>
 <div class="modal" id="grownM" hidden role="dialog" aria-label="For grown-ups">
@@ -558,17 +593,36 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 #sheetS .srow.theme .btn.small{margin-left:auto}
 #sheetS .note{font-size:12px}
 #sheetV{width:min(440px,100%)}
-#sheetV .vnote{margin:0;font-family:system-ui,sans-serif;font-size:14px;line-height:1.4;text-align:center;opacity:.85}
-#sheetV .vf{display:flex;flex-direction:column;gap:4px;font-size:16px;font-weight:700;color:var(--purple-deep)}
-#sheetV .vf input{font:inherit;font-size:20px;padding:8px 14px;border-radius:16px;border:3px solid var(--pink-soft);color:var(--ink);user-select:text;-webkit-user-select:text;background:#fff;text-align:center;width:100%;box-sizing:border-box}
-#sheetV .vmsg{margin:0;min-height:1.4em;text-align:center;font-family:system-ui,sans-serif;font-size:15px;font-weight:600}
-#sheetV .vmsg.bad{color:#b3261e}
-#sheetV .vmsg.good{color:#146c43}
-#sheetV .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+:is(#sheetV,#sheetPay,#sheetI) .vnote{margin:0;font-family:system-ui,sans-serif;font-size:14px;line-height:1.4;text-align:center;opacity:.85}
+:is(#sheetV,#sheetPay,#sheetI) .vf{display:flex;flex-direction:column;gap:4px;font-size:16px;font-weight:700;color:var(--purple-deep)}
+:is(#sheetV,#sheetPay,#sheetI) .vf input{font:inherit;font-size:20px;padding:8px 14px;border-radius:16px;border:3px solid var(--pink-soft);color:var(--ink);user-select:text;-webkit-user-select:text;background:#fff;text-align:center;width:100%;box-sizing:border-box}
+:is(#sheetV,#sheetPay,#sheetI) .vmsg{margin:0;min-height:1.4em;text-align:center;font-family:system-ui,sans-serif;font-size:15px;font-weight:600}
+:is(#sheetV,#sheetPay,#sheetI) .vmsg.bad{color:#b3261e}
+:is(#sheetV,#sheetPay,#sheetI) .vmsg.good{color:#146c43}
+:is(#sheetV,#sheetPay,#sheetI) .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .btn.small2{background:var(--lilac);color:var(--purple-deep);box-shadow:none;font-size:16px!important;min-height:40px!important;padding:6px 16px!important}
 .syncrow{display:flex;flex-direction:column;align-items:center;gap:6px}
 .syncrow .btn{font-size:20px;min-height:48px;padding:8px 24px}
 
+#sheetPay,#sheetI{width:min(460px,100%);max-height:calc(100% - 8px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plan{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--ink);background:var(--lilac);border-radius:20px;padding:12px 8px;box-shadow:0 4px 0 var(--pink-soft);border:3px solid transparent;text-align:center}
+.plan b{font-size:28px;color:var(--purple-deep)}
+.plan span{font-size:15px;font-weight:600}
+.plan em{font-style:normal;font-size:13px;font-weight:700;color:#fff;background:var(--pink);border-radius:99px;padding:2px 10px;margin-top:4px}
+.plan:first-child{border-color:var(--pink)}
+.plan.off{opacity:.5;pointer-events:none}
+#instTabs{align-self:stretch}
+#instTabs button{font-size:15px;padding:8px 6px;min-height:42px}
+.instbody{font-family:system-ui,sans-serif;font-size:15px;line-height:1.45;text-align:left;display:flex;flex-direction:column;gap:8px}
+.instbody h4{margin:0;font-family:var(--disp);font-size:17px;color:var(--purple-deep)}
+.instbody ol{margin:4px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:4px}
+.instbody details{background:var(--lilac);border-radius:14px;padding:8px 12px}
+.instbody summary{font-weight:700;cursor:pointer}
+.instbody .you{background:var(--pink-soft);border-radius:14px;padding:8px 12px}
+.instbody .warn{background:#fff3cd;border-radius:14px;padding:8px 12px}
+.lv button.lock{opacity:.6;position:relative}
+.lv button.lock::after{content:'\1F512';position:absolute;top:-8px;right:-6px;font-size:14px}
 #sheetG{width:min(520px,100%);max-height:calc(100% - 8px);overflow:hidden}
 #sheetG .gtext{overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:system-ui,sans-serif;font-size:16px;line-height:1.45;text-align:left;padding-right:4px}
 #sheetG .gtext p{margin:0 0 10px}
@@ -1055,11 +1109,13 @@ function renderStats(){
     else if(days>=2&&!ST().d[dayKey()])recs.push(['📅','A little play most days works better than long sessions now and then.']);
   }
   h+='<div class="card2"><h4>What to play next</h4><ul class="recs">'+recs.map(r=>'<li data-i="'+r[0]+'">'+r[1]+'</li>').join('')+'</ul></div>';
-  const sy=S.sync;
-  h+='<div class="card2 syncrow"><h4>Save my progress</h4><p class="fine">'+(sy?'Saved as '+'<span id="syName"></span>'+(sy.at?' · '+new Date(sy.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''):'Keep this progress safe and use it on other devices with a name and a secret code.')+'</p><button class="btn q" id="openSave">'+(sy?'Save or load':'Save my progress')+'</button></div>';
+  const sy=S.sync,pro=GATE&&isPro();
+  h+='<div class="card2 syncrow"><h4>My family profile</h4><p class="fine">'+(sy?'Saved as <span id="syName"></span>'+(sy.at?' · '+new Date(sy.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''):'Keep this progress safe and use it on other devices with a name and a secret code.')+'</p><button class="btn q" id="openSave">'+(sy?'Save or load':'Save my progress')+'</button>'+
+    (GATE?'<p class="fine">'+(pro?'Full access until '+fmtDate(S.ent.until)+(S.ent.source==='promo'?' (promo)':''):'Free plan: Garden 1 in every world.')+'</p><button class="btn '+(pro?'small2':'p')+'" id="openPay">'+(pro?'Manage plan':'Unlock all gardens')+'</button>':'')+
+    (isStandalone()?'':'<button class="btn small2" id="openInst">Add to Home Screen</button>')+'</div>';
   h+='<p class="fine">Accuracy counts questions answered right on the first try. Progress is saved on this device unless you save it under a name. Play before this report was added is not counted.</p>';
   box.innerHTML=h;
-  $('#whoRep').textContent=who;if(S.sync&&$('#syName'))$('#syName').textContent=S.sync.name;const os=$('#openSave');if(os)os.onclick=()=>{sfx.pop();openSave();};
+  $('#whoRep').textContent=who;if(S.sync&&$('#syName'))$('#syName').textContent=S.sync.name;const os=$('#openSave');if(os)os.onclick=()=>{sfx.pop();openSave();};const op=$('#openPay');if(op)op.onclick=()=>{sfx.pop();openPay();};const oi=$('#openInst');if(oi)oi.onclick=()=>{sfx.pop();openInstall(false);};
 }
 
 function renderPrizes(){renderStats();
@@ -1073,7 +1129,7 @@ function renderPrizes(){renderStats();
 /* ---------- screens ---------- */
 const cur={tok:0,key:null,idx:0,miss:0,locked:false,restarting:false,last:null};
 function show(id){try{speechSynthesis.cancel();}catch(e){}cur.tok++;$$('.screen').forEach(s=>{s.hidden=s.id!==id;});$('#home').hidden=id==='menu';const bk=$('#back');bk.hidden=!((id==='play'||id==='done')&&cur.key);if(!bk.hidden){const w=GAMES[cur.key].w;bk.innerHTML=IC('back');bk.setAttribute('aria-label',w==='reading'?'Back to the reading games':(w==='math'?'Back to the number games':'Back to the helper games'));}if(id==='prizes')renderPrizes();fitAll();}
-function renderLevels(){$$('.lv').forEach(b=>{const w=b.dataset.world;b.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.lvl===S.lvl[w]));$('#desc-'+w).textContent='Garden '+S.lvl[w]+': '+DESC[w][S.lvl[w]];});}
+function renderLevels(){$$('.lv').forEach(b=>{const w=b.dataset.world;b.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',+x.dataset.lvl===effLvl(w));const lk=!isPro()&&+x.dataset.lvl>1;x.classList.toggle('lock',lk);x.setAttribute('aria-label','Garden '+x.dataset.lvl+(lk?', locked':''));});$('#desc-'+w).textContent='Garden '+effLvl(w)+': '+DESC[w][effLvl(w)];});}
 function renderSettings(){$$('.sw').forEach(b=>{const k=b.dataset.set;const on=!!S[k];b.setAttribute('aria-checked',on);b.querySelector('span').textContent=on?'ON':'OFF';});$$('.seg button').forEach(b=>{let on=false;if(b.dataset.theme)on=b.dataset.theme===S.theme;else if(b.dataset.mm)on=b.dataset.mm===S.musicMode;else if(b.dataset.art)on=b.dataset.art===S.art;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});const m=$('#mute');m.innerHTML=IC(S.mute?'muted':'speaker');m.classList.toggle('muted',S.mute);m.setAttribute('aria-pressed',S.mute);}
 function applyIcons(){$$('[data-ic]').forEach(e=>{e.innerHTML=IC(e.dataset.ic);});renderSettings();}
 function applyTheme(){const t=T();document.body.dataset.theme=S.theme;
@@ -1090,7 +1146,7 @@ function setPrompt(text,spoken,opts){$('#prompt').textContent=text;cur.say=spoke
 function renderProg(){const p=$('#prog');p.innerHTML='';for(let i=0;i<ROUND;i++){const s=el('span','',cur.idx>i?pick(REWL()):EMPT());if(cur.idx>i)s.classList.add('full');p.appendChild(s);}}
 function renderHearts(){const h=$('#hearts');h.hidden=!S.restart;h.innerHTML='';for(let i=0;i<HEARTS;i++){h.appendChild(el('span',i<HEARTS-cur.miss?'':'lost',IC('heart')));}}
 function startGame(key){cur.key=key;cur.idx=0;cur.miss=0;cur.last=null;cur.restarting=false;show('play');renderProg();renderHearts();nextQ();}
-function nextQ(){cur.t0=Date.now();cur.locked=false;cur.restarting=false;cur.q={wrong:0};stage().innerHTML='';GAMES[cur.key].make(S.lvl[GAMES[cur.key].w],cur.tok);}
+function nextQ(){cur.t0=Date.now();cur.locked=false;cur.restarting=false;cur.q={wrong:0};stage().innerHTML='';GAMES[cur.key].make(effLvl(GAMES[cur.key].w),cur.tok);}
 async function restartRound(){
   cur.restarting=true;cur.locked=true;const tok=cur.tok;GS(cur.key).rs++;
   sfx.oops();stage().innerHTML='<div class="restart"><div class="big">'+IC('rain')+'</div><h3>That is okay! Let us start again from the beginning.</h3></div>';
@@ -1124,7 +1180,9 @@ async function win(node,phrase){
 function finish(){
   const w=GAMES[cur.key].w;let msg='';
   S.candy+=3;renderJar();GS(cur.key).r++;
-  if(cur.miss<=2){S.wins[w]++;if(S.wins[w]>=2&&S.lvl[w]<5){S.lvl[w]++;S.wins[w]=0;msg='A new garden is open: Garden '+S.lvl[w]+'!';}}
+  let locked=false;
+  if(cur.miss<=2){S.wins[w]++;if(S.wins[w]>=2&&S.lvl[w]<5){if(isPro()){S.lvl[w]++;S.wins[w]=0;msg='A new garden is open: Garden '+S.lvl[w]+'!';}else if(S.lvl[w]===1){locked=true;S.wins[w]=2;msg='Garden 2 is part of the full game. Ask a grown-up to unlock it!';}}}
+  $('#doneUnlock').hidden=!locked;
   save();autoSave();show('done');renderLevels();
   const g=$('#giant');g.innerHTML=pick(REWL());g.style.animation='none';void g.offsetWidth;g.style.animation='';
   $('#doneH').textContent=S.name?('You did it, '+S.name+'!'):'You did it!';
@@ -1679,7 +1737,7 @@ routine:{w:'helpers',make(L,tok){
 /* ---------- wiring ---------- */
 $$('[data-go]').forEach(b=>b.onclick=()=>{sfx.pop();renderLevels();show(b.dataset.go);});
 $$('[data-game]').forEach(b=>b.onclick=()=>{sfx.pop();startGame(b.dataset.game);});
-$$('.lv button').forEach(b=>b.onclick=()=>{const w=b.parentNode.dataset.world;S.lvl[w]=+b.dataset.lvl;S.wins[w]=0;renderLevels();save();sfx.pop();fitAll();});
+$$('.lv button').forEach(b=>b.onclick=()=>{const w=b.parentNode.dataset.world;if(!isPro()&&+b.dataset.lvl>1){sfx.pop();openPay();return;}S.lvl[w]=+b.dataset.lvl;S.wins[w]=0;renderLevels();save();sfx.pop();fitAll();});
 $('#home').onclick=()=>{show('menu');};
 $('#back').onclick=()=>{if(!cur.key)return;const w=GAMES[cur.key].w;renderLevels();show(w);};
 $('#toMenu').onclick=()=>{show('menu');};
@@ -1728,6 +1786,7 @@ async function svRun(kind){
       if(!r.ok){svMsg(SYNC_ERR[r.error]||'Could not save. Try again.','bad');return;}
       S.sync={name,code,at:Date.now()};save();
       svMsg(r.created?'Saved! Use this name and code on any device.':'Saved!','good');
+      refreshStatus().then(()=>{if(S.after==='pay'){S.after=null;$('#saveM').hidden=true;openPay();}else if(r.created)maybeInstall();});
     }else{
       const r=await rpc('sparkle_load',{p_name:name,p_code:code});
       if(!r.ok){svMsg(SYNC_ERR[r.error]||'Could not load. Try again.','bad');return;}
@@ -1735,6 +1794,7 @@ async function svRun(kind){
       if(S.candy>(+d.candy||0)&&!confirm('This device has more treasures ('+S.candy+') than the saved copy ('+(+d.candy||0)+'). Replace this device with the saved copy?')){svMsg('Nothing changed.');return;}
       applyPayload(d,r.name);S.sync={name:r.name,code,at:Date.now()};save();
       svMsg('Loaded '+r.name+'\u2019s progress!','good');
+      refreshStatus().then(()=>{if(S.after==='pay'){S.after=null;$('#saveM').hidden=true;openPay();}});
     }
     $('#svForget').hidden=false;if(!$('#prizes').hidden)renderStats();
   }catch(e){svMsg('No connection. Check the internet and try again.','bad');}
@@ -1753,6 +1813,101 @@ $('#svLoad').onclick=()=>svRun('load');
 $('#svClose').onclick=()=>{$('#saveM').hidden=true;};
 $('#svForget').onclick=()=>{S.sync=null;save();$('#svForget').hidden=true;svMsg('This device will no longer save under that name. Your saved copy is still there.');if(!$('#prizes').hidden)renderStats();};
 $('#saveM').addEventListener('click',e=>{if(e.target.id==='saveM')$('#saveM').hidden=true;});
+/* ---------- plans, promo codes, install help ---------- */
+/* Paste the two Stripe Payment Link URLs here to switch the paywall on. While both are empty the whole game stays free. */
+const PAY={month:'',year:''};
+const GATE=!!(PAY.month||PAY.year);
+const isPro=()=>!GATE||!!(S.ent&&S.ent.until&&new Date(S.ent.until)>new Date());
+const effLvl=w=>isPro()?S.lvl[w]:1;
+const fmtDate=d=>new Date(d).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+const PAY_ERR=Object.assign({},SYNC_ERR,{bad_promo:'That code is not valid, or it was already used.',promo_used:'This family profile already used a promo code.'});
+async function refreshStatus(){
+  if(!S.sync)return null;
+  try{
+    const r=await rpc('sparkle_status',{p_name:S.sync.name,p_code:S.sync.code});
+    if(r&&r.ok){S.ent={id:r.id,active:r.active,until:r.until,source:r.source,trial:r.trial_available,at:Date.now()};save();renderLevels();if(!$('#prizes').hidden)renderStats();if(!$('#payM').hidden)renderPay();return S.ent;}
+  }catch(e){}
+  return null;
+}
+function renderPay(){
+  const has=!!S.sync,e=S.ent,pro=GATE&&isPro();
+  $('#payProfile').hidden=has;$('#payCheck').hidden=!has;$('#payStat').hidden=!pro;
+  $('#payPlans').hidden=!has;
+  $('#payHow').hidden=!has;
+  $('#payStat').textContent=pro?('Full access '+(e.source==='promo'?'(promo) ':'')+'until '+fmtDate(e.until)+'.'):(has?'':'');
+  $('#payStat').className='vmsg'+(pro?' good':'');
+  const mk=(a,url)=>{if(url&&e&&e.id){a.href=url+(url.includes('?')?'&':'?')+'client_reference_id='+encodeURIComponent(e.id);a.classList.remove('off');}else{a.removeAttribute('href');a.classList.add('off');}};
+  mk($('#planYear'),PAY.year);mk($('#planMonth'),PAY.month);
+  $('#planYear').hidden=!PAY.year;$('#planMonth').hidden=!PAY.month;
+  $('#promoIn').closest('label').hidden=!has||(e&&e.trial===false);
+  $('#promoGo').hidden=$('#promoIn').closest('label').hidden;
+}
+async function openPay(){
+  $('#promoMsg').textContent='';$('#promoMsg').className='vmsg';$('#promoIn').value='';
+  renderPay();$('#payM').hidden=false;
+  if(S.sync){await refreshStatus();renderPay();}
+}
+$('#payClose').onclick=()=>{$('#payM').hidden=true;};
+$('#payM').addEventListener('click',e=>{if(e.target.id==='payM')$('#payM').hidden=true;});
+$('#payMake').onclick=()=>{$('#payM').hidden=true;S.after='pay';openSave();};
+$('#payCheck').onclick=async()=>{const m=$('#promoMsg');m.className='vmsg';m.textContent='Checking...';const r=await refreshStatus();m.textContent=r?(isPro()?'Full access is on. Have fun!':'No payment found yet. It can take a minute, so try again soon.'):'Could not check. Try again.';if(r&&isPro())m.className='vmsg good';};
+$('#promoGo').onclick=async()=>{
+  const m=$('#promoMsg'),code=$('#promoIn').value.trim();if(!code){m.className='vmsg bad';m.textContent='Type your promo code first.';return;}
+  $('#promoGo').disabled=true;m.className='vmsg';m.textContent='Working...';
+  try{const r=await rpc('sparkle_redeem',{p_name:S.sync.name,p_code:S.sync.code,p_promo:code});
+    if(!r.ok){m.className='vmsg bad';m.textContent=PAY_ERR[r.error]||'Could not use that code.';}
+    else{S.ent={id:r.id,active:r.active,until:r.until,source:r.source,trial:r.trial_available,at:Date.now()};save();renderLevels();renderPay();m.className='vmsg good';m.textContent='Full access until '+fmtDate(r.until)+'. Enjoy!';maybeInstall();}
+  }catch(e){m.className='vmsg bad';m.textContent='No connection. Check the internet and try again.';}
+  finally{$('#promoGo').disabled=false;}
+};
+$('#doneUnlock').onclick=()=>{sfx.pop();openPay();};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.sync&&GATE)refreshStatus();});
+
+/* Home Screen help: picks the steps for the device and browser, with the others one tap away */
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}};
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;});
+addEventListener('appinstalled',()=>{deferredInstall=null;});
+const UA=()=>navigator.userAgent||'';
+function detectOS(){const u=UA();if(/iPhone|iPad|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return 'ios';if(/Android/i.test(u))return 'android';return 'desktop';}
+function detectBrowser(){const u=UA();if(/FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|Snapchat|GSA\//i.test(u))return 'inapp';if(/CriOS/.test(u))return 'chrome';if(/FxiOS|Firefox/.test(u))return 'firefox';if(/EdgiOS|EdgA|Edg\//.test(u))return 'edge';if(/SamsungBrowser/.test(u))return 'samsung';if(/Chrome\//.test(u))return 'chrome';if(/Safari\//.test(u))return 'safari';return 'other';}
+const INSTALL={
+ ios:[
+  {id:'safari',name:'Safari',steps:['Tap the <b>Share</b> button (a square with an arrow pointing up) at the bottom or top of the screen.','Scroll down and tap <b>Add to Home Screen</b>. If you do not see it, tap <b>View More</b> first.','Tap <b>Add</b> in the top right corner.']},
+  {id:'chrome',name:'Chrome, Edge or Firefox on iPhone',steps:['Tap the <b>Share</b> button (a square with an arrow pointing up) next to the address bar.','Tap <b>Add to Home Screen</b>. Scroll the list if you do not see it.','Tap <b>Add</b>.','This needs iOS 16.4 or newer. On older versions, open this page in Safari and follow the Safari steps.']}],
+ android:[
+  {id:'chrome',name:'Chrome',steps:['Tap the <b>menu</b> button (three dots) at the top right.','Tap <b>Install app</b> or <b>Add to Home screen</b>.','Tap <b>Install</b> or <b>Add</b>, then confirm.']},
+  {id:'samsung',name:'Samsung Internet',steps:['Tap the <b>menu</b> button (three lines) at the bottom right.','Tap <b>Add page to</b>, then <b>Home screen</b>.','Tap <b>Add</b>.']},
+  {id:'firefox',name:'Firefox',steps:['Tap the <b>menu</b> button (three dots).','Tap <b>Install</b> (or <b>Add to Home screen</b>).','Tap <b>Add</b>.']},
+  {id:'edge',name:'Edge',steps:['Tap the <b>menu</b> button (three dots) at the bottom.','Tap <b>Add to phone</b> (or <b>Add to Home screen</b>).','Tap <b>Install</b>.']}],
+ desktop:[
+  {id:'chrome',name:'Chrome or Edge',steps:['Look for the <b>Install</b> icon at the right end of the address bar, or open the menu (three dots).','Choose <b>Install Sparkle Dino Castle</b>.','Click <b>Install</b>.']},
+  {id:'safari',name:'Safari on Mac',steps:['In the menu bar choose <b>File</b>, then <b>Add to Dock</b>.']}]
+};
+function renderInstall(os){
+  os=os||detectOS();const br=detectBrowser();
+  $$('#instTabs button').forEach(b=>{const on=b.dataset.os===os;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+  let list=INSTALL[os].slice(),h='';
+  const mine=os===detectOS()&&br!=='inapp'?list.find(x=>x.id===br)||(os==='ios'&&br!=='safari'?list[1]:null):null;
+  if(os===detectOS()&&br==='inapp')h+='<div class="warn"><b>First open this page in your regular browser.</b> You are inside another app (like Instagram, Facebook or email), which cannot save to the Home Screen. Tap the <b>...</b> or <b>Share</b> button and choose <b>Open in '+(os==='ios'?'Safari':'Chrome')+'</b>, then come back here.</div>';
+  const one=x=>'<h4>'+x.name+'</h4><ol>'+x.steps.map(t=>'<li>'+t+'</li>').join('')+'</ol>';
+  if(mine){h+='<div class="you">'+one(mine)+'</div>';list=list.filter(x=>x!==mine);}
+  else if(list.length===1)h+=one(list[0]),list=[];
+  h+=list.map(x=>'<details'+(mine?'':(x===list[0]?' open':''))+'><summary>'+x.name+'</summary><ol>'+x.steps.map(t=>'<li>'+t+'</li>').join('')+'</ol></details>').join('');
+  h+='<p class="fine">After that, open the game from the new icon. It runs full screen with no browser bars, and your saved progress is still there.</p>';
+  $('#instBody').innerHTML=h;
+  $('#instNow').hidden=!(deferredInstall&&os===detectOS());
+}
+function openInstall(first){
+  $('#instH').textContent=first?'Next: put the game on your Home Screen':'Put the game on your Home Screen';
+  renderInstall();$('#installM').hidden=false;
+}
+function maybeInstall(){if(isStandalone()||S.instSeen)return;S.instSeen=1;save();setTimeout(()=>{$('#payM').hidden=true;$('#saveM').hidden=true;openInstall(true);},900);}
+$$('#instTabs button').forEach(b=>b.onclick=()=>renderInstall(b.dataset.os));
+$('#instClose').onclick=()=>{$('#installM').hidden=true;};
+$('#installM').addEventListener('click',e=>{if(e.target.id==='installM')$('#installM').hidden=true;});
+$('#instNow').onclick=async()=>{if(!deferredInstall)return;try{deferredInstall.prompt();await deferredInstall.userChoice;}catch(e){}deferredInstall=null;$('#instNow').hidden=true;};
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 $('#grownBtn').onclick=()=>{sfx.pop();$('#grownM').hidden=false;};
 $('#grownClose').onclick=()=>{$('#grownM').hidden=true;};
 $('#grownM').addEventListener('click',e=>{if(e.target.id==='grownM')$('#grownM').hidden=true;});
