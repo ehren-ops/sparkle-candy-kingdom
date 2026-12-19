@@ -11,7 +11,7 @@
 <style>
 /* Layout idea: one screen at a time, every screen scales to fit with no scrolling. Pink consonants, blue vowels, green letter teams. Boy mode swaps the palette. */
 :root{--pink:#ff5fa8;--pink-deep:#d83a86;--pink-soft:#ffd3e8;--purple:#7d4fd6;--purple-deep:#5b34ad;--lilac:#e9dcff;--blue:#3fa2ff;--blue-deep:#1f7fe0;--sky:#cfeaff;--gold:#ffd23f;--ink:#43246f;--bg:linear-gradient(160deg,#f5b9da,#d2bdf4 45%,#a6d1f4);--d1:linear-gradient(160deg,#ff8ac4,#ff5fa8 60%,#b36bff);--d2:linear-gradient(160deg,#6fc0ff,#3fa2ff 55%,#8b6bff);--disp:'Fredoka',system-ui,sans-serif;--read:'Andika','Comic Sans MS',sans-serif}
-body[data-theme="mix"]{--pink:#ff6f91;--pink-deep:#d94c72;--pink-soft:#ffdbe5;--purple:#1a9a8a;--purple-deep:#0f6f64;--lilac:#d6f3ee;--blue:#3fa2ff;--blue-deep:#1f7fe0;--sky:#d4ebff;--ink:#2a3d6b;--bg:linear-gradient(160deg,#f9d3c0,#c9ead8 45%,#bfdcf7);--d1:linear-gradient(160deg,#ffb36b,#ff6f91 60%,#a86bff);--d2:linear-gradient(160deg,#6fd4ff,#3fa2ff 55%,#1a9d7a)}
+body[data-theme="mix"]{--pink:#ff62a6;--pink-deep:#d63a85;--pink-soft:#ffd6e8;--purple:#8a5cd0;--purple-deep:#6238b0;--lilac:#ece0ff;--blue:#3fa2ff;--blue-deep:#1f7fe0;--sky:#d2ecf7;--ink:#3d2a6b;--bg:linear-gradient(160deg,#f7bcd9,#d6c2f2 45%,#b5e3e0);--d1:linear-gradient(160deg,#ff8ac4,#ff62a6 60%,#b36bff);--d2:linear-gradient(160deg,#6fd4ff,#3fa2ff 55%,#1a9d7a)}
 body[data-theme="boy"]{--pink:#ff7a1a;--pink-deep:#cf5a05;--pink-soft:#ffe1c7;--purple:#12805f;--purple-deep:#0b5c44;--lilac:#d3efe3;--blue:#2f84ff;--blue-deep:#1a5fcf;--sky:#d2e6ff;--ink:#123b52;--bg:linear-gradient(160deg,#b4ddf4,#b9e6cf 50%,#f4dca0);--d1:linear-gradient(160deg,#ffb06b,#ff7a1a 60%,#e8530e);--d2:linear-gradient(160deg,#6fd4ff,#2f84ff 55%,#1a9d7a)}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--disp);color-scheme:light;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -565,12 +565,12 @@ const TH={
 (function(){
  const g=TH.girl,b=TH.boy,alt=(x,y)=>x.map((v,i)=>i%2?y[i]:v);
  const altObj=(x,y)=>{const o={};Object.keys(x).forEach((k,i)=>{o[k]=i%2?y[k]:x[k];});return o;};
- TH.mix={title:'Sparkle Dino Kingdom',sub:'Sounds, words and numbers with unicorns, dinosaurs, rockets and magic.',hero:b.hero,jar:b.jar,empty:g.empty,mascot:g.mascot,
+ TH.mix={title:'Sparkle Dino Castle',sub:'Sounds, words and numbers with unicorns, dinosaurs, rockets and magic.',hero:g.hero,jar:b.jar,empty:g.empty,mascot:g.mascot,
   obj:alt(g.obj,b.obj),rew:alt(g.rew,b.rew),sky:alt(g.sky,b.sky),praise:alt(g.praise,b.praise),
   wand:g.wand,castP:g.castP,castS:g.castS,
   doors:{reading:g.doors.reading,math:b.doors.math,helpers:g.doors.helpers},
   games:altObj(g.games,b.games),
-  d:{obj:alt(g.d.obj,b.d.obj),rew:alt(g.d.rew,b.d.rew),empty:g.d.empty,mascot:g.d.mascot,hero:b.d.hero,jar:b.d.jar,sky:alt(g.d.sky,b.d.sky),doors:{reading:g.d.doors.reading,math:b.d.doors.math,helpers:g.d.doors.helpers},games:altObj(g.d.games,b.d.games),wand:g.d.wand},
+  d:{obj:alt(g.d.obj,b.d.obj),rew:alt(g.d.rew,b.d.rew),empty:g.d.empty,mascot:g.d.mascot,hero:g.d.hero,jar:b.d.jar,sky:alt(g.d.sky,b.d.sky),doors:{reading:g.d.doors.reading,math:b.d.doors.math,helpers:g.d.doors.helpers},games:altObj(g.d.games,b.d.games),wand:g.d.wand},
   prizes:alt(g.prizes,b.prizes)};
 })();
 const T=()=>TH[S.theme];
