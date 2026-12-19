@@ -71,9 +71,9 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
   <style>
   #menu .inner{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
   .castle{font-size:clamp(64px,18vw,104px);line-height:1;animation:float 3.5s ease-in-out infinite}
-  body[data-theme="mix"] .castle{display:flex;justify-content:center;align-items:center;gap:4px}
+  .castle{display:flex;justify-content:center;align-items:center;gap:4px}
   .castle .flip{display:inline-flex;transform:scaleX(-1)}
-  body[data-theme="mix"] .castle svg{width:.9em;height:.9em;flex:none}
+  .castle svg{width:.9em;height:.9em;flex:none}
   @keyframes float{50%{transform:translateY(-10px) rotate(3deg)}}
   #menu h1{margin:0;font-size:clamp(34px,10vw,56px);line-height:1.05;color:var(--purple);text-shadow:0 3px 0 #fff;text-wrap:balance}
   #menu .sub{margin:0;font-size:clamp(16px,4.4vw,21px);opacity:.85;text-wrap:balance}
@@ -646,7 +646,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e)
 
 /* ---------- themes ---------- */
 const TH={
- girl:{title:'Sparkle Kingdom',sub:'Sounds, words and numbers with unicorns, princesses and magic.',hero:'🏰',jar:'💎',empty:'✨',mascot:'🦄',
+ girl:{title:'Sparkle Kingdom',sub:'Sounds, words and numbers with unicorns, princesses and magic.',hero:'👑🏰👑',jar:'💎',empty:'✨',mascot:'🦄',
   obj:['🦄','👑','✨','💎','🧚','🌈','🌸','🦋'],
   rew:['👑','🦄','💎','🌈','🧚','🍭','⭐','🪄','🦋','🎀'],
   sky:['✨','⭐','💖','🌟','💜','🦋','🦄','🌈'],
@@ -654,9 +654,9 @@ const TH={
   wand:'🪄',castP:'Tap the magic wand to cast the spell!',castS:'Abracadabra! ',
   doors:{reading:['📖','Reading Castle'],math:['🌷','Number Garden'],helpers:['🧺','Little Helpers']},
   games:{stars:['⭐','Sound Stars'],spell:['🪄','Spell Magic'],wizard:['🧙','Word Wizard'],count:['🦄','Count the Sparkles'],basket:['🧺','Which Basket?'],give:['👑','Fill the Tray'],add:['✨','Magic Adding'],minus:['🫧','Take Away'],order:['🌈','Rainbow Path'],ispy:['👀','I Spy'],sand:['✋','Sand Letters'],objbox:['🎁','Object Box'],command:['📜','Read and Do'],sight:['🚩','Flag Words'],rods:['📏','Number Rods'],spindle:['📦','Spindle Box'],sandnum:['✋','Sand Numbers'],evenodd:['👯','Even or Odd'],beads:['🟡','Golden Beads'],snake:['🐍','Bead Snake'],socks:['🧦','Sock Match'],pour:['🫖','Tea Party Pour'],sortit:['🧺','Sort It Out'],routine:['🔢','First, Next, Last']},
-  d:{obj:['star','heart','gem','crown','flower','rainbow'],rew:['crown','gem','star','heart','flower','rainbow'],empty:'star',mascot:'unicorn',hero:'castle',jar:'gem',sky:['star','heart','gem','flower'],doors:{reading:'book',math:'flower',helpers:'basket'},games:{stars:'star',spell:'wand',wizard:'book',count:'heart',basket:'basket',give:'crown',add:'flower',minus:'gem',order:'rainbow',ispy:'owl',sand:'hand',objbox:'gift',command:'book',sight:'flag',rods:'rainbow',spindle:'box',sandnum:'hand',evenodd:'heart',beads:'sun',snake:'snake',socks:'sock',pour:'cup',sortit:'basket',routine:'clock'},wand:'wand'},
+  d:{obj:['star','heart','gem','crown','flower','rainbow'],rew:['crown','gem','star','heart','flower','rainbow'],empty:'star',mascot:'unicorn',hero:['crown','castle','crown'],jar:'gem',sky:['star','heart','gem','flower'],doors:{reading:'book',math:'flower',helpers:'basket'},games:{stars:'star',spell:'wand',wizard:'book',count:'heart',basket:'basket',give:'crown',add:'flower',minus:'gem',order:'rainbow',ispy:'owl',sand:'hand',objbox:'gift',command:'book',sight:'flag',rods:'rainbow',spindle:'box',sandnum:'hand',evenodd:'heart',beads:'sun',snake:'snake',socks:'sock',pour:'cup',sortit:'basket',routine:'clock'},wand:'wand'},
   prizes:[['👑','Tiny Tiara'],['🪄','Magic Wand'],['🦄','Unicorn Friend'],['🧚','Fairy Helper'],['🌈','Rainbow Bridge'],['🏰','Sparkle Castle'],['💎','Royal Jewel'],['🦋','Butterfly Wings'],['👗','Sparkle Gown'],['🎠','Carousel Ride'],['🎀','Golden Bow'],['🌟','Princess Star']]},
- boy:{title:'Dino Truck Adventure',sub:'Sounds, words and numbers with trucks, dinosaurs, cars and tools.',hero:'🦖',jar:'🏆',empty:'⚙️',mascot:'🦖',
+ boy:{title:'Dino Truck Adventure',sub:'Sounds, words and numbers with trucks, dinosaurs, cars and tools.',hero:'<span class="flip">🦖</span>🚚🦖',jar:'🏆',empty:'⚙️',mascot:'🦖',
   obj:['🚚','🚗','🦖','🔧','🚀','🚜','🔨','🦕'],
   rew:['🚒','🦖','🚀','🏆','🚜','🏎️','🔧','🦕','🚓','⚙️'],
   sky:['⭐','🚀','☁️','🌟','⚙️','🦕','🚁','🔩'],
@@ -664,19 +664,19 @@ const TH={
   wand:'🚀',castP:'Tap the rocket to blast off!',castS:'Blast off! ',
   doors:{reading:['📖','Reading Base'],math:['🏗️','Number Workshop'],helpers:['🧰','Busy Crew']},
   games:{stars:['🚀','Sound Rockets'],spell:['🔧','Word Builder'],wizard:['🏎️','Word Racer'],count:['🚚','Count the Trucks'],basket:['🧰','Which Toolbox?'],give:['🚛','Load the Truck'],add:['🦖','Dino Adding'],minus:['🔨','Take Away'],order:['🛣️','Road Path'],ispy:['🔭','I Spy'],sand:['✋','Sand Letters'],objbox:['🧰','Object Box'],command:['📜','Read and Do'],sight:['🚩','Flag Words'],rods:['📏','Number Rods'],spindle:['📦','Spindle Box'],sandnum:['✋','Sand Numbers'],evenodd:['👯','Even or Odd'],beads:['🟡','Golden Beads'],snake:['🐍','Bead Snake'],socks:['🧦','Sock Match'],pour:['⛽','Fill It Up'],sortit:['🚛','Sort the Load'],routine:['📋','What Comes Next?']},
-  d:{obj:['truck','car','rocket','wrench','gear','cone'],rew:['trophy','rocket','truck','gear','wrench','car'],empty:'gear',mascot:'dino',hero:'dino',jar:'trophy',sky:['star','gear','cloud','rocket'],doors:{reading:'book',math:'gear',helpers:'box'},games:{stars:'rocket',spell:'wrench',wizard:'car',count:'truck',basket:'box',give:'truck',add:'dino',minus:'gear',order:'cone',ispy:'owl',sand:'hand',objbox:'box',command:'book',sight:'flag',rods:'cone',spindle:'box',sandnum:'hand',evenodd:'gear',beads:'sun',snake:'snake',socks:'sock',pour:'cup',sortit:'truck',routine:'clock'},wand:'rocket'},
+  d:{obj:['truck','car','rocket','wrench','gear','cone'],rew:['trophy','rocket','truck','gear','wrench','car'],empty:'gear',mascot:'dino',hero:['dino','truck','dino~'],jar:'trophy',sky:['star','gear','cloud','rocket'],doors:{reading:'book',math:'gear',helpers:'box'},games:{stars:'rocket',spell:'wrench',wizard:'car',count:'truck',basket:'box',give:'truck',add:'dino',minus:'gear',order:'cone',ispy:'owl',sand:'hand',objbox:'box',command:'book',sight:'flag',rods:'cone',spindle:'box',sandnum:'hand',evenodd:'gear',beads:'sun',snake:'snake',socks:'sock',pour:'cup',sortit:'truck',routine:'clock'},wand:'rocket'},
   prizes:[['🪖','Hard Hat'],['🚒','Fire Truck'],['🦖','T-Rex Friend'],['🚀','Space Rocket'],['🏎️','Race Car'],['🚜','Big Tractor'],['🔧','Golden Wrench'],['🚁','Helicopter'],['🦕','Long Neck Dino'],['🏗️','Giant Crane'],['🚓','Police Car'],['🏆','Champion Cup']]}
 };
 /* Mixed theme: every list takes alternate items from the girl and boy sets, so no new art or wording is needed. */
 (function(){
  const g=TH.girl,b=TH.boy,alt=(x,y)=>x.map((v,i)=>i%2?y[i]:v);
  const altObj=(x,y)=>{const o={};Object.keys(x).forEach((k,i)=>{o[k]=i%2?y[k]:x[k];});return o;};
- TH.mix={title:'Sparkle Dino Castle',sub:'Sounds, words and numbers with unicorns, dinosaurs, rockets and magic.',hero:'<span class="flip">'+b.hero+'</span>'+g.hero+'👸',jar:b.jar,empty:g.empty,mascot:g.mascot,
+ TH.mix={title:'Sparkle Dino Castle',sub:'Sounds, words and numbers with unicorns, dinosaurs, rockets and magic.',hero:'<span class="flip">🦖</span>🏰👑',jar:b.jar,empty:g.empty,mascot:g.mascot,
   obj:alt(g.obj,b.obj),rew:alt(g.rew,b.rew),sky:alt(g.sky,b.sky),praise:alt(g.praise,b.praise),
   wand:g.wand,castP:g.castP,castS:g.castS,
   doors:{reading:g.doors.reading,math:b.doors.math,helpers:g.doors.helpers},
   games:altObj(g.games,b.games),
-  d:{obj:alt(g.d.obj,b.d.obj),rew:alt(g.d.rew,b.d.rew),empty:g.d.empty,mascot:g.d.mascot,hero:['dino~','castle','princess'],jar:b.d.jar,sky:alt(g.d.sky,b.d.sky),doors:{reading:g.d.doors.reading,math:b.d.doors.math,helpers:g.d.doors.helpers},games:altObj(g.d.games,b.d.games),wand:g.d.wand},
+  d:{obj:alt(g.d.obj,b.d.obj),rew:alt(g.d.rew,b.d.rew),empty:g.d.empty,mascot:g.d.mascot,hero:['dino','castle','crown'],jar:b.d.jar,sky:alt(g.d.sky,b.d.sky),doors:{reading:g.d.doors.reading,math:b.d.doors.math,helpers:g.d.doors.helpers},games:altObj(g.d.games,b.d.games),wand:g.d.wand},
   prizes:alt(g.prizes,b.prizes)};
 })();
 const T=()=>TH[S.theme];
