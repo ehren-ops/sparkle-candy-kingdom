@@ -93,7 +93,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <div class="castle" id="hero" aria-hidden="true">🏰</div>
     <h1 id="ttl">Sparkle Kingdom</h1>
     <p class="sub" id="sub">Sounds, words and numbers with unicorns, princesses and magic.</p>
-    <label class="who">Who is playing? <input id="name" maxlength="16" placeholder="Type a name" autocomplete="off"></label>
+    <label class="who">Who is playing? <input id="name" maxlength="16" placeholder="Type a name" autocomplete="off" enterkeyhint="done"></label>
+    <p class="whonote" id="whoNote" role="status" aria-live="polite" hidden></p>
     <div class="doors">
       <button class="door d1" data-go="reading"><span class="ico" aria-hidden="true">📖</span><span class="dn">Reading Castle</span><small>Sounds and words</small></button>
       <button class="door d2" data-go="math"><span class="ico" aria-hidden="true">🌷</span><span class="dn">Number Garden</span><small>Counting and math</small></button>
@@ -180,7 +181,6 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
   .promptrow{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;flex:none}
   #mascot{font-size:clamp(34px,10vw,48px);line-height:1}
   #prompt{font-size:clamp(18px,5vw,26px);font-weight:600;margin:0;text-wrap:balance}
-  #say{border:0;background:var(--purple);color:#fff;border-radius:50%;width:44px;height:44px;font-size:20px;flex:none;box-shadow:0 4px 0 var(--purple-deep)}
   #stagebox{flex:1;min-height:0;position:relative;overflow:hidden}
   #fit{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;transform-origin:top center;padding:4px 0}
   .bigletter{min-width:clamp(110px,32vw,170px);height:clamp(110px,32vw,170px);padding:0 18px;box-sizing:border-box;border-radius:36px;display:grid;place-items:center;font-family:var(--read);font-weight:700;font-size:clamp(80px,24vw,130px);color:#fff;border:0;line-height:1}
@@ -249,7 +249,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
   </style>
   <section id="play" class="screen" hidden>
     <div class="toprow"><div class="prog" id="prog" aria-label="Round progress"></div><div class="hearts" id="hearts" aria-label="Hearts left"></div></div>
-    <div class="promptrow"><span id="mascot" aria-hidden="true">🦄</span><p id="prompt"></p><button id="say" data-ic="speaker" aria-label="Hear the question again">🔊</button></div>
+    <div class="promptrow"><span id="mascot" aria-hidden="true">🦄</span><p id="prompt"></p></div>
     <div id="stagebox"><div id="fit"></div></div>
   </section>
 
@@ -648,6 +648,25 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 </style>
 
 
+<style id="tiles">
+/* Menus scroll. Every tile in every menu is the same size and shape, two to a row. */
+.screen#menu,.screen#reading,.screen#math,.screen#helpers{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.screen#menu .inner{margin-block:auto}
+.screen#reading .inner,.screen#math .inner,.screen#helpers .inner{padding-bottom:18px}
+.doors{grid-template-columns:1fr;gap:12px;grid-auto-rows:clamp(104px,26vw,132px)}
+.door{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:16px;row-gap:2px;text-align:left;height:100%;min-height:0;padding:12px 20px;border-radius:28px;font-size:clamp(22px,6.2vw,30px);line-height:1.1}
+.door .ico{grid-row:1/3;font-size:clamp(56px,16vw,84px);width:1.25em;text-align:center;line-height:1}
+.door .ico .svgp{width:1em;height:1em}
+.door .dn{display:block}
+.door small{display:block;font-size:clamp(14px,3.9vw,18px);font-weight:500;opacity:.9}
+.cards,#math .cards{--tile:clamp(168px,44vw,196px);grid-template-columns:1fr 1fr;gap:12px;grid-auto-rows:var(--tile);align-content:start;flex:none}
+.gcard,#math .gcard{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;height:var(--tile);min-height:0;overflow:hidden;padding:12px 8px 14px;font-size:clamp(18px,5vw,24px);line-height:1.15;border-radius:26px}
+.gcard .ico{font-size:clamp(56px,17vw,80px);width:auto;line-height:1}
+.gcard .ico .svgp{width:1em;height:1em}
+.gcard small,#math .gcard small{font-size:clamp(13px,3.6vw,16px);line-height:1.2}
+.lv{gap:6px;flex-wrap:nowrap;font-size:17px}.lv button{min-width:46px;min-height:46px;padding:4px 8px;font-size:20px}
+.whonote{margin:-2px 0 0;font-family:system-ui,sans-serif;font-size:14px;font-weight:600;text-align:center;color:var(--purple-deep)}
+</style>
 <script>
 (function(){
 'use strict';
@@ -658,7 +677,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
 
 /* ---------- saved state ---------- */
-const S={name:'',candy:0,mi:0,theme:'girl',mute:false,music:true,musicMode:'auto',art:'emoji',sound:true,voice:false,restart:true,lvl:{reading:1,math:1,helpers:1},wins:{reading:0,math:0,helpers:0},seen:{}};
+const S={name:'',candy:0,mi:0,theme:'girl',mute:false,music:true,musicMode:'auto',art:'drawn',sound:true,voice:false,restart:true,lvl:{reading:1,math:1,helpers:1},wins:{reading:0,math:0,helpers:0},seen:{}};
 const KEY='sparkle-candy-kingdom-v4';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return {};}}
@@ -915,7 +934,7 @@ let fitQ=0;
 const typing=()=>{const a=document.activeElement;return !!a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA');};
 function fitAll(){if(fitQ||typing())return;fitQ=requestAnimationFrame(()=>{fitQ=0;
   const s=$('.screen:not([hidden])');
-  if(s){if(s.id==='play')fitBox($('#stagebox'),$('#fit'),true);else if(s.id==='prizes'){s.querySelector('.inner').style.transform='none';}else fitBox(s,s.querySelector('.inner'),s.id==='menu'||s.id==='done');}
+  if(s){if(s.id==='play')fitBox($('#stagebox'),$('#fit'),true);else if(['prizes','menu','reading','math','helpers'].includes(s.id)){s.querySelector('.inner').style.transform='none';}else fitBox(s,s.querySelector('.inner'),s.id==='menu'||s.id==='done');}
   [['#settings','#sheetS'],['#prize','#sheetP']].forEach(([m,sh])=>{const mm=$(m),h=$(sh);if(mm.hidden)return;h.style.transform='none';const z=Math.max(.4,Math.min(1,(innerHeight-24)/h.offsetHeight,(innerWidth-24)/h.offsetWidth));h.style.transform=z<1?`scale(${z})`:'none';});
 });}
 addEventListener('resize',fitAll);addEventListener('orientationchange',fitAll);
@@ -1165,7 +1184,7 @@ const stage=()=>$('#fit');
 function setPrompt(text,spoken,opts){$('#prompt').textContent=text;cur.say=spoken||text;if(!opts||!opts.silent)return say(cur.say);return Promise.resolve();}
 function renderProg(){const p=$('#prog');p.innerHTML='';for(let i=0;i<ROUND;i++){const s=el('span','',cur.idx>i?pick(REWL()):EMPT());if(cur.idx>i)s.classList.add('full');p.appendChild(s);}}
 function renderHearts(){const h=$('#hearts');h.hidden=!S.restart;h.innerHTML='';for(let i=0;i<HEARTS;i++){h.appendChild(el('span',i<HEARTS-cur.miss?'':'lost',IC('heart')));}}
-function startGame(key){cur.key=key;cur.idx=0;cur.miss=0;cur.last=null;cur.restarting=false;show('play');renderProg();renderHearts();nextQ();}
+function startGame(key){commitName();cur.key=key;cur.idx=0;cur.miss=0;cur.last=null;cur.restarting=false;show('play');renderProg();renderHearts();nextQ();}
 function nextQ(){cur.t0=Date.now();cur.locked=false;cur.restarting=false;cur.q={wrong:0};stage().innerHTML='';GAMES[cur.key].make(effLvl(GAMES[cur.key].w),cur.tok);}
 async function restartRound(){
   cur.restarting=true;cur.locked=true;const tok=cur.tok;GS(cur.key).rs++;
@@ -1764,7 +1783,6 @@ $('#toMenu').onclick=()=>{show('menu');};
 $('#toPrizes').onclick=()=>{sfx.pop();show('prizes');};
 $('#jar').onclick=()=>{sfx.pop();show('prizes');};
 $('#again').onclick=()=>{startGame(cur.key);};
-$('#say').onclick=()=>{if(cur.say)say(cur.say);};
 $('#mute').onclick=()=>{S.mute=!S.mute;renderSettings();save();unlock();if(S.mute){try{speechSynthesis.cancel();}catch(e){}stopMusic();}else{musicSync();sfx.pop();}};
 $('#gear').onclick=()=>{$('#settings').hidden=false;renderSettings();fitAll();};
 $('#closeSet').onclick=()=>{$('#settings').hidden=true;};
@@ -1776,12 +1794,12 @@ async function rpc(fn,args){
     if(!r.ok)throw new Error('http '+r.status);return await r.json();}
   finally{clearTimeout(t);}
 }
-const syncPayload=()=>({v:1,candy:S.candy,mi:S.mi,lvl:S.lvl,wins:S.wins,st:ST(),name:S.name||'',consent:S.consent||null});
+const syncPayload=()=>{kidStash();return {v:2,candy:S.candy,mi:S.mi,lvl:S.lvl,wins:S.wins,st:ST(),name:S.name||'',kids:S.kids,consent:S.consent||null};};
 function applyPayload(d,name){
   S.candy=+d.candy||0;S.mi=+d.mi||0;
   S.lvl=Object.assign({reading:1,math:1,helpers:1},d.lvl);S.wins=Object.assign({reading:0,math:0,helpers:0},d.wins);
   S.st=d.st&&typeof d.st==='object'?d.st:{};ST();
-  S.name=name||S.name;$('#name').value=S.name||'';
+  S.name=d.name||name||S.name;S.kid=kidKey(S.name);S.kids=(d.kids&&typeof d.kids==='object')?d.kids:{};kidStash();$('#name').value=S.name||'';
   renderJar();renderLevels();save();
 }
 const SYNC_ERR={bad_name:'Use a name of 1 to 16 letters.',bad_code:'The code needs 4 to 6 numbers.',wrong_code:'That name is saved with a different code.',locked:'Too many tries. Please wait 15 minutes and try again.',not_found:'No saved progress under that name yet. Tap Save to make it.',bad_state:'This progress is too large to save.'};
@@ -1814,7 +1832,6 @@ async function svRun(kind){
   const btns=[$('#svSave'),$('#svLoad')];btns.forEach(b=>b.disabled=true);svMsg('Working...');
   try{
     if(kind==='save'){
-      S.name=name;$('#name').value=name;
       let r=await rpc('sparkle_save',{p_name:name,p_code:code,p_state:syncPayload(),p_force:false});
       if(!r.ok&&r.error==='older'){
         if(confirm('The saved copy has more treasures ('+r.server_candy+') than this device ('+S.candy+'). Replace the saved copy with this one?'))r=await rpc('sparkle_save',{p_name:name,p_code:code,p_state:syncPayload(),p_force:true});
@@ -1980,14 +1997,35 @@ $$('.seg button').forEach(b=>b.onclick=()=>{
   else if(b.dataset.mm){S.musicMode=b.dataset.mm;stopMusic();song=null;lastSong='';musicSync();}
   else if(b.dataset.art){if(S.art===b.dataset.art)return;S.art=b.dataset.art;applyTheme();if(!$('#play').hidden){renderProg();renderHearts();if(!cur.restarting&&!cur.locked)nextQ();}}
   renderSettings();save();sfx.pop();fitAll();});
-$('#name').addEventListener('input',e=>{S.name=e.target.value.trim();save();});
+/* Each name keeps its own trophy case on this device. Changing the name switches to that player's progress. */
+const kidKey=n=>(n||'').trim().toLowerCase();
+const freshKid=()=>({candy:0,mi:0,lvl:{reading:1,math:1,helpers:1},wins:{reading:0,math:0,helpers:0},st:{}});
+function kidStash(){S.kids=S.kids||{};S.kids[S.kid||'']={name:S.name||'',candy:S.candy,mi:S.mi,lvl:S.lvl,wins:S.wins,st:ST()};}
+function kidLoad(k){S.candy=+k.candy||0;S.mi=+k.mi||0;S.lvl=Object.assign({reading:1,math:1,helpers:1},k.lvl);S.wins=Object.assign({reading:0,math:0,helpers:0},k.wins);S.st=k.st&&typeof k.st==='object'?k.st:{};ST();}
+function whoNote(t){const n=$('#whoNote');n.textContent=t||'';n.hidden=!t;fitAll();}
+function commitName(){
+  const v=$('#name').value.trim(),nk=kidKey(v);
+  if(nk===(S.kid||'')){if(v!==S.name){S.name=v;kidStash();save();}return;}
+  const wasGuest=!S.kid;kidStash();
+  const old=S.kids[S.kid||''];
+  let msg;
+  if(S.kids[nk]){kidLoad(S.kids[nk]);msg='Welcome back, '+(S.kids[nk].name||v)+'! This is '+(S.kids[nk].name||v)+'\u2019s trophy case.';}
+  else if(wasGuest&&old&&(old.candy>0||Object.keys(old.st.g||{}).length)){msg='Nice to meet you, '+v+'! Your treasures so far are now '+v+'\u2019s.';delete S.kids[''];}
+  else{kidLoad(freshKid());msg=v?'New player: '+v+'. A fresh trophy case is ready.':'Playing as a guest.';}
+  S.name=(S.kids[nk]&&S.kids[nk].name)||v;$('#name').value=S.name;S.kid=nk;kidStash();save();renderJar();renderLevels();if(!$('#prizes').hidden)renderPrizes();
+  whoNote(msg);autoSave();
+}
+$('#name').addEventListener('change',commitName);
+$('#name').addEventListener('blur',commitName);
+$('#name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
 
 function start(d){
   Object.assign(S,load(),d||{});
   S.lvl=Object.assign({reading:1,math:1,helpers:1},S.lvl);S.wins=Object.assign({reading:0,math:0,helpers:0},S.wins);S.seen=S.seen||{};if(Object.keys(S.seen).length>2500)S.seen={};
   if(!TH[S.theme])S.theme='girl';
   S.voice=false;
-  if(S.art!=='drawn')S.art='emoji';if(!['auto','girl','boy','calm','all'].includes(S.musicMode))S.musicMode='auto';
+  if(!S.artV){S.art='drawn';S.artV=1;}else if(S.art!=='emoji')S.art='drawn';if(!['auto','girl','boy','calm','all'].includes(S.musicMode))S.musicMode='auto';
+  S.kids=S.kids||{};if(S.kid===undefined)S.kid=kidKey(S.name);kidStash();
   $('#name').value=S.name||'';renderJar();renderLevels();applyTheme();show('menu');
   if(GATE&&S.sync){refreshStatus();setInterval(refreshStatus,30*60*1000);}
 }
