@@ -367,6 +367,18 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <p class="note">No sound on iPhone or iPad? Turn the side silent switch off and raise the volume.</p>
   </div>
 </div>
+<div class="modal" id="saveM" hidden role="dialog" aria-label="Save my progress">
+  <div class="sheet" id="sheetV">
+    <h2>Save my progress</h2>
+    <p class="vnote">Pick a name and a secret code of 4 to 6 numbers. Use the same name and code on any device to get your progress back.</p>
+    <label class="vf">Name<input id="svName" maxlength="16" autocomplete="off" placeholder="Name"></label>
+    <label class="vf">Secret code<input id="svCode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="4 to 6 numbers"></label>
+    <p class="vmsg" id="svMsg" role="status" aria-live="polite"></p>
+    <div class="btns"><button class="btn p" id="svSave">Save</button><button class="btn q" id="svLoad">Load</button></div>
+    <div class="btns"><button class="btn small2" id="svClose">Close</button><button class="btn small2" id="svForget" hidden>Forget on this device</button></div>
+    <p class="vnote">Saves treasures, prizes, gardens and the progress report. Recorded voices stay on the device.</p>
+  </div>
+</div>
 <div class="modal" id="grownM" hidden role="dialog" aria-label="For grown-ups">
   <div class="sheet" id="sheetG">
     <h2>For grown-ups</h2>
@@ -545,6 +557,18 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 #sheetS .seg.one button{font-size:15px;padding:4px 2px;white-space:nowrap}
 #sheetS .srow.theme .btn.small{margin-left:auto}
 #sheetS .note{font-size:12px}
+#sheetV{width:min(440px,100%)}
+#sheetV .vnote{margin:0;font-family:system-ui,sans-serif;font-size:14px;line-height:1.4;text-align:center;opacity:.85}
+#sheetV .vf{display:flex;flex-direction:column;gap:4px;font-size:16px;font-weight:700;color:var(--purple-deep)}
+#sheetV .vf input{font:inherit;font-size:20px;padding:8px 14px;border-radius:16px;border:3px solid var(--pink-soft);color:var(--ink);user-select:text;-webkit-user-select:text;background:#fff;text-align:center;width:100%;box-sizing:border-box}
+#sheetV .vmsg{margin:0;min-height:1.4em;text-align:center;font-family:system-ui,sans-serif;font-size:15px;font-weight:600}
+#sheetV .vmsg.bad{color:#b3261e}
+#sheetV .vmsg.good{color:#146c43}
+#sheetV .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn.small2{background:var(--lilac);color:var(--purple-deep);box-shadow:none;font-size:16px!important;min-height:40px!important;padding:6px 16px!important}
+.syncrow{display:flex;flex-direction:column;align-items:center;gap:6px}
+.syncrow .btn{font-size:20px;min-height:48px;padding:8px 24px}
+
 #sheetG{width:min(520px,100%);max-height:calc(100% - 8px);overflow:hidden}
 #sheetG .gtext{overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:system-ui,sans-serif;font-size:16px;line-height:1.45;text-align:left;padding-right:4px}
 #sheetG .gtext p{margin:0 0 10px}
@@ -1031,9 +1055,11 @@ function renderStats(){
     else if(days>=2&&!ST().d[dayKey()])recs.push(['📅','A little play most days works better than long sessions now and then.']);
   }
   h+='<div class="card2"><h4>What to play next</h4><ul class="recs">'+recs.map(r=>'<li data-i="'+r[0]+'">'+r[1]+'</li>').join('')+'</ul></div>';
-  h+='<p class="fine">Accuracy counts questions answered right on the first try. Progress is saved on this device only. Play before this report was added is not counted.</p>';
+  const sy=S.sync;
+  h+='<div class="card2 syncrow"><h4>Save my progress</h4><p class="fine">'+(sy?'Saved as '+'<span id="syName"></span>'+(sy.at?' · '+new Date(sy.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''):'Keep this progress safe and use it on other devices with a name and a secret code.')+'</p><button class="btn q" id="openSave">'+(sy?'Save or load':'Save my progress')+'</button></div>';
+  h+='<p class="fine">Accuracy counts questions answered right on the first try. Progress is saved on this device unless you save it under a name. Play before this report was added is not counted.</p>';
   box.innerHTML=h;
-  $('#whoRep').textContent=who;
+  $('#whoRep').textContent=who;if(S.sync&&$('#syName'))$('#syName').textContent=S.sync.name;const os=$('#openSave');if(os)os.onclick=()=>{sfx.pop();openSave();};
 }
 
 function renderPrizes(){renderStats();
@@ -1099,7 +1125,7 @@ function finish(){
   const w=GAMES[cur.key].w;let msg='';
   S.candy+=3;renderJar();GS(cur.key).r++;
   if(cur.miss<=2){S.wins[w]++;if(S.wins[w]>=2&&S.lvl[w]<5){S.lvl[w]++;S.wins[w]=0;msg='A new garden is open: Garden '+S.lvl[w]+'!';}}
-  save();show('done');renderLevels();
+  save();autoSave();show('done');renderLevels();
   const g=$('#giant');g.innerHTML=pick(REWL());g.style.animation='none';void g.offsetWidth;g.style.animation='';
   $('#doneH').textContent=S.name?('You did it, '+S.name+'!'):'You did it!';
   $('#doneP').textContent='A giant prize and 3 bonus treasures for you. '+msg;
@@ -1664,6 +1690,69 @@ $('#say').onclick=()=>{if(cur.say)say(cur.say);};
 $('#mute').onclick=()=>{S.mute=!S.mute;renderSettings();save();unlock();if(S.mute){try{speechSynthesis.cancel();}catch(e){}stopMusic();}else{musicSync();sfx.pop();}};
 $('#gear').onclick=()=>{$('#settings').hidden=false;renderSettings();fitAll();};
 $('#closeSet').onclick=()=>{$('#settings').hidden=true;};
+/* ---------- save under a name and a code (Supabase functions, see supabase/) ---------- */
+const SB={url:'https://szsgxlbvleviuzobhuty.supabase.co',key:'sb_publishable_yGGdqiyY8HFbquC5b6KgDg_TqmmiclU'};
+async function rpc(fn,args){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+  try{const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(args),signal:ctl.signal});
+    if(!r.ok)throw new Error('http '+r.status);return await r.json();}
+  finally{clearTimeout(t);}
+}
+const syncPayload=()=>({v:1,candy:S.candy,mi:S.mi,lvl:S.lvl,wins:S.wins,st:ST(),name:S.name||''});
+function applyPayload(d,name){
+  S.candy=+d.candy||0;S.mi=+d.mi||0;
+  S.lvl=Object.assign({reading:1,math:1,helpers:1},d.lvl);S.wins=Object.assign({reading:0,math:0,helpers:0},d.wins);
+  S.st=d.st&&typeof d.st==='object'?d.st:{};ST();
+  S.name=name||S.name;$('#name').value=S.name||'';
+  renderJar();renderLevels();save();
+}
+const SYNC_ERR={bad_name:'Use a name of 1 to 16 letters.',bad_code:'The code needs 4 to 6 numbers.',wrong_code:'That name is saved with a different code.',locked:'Too many tries. Please wait 15 minutes and try again.',not_found:'No saved progress under that name yet. Tap Save to make it.',bad_state:'This progress is too large to save.'};
+function svMsg(t,kind){const m=$('#svMsg');m.textContent=t||'';m.className='vmsg'+(kind?' '+kind:'');}
+function openSave(){
+  $('#svName').value=(S.sync&&S.sync.name)||S.name||'';$('#svCode').value='';svMsg('');
+  $('#svForget').hidden=!S.sync;$('#saveM').hidden=false;
+}
+async function svRun(kind){
+  const name=$('#svName').value.trim(),code=$('#svCode').value.trim();
+  if(!name){svMsg('Type a name first.','bad');return;}
+  if(!/^[0-9]{4,6}$/.test(code)){svMsg(SYNC_ERR.bad_code,'bad');return;}
+  const btns=[$('#svSave'),$('#svLoad')];btns.forEach(b=>b.disabled=true);svMsg('Working...');
+  try{
+    if(kind==='save'){
+      S.name=name;$('#name').value=name;
+      let r=await rpc('sparkle_save',{p_name:name,p_code:code,p_state:syncPayload(),p_force:false});
+      if(!r.ok&&r.error==='older'){
+        if(confirm('The saved copy has more treasures ('+r.server_candy+') than this device ('+S.candy+'). Replace the saved copy with this one?'))r=await rpc('sparkle_save',{p_name:name,p_code:code,p_state:syncPayload(),p_force:true});
+        else{svMsg('Nothing changed. Tap Load to use the saved copy.');return;}
+      }
+      if(!r.ok){svMsg(SYNC_ERR[r.error]||'Could not save. Try again.','bad');return;}
+      S.sync={name,code,at:Date.now()};save();
+      svMsg(r.created?'Saved! Use this name and code on any device.':'Saved!','good');
+    }else{
+      const r=await rpc('sparkle_load',{p_name:name,p_code:code});
+      if(!r.ok){svMsg(SYNC_ERR[r.error]||'Could not load. Try again.','bad');return;}
+      const d=r.state||{};
+      if(S.candy>(+d.candy||0)&&!confirm('This device has more treasures ('+S.candy+') than the saved copy ('+(+d.candy||0)+'). Replace this device with the saved copy?')){svMsg('Nothing changed.');return;}
+      applyPayload(d,r.name);S.sync={name:r.name,code,at:Date.now()};save();
+      svMsg('Loaded '+r.name+'\u2019s progress!','good');
+    }
+    $('#svForget').hidden=false;if(!$('#prizes').hidden)renderStats();
+  }catch(e){svMsg('No connection. Check the internet and try again.','bad');}
+  finally{btns.forEach(b=>b.disabled=false);}
+}
+let autoT=0;
+function autoSave(){
+  if(!S.sync)return;clearTimeout(autoT);
+  autoT=setTimeout(async()=>{
+    try{const r=await rpc('sparkle_save',{p_name:S.sync.name,p_code:S.sync.code,p_state:syncPayload(),p_force:false});
+      if(r.ok){S.sync.at=Date.now();save();}}catch(e){}
+  },1500);
+}
+$('#svSave').onclick=()=>svRun('save');
+$('#svLoad').onclick=()=>svRun('load');
+$('#svClose').onclick=()=>{$('#saveM').hidden=true;};
+$('#svForget').onclick=()=>{S.sync=null;save();$('#svForget').hidden=true;svMsg('This device will no longer save under that name. Your saved copy is still there.');if(!$('#prizes').hidden)renderStats();};
+$('#saveM').addEventListener('click',e=>{if(e.target.id==='saveM')$('#saveM').hidden=true;});
 $('#grownBtn').onclick=()=>{sfx.pop();$('#grownM').hidden=false;};
 $('#grownClose').onclick=()=>{$('#grownM').hidden=true;};
 $('#grownM').addEventListener('click',e=>{if(e.target.id==='grownM')$('#grownM').hidden=true;});
