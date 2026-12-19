@@ -1,1 +1,18 @@
-# sparkle-candy-kingdom
+# Sparkle Candy Kingdom
+
+A playful Montessori style reading and math game for little learners (about ages 3 to 6). It is one self-contained file, `index.html`, with no build step and no dependencies.
+
+- **Reading Castle:** sounds, I Spy, sandpaper letters, building words, object boxes, reading cards, sight words.
+- **Number Garden:** counting, number rods, sandpaper numerals, spindle boxes, even and odd, golden beads, bead snake, adding and taking away.
+- **Little Helpers:** matching, pouring, sorting and sequencing.
+- Girl and boy themes, emoji or drawn pictures, music and voice (voice starts off), and an option to record your own sounds.
+
+## Play it
+
+Open `index.html` in any modern browser, or visit the GitHub Pages link once it is turned on.
+
+## Notes
+
+- Progress is saved in the browser only (localStorage). Recordings are saved in the browser (IndexedDB) and never uploaded.
+- Microphone recording needs a secure page (https or localhost). GitHub Pages is https.
+- Sounds are spoken by the device voice, so they are approximate.
