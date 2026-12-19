@@ -2,7 +2,7 @@
 const LEGAL={
   business:'[Business legal name]',
   email:'[Support email]',
-  address:'[Street or PO box], Evergreen, Colorado [ZIP]',
+  address:'PO Box [number], Evergreen, Colorado [ZIP]',
   state:'Colorado',
   effective:'December 19, 2026',
   version:'2026-12-19'
