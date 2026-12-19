@@ -93,7 +93,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <div class="castle" id="hero" aria-hidden="true">🏰</div>
     <h1 id="ttl">Sparkle Kingdom</h1>
     <p class="sub" id="sub">Sounds, words and numbers with unicorns, princesses and magic.</p>
-    <label class="who">Who is playing? <input id="name" maxlength="16" placeholder="Type a name" autocomplete="off" enterkeyhint="done"></label>
+    <div class="who"><span class="whot">Who is playing?</span><div class="whorow"><button type="button" id="avBtn" class="avbtn" aria-label="Choose my picture"></button><input id="name" maxlength="16" placeholder="Type a name" autocomplete="off" enterkeyhint="done" aria-label="Player name"></div></div>
     <p class="whonote" id="whoNote" role="status" aria-live="polite" hidden></p>
     <div class="doors">
       <button class="door d1" data-go="reading"><span class="ico" aria-hidden="true">📖</span><span class="dn">Reading Castle</span><small>Sounds and words</small></button>
@@ -373,6 +373,13 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <p class="note">No sound on iPhone or iPad? Turn the side silent switch off and raise the volume.</p>
   </div>
 </div>
+<div class="modal" id="avM" hidden role="dialog" aria-label="Choose my picture">
+  <div class="sheet" id="sheetA">
+    <h2>Pick my picture</h2>
+    <div class="avgrid" id="avGrid"></div>
+    <div class="btns"><button class="btn small2" id="avClose">Close</button></div>
+  </div>
+</div>
 <div class="modal" id="gateM" hidden role="dialog" aria-label="Grown-ups only">
   <div class="sheet" id="sheetG">
     <h2>Grown-ups only</h2>
@@ -606,19 +613,19 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 #sheetS .srow.theme .btn.small{margin-left:auto}
 #sheetS .note{font-size:12px}
 #sheetV{width:min(440px,100%)}
-:is(#sheetV,#sheetPay,#sheetI,#sheetG) .vnote{margin:0;font-family:system-ui,sans-serif;font-size:14px;line-height:1.4;text-align:center;opacity:.85}
+:is(#sheetV,#sheetPay,#sheetI,#sheetG,#sheetA) .vnote{margin:0;font-family:system-ui,sans-serif;font-size:14px;line-height:1.4;text-align:center;opacity:.85}
 .legalrow{margin:0;font-family:system-ui,sans-serif;font-size:13px;text-align:center;opacity:.85}
 .legalrow a{color:var(--purple-deep);font-weight:700}
 .agree{display:flex;gap:10px;align-items:flex-start;font-family:system-ui,sans-serif;font-size:14px;line-height:1.4;text-align:left;color:var(--ink)}
 .agree input{width:24px;height:24px;flex:none;margin-top:1px;accent-color:var(--purple-deep)}
 .agree a{color:var(--purple-deep);font-weight:700}
 .btn.danger{background:#fff;border:3px solid #d9534f;color:#b3312d}
-:is(#sheetV,#sheetPay,#sheetI,#sheetG) .vf{display:flex;flex-direction:column;gap:4px;font-size:16px;font-weight:700;color:var(--purple-deep)}
-:is(#sheetV,#sheetPay,#sheetI,#sheetG) .vf input{font:inherit;font-size:20px;padding:8px 14px;border-radius:16px;border:3px solid var(--pink-soft);color:var(--ink);user-select:text;-webkit-user-select:text;background:#fff;text-align:center;width:100%;box-sizing:border-box}
-:is(#sheetV,#sheetPay,#sheetI,#sheetG) .vmsg{margin:0;min-height:1.4em;text-align:center;font-family:system-ui,sans-serif;font-size:15px;font-weight:600}
-:is(#sheetV,#sheetPay,#sheetI,#sheetG) .vmsg.bad{color:#b3261e}
-:is(#sheetV,#sheetPay,#sheetI,#sheetG) .vmsg.good{color:#146c43}
-:is(#sheetV,#sheetPay,#sheetI,#sheetG) .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+:is(#sheetV,#sheetPay,#sheetI,#sheetG,#sheetA) .vf{display:flex;flex-direction:column;gap:4px;font-size:16px;font-weight:700;color:var(--purple-deep)}
+:is(#sheetV,#sheetPay,#sheetI,#sheetG,#sheetA) .vf input{font:inherit;font-size:20px;padding:8px 14px;border-radius:16px;border:3px solid var(--pink-soft);color:var(--ink);user-select:text;-webkit-user-select:text;background:#fff;text-align:center;width:100%;box-sizing:border-box}
+:is(#sheetV,#sheetPay,#sheetI,#sheetG,#sheetA) .vmsg{margin:0;min-height:1.4em;text-align:center;font-family:system-ui,sans-serif;font-size:15px;font-weight:600}
+:is(#sheetV,#sheetPay,#sheetI,#sheetG,#sheetA) .vmsg.bad{color:#b3261e}
+:is(#sheetV,#sheetPay,#sheetI,#sheetG,#sheetA) .vmsg.good{color:#146c43}
+:is(#sheetV,#sheetPay,#sheetI,#sheetG,#sheetA) .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .btn.small2{background:var(--lilac);color:var(--purple-deep);box-shadow:none;font-size:16px!important;min-height:40px!important;padding:6px 16px!important}
 .syncrow{display:flex;flex-direction:column;align-items:center;gap:6px}
 .syncrow .btn{font-size:20px;min-height:48px;padding:8px 24px}
@@ -666,6 +673,38 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 .gcard small,#math .gcard small{font-size:clamp(13px,3.6vw,16px);line-height:1.2}
 .lv{gap:6px;flex-wrap:nowrap;font-size:17px}.lv button{min-width:46px;min-height:46px;padding:4px 8px;font-size:20px}
 .whonote{margin:-2px 0 0;font-family:system-ui,sans-serif;font-size:14px;font-weight:600;text-align:center;color:var(--purple-deep)}
+</style>
+<style id="play2">
+/* play screen: bigger prompt with room above it; avatar; equation first */
+#play{padding-top:clamp(6px,2vh,16px)}
+.promptrow{margin-top:clamp(10px,3.4vh,28px);gap:12px;padding:0 6px}
+#prompt{font-size:clamp(23px,6.4vw,33px);line-height:1.2}
+#mascot{font-size:clamp(44px,13vw,60px);width:1em;height:1em;flex:none;display:grid;place-items:center}
+.eqline{font-size:clamp(46px,14vw,74px);font-weight:700;color:var(--purple);line-height:1;letter-spacing:.02em;text-align:center}
+/* menu: avatar + name on one row */
+.who{flex-direction:column;gap:8px}
+.whot{font-size:20px;font-weight:600}
+.whorow{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
+.whorow input{width:min(240px,56vw)}
+.avbtn{flex:none;width:64px;height:64px;border-radius:50%;border:3px solid var(--pink-soft);background:#fff;box-shadow:0 4px 0 var(--lilac);font-size:38px;line-height:1;display:grid;place-items:center;padding:0;position:relative}
+.avbtn .svgp{width:1em;height:1em}
+.avbtn::after{content:"+";position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--purple);color:#fff;font:700 16px/22px system-ui,sans-serif;text-align:center}
+.avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.avopt{aspect-ratio:1;border:3px solid var(--pink-soft);border-radius:22px;background:#fff;box-shadow:0 4px 0 var(--lilac);font-size:clamp(36px,11vw,52px);line-height:1;display:grid;place-items:center;padding:0}
+.avopt .svgp{width:1em;height:1em}
+.avopt.on{border-color:var(--purple);background:#f3eaff}
+/* emoji and drawn art take the same room, so switching never moves anything */
+.hearts{height:1.4em;align-items:center}
+.hearts span{width:1.3em;height:1.3em;display:grid;place-items:center;line-height:1;font-size:1em}
+.hearts span .svgp{width:1em;height:1em}
+.prog span{line-height:1;overflow:hidden}
+.prog span .svgp{width:1em;height:1em}
+.castle{height:1.15em;align-items:center}
+.castle .svgp{width:1.15em;height:1.15em;flex:none}
+.castle>span.flip{display:grid;place-items:center;height:1.15em}
+#jar #jarI,#jarN{line-height:1}
+#jarI{display:grid;place-items:center;width:1.2em;height:1.2em}
+#jarI .svgp{width:1em;height:1em}
 </style>
 <script>
 (function(){
@@ -1173,7 +1212,7 @@ function renderSettings(){$$('.sw').forEach(b=>{const k=b.dataset.set;const on=!
 function applyIcons(){$$('[data-ic]').forEach(e=>{e.innerHTML=IC(e.dataset.ic);});renderSettings();}
 function applyTheme(){const t=T();document.body.dataset.theme=S.theme;
   $('#ttl').textContent=t.title;$('#sub').textContent=t.sub;
-  $('#hero').innerHTML=drawn()?[].concat(D().hero).map(k=>k.slice(-1)==='~'?'<span class="flip">'+ART[k.slice(0,-1)]+'</span>':ART[k]).join(''):t.hero;$('#jarI').innerHTML=drawn()?ART[D().jar]:t.jar;$('#mascot').innerHTML=drawn()?ART[D().mascot]:t.mascot;
+  $('#hero').innerHTML=drawn()?[].concat(D().hero).map(k=>k.slice(-1)==='~'?'<span class="flip">'+ART[k.slice(0,-1)]+'</span>':ART[k]).join(''):t.hero;$('#jarI').innerHTML=drawn()?ART[D().jar]:t.jar;renderAvatar();
   $$('[data-go]').forEach(b=>{const k=b.dataset.go;b.querySelector('.ico').innerHTML=drawn()?ART[D().doors[k]]:t.doors[k][0];b.querySelector('.dn').textContent=t.doors[k][1];});
   $$('[data-game]').forEach(b=>{const k=b.dataset.game;b.querySelector('.ico').innerHTML=drawn()?ART[D().games[k]]:t.games[k][0];b.querySelector('.gn').textContent=t.games[k][1];});
   $$('#reading .wtitle')[0].textContent=t.doors.reading[1];$$('#math .wtitle')[0].textContent=t.doors.math[1];$$('#helpers .wtitle')[0].textContent=t.doors.helpers[1];
@@ -1299,7 +1338,7 @@ spell:{w:'reading',make(L,tok){
       if(cur.locked||pos>=n||b.disabled)return;
       if(l===toks[pos]){
         const s=sl[pos];s.textContent=l;s.classList.add(tokCls(l));b.disabled=true;b.classList.remove('hint');pos++;sfx.pop();
-        const rc=s.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,14,.6);
+        const rc=s.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,3,.3);
         if(pos<n){say(SND[l],{rate:.7});}
         else{
           cur.locked=true;
@@ -1343,7 +1382,7 @@ count:{w:'math',make(L,tok){
   const frame=el('div','frame'+(N>10?' dense':''));
   rowsOf(N,5).forEach(n=>{const r=el('div','row');for(let i=0;i<n;i++){const b=jig(el('button','obj',em));b.setAttribute('aria-label','Item');
     b.onclick=()=>{if(b.classList.contains('on')||cur.locked)return;b.classList.add('on','flash');counted++;sfx.ping(counted);
-      const rc=b.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,8,.5);say(NW[counted],{rate:.8,max:1500});
+      const rc=b.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,3,.3);say(NW[counted],{rate:.8,max:1500});
       if(counted===N)setTimeout(()=>{if(tok!==cur.tok)return;showChoices();},700);};
     r.appendChild(b);}frame.appendChild(r);});
   const holder=el('div','choices');
@@ -1398,7 +1437,8 @@ add:{w:'math',make(L,tok){
   numChoices(sum,2,Math.min(20,max+2),L>=4?4:3).forEach(n=>{const bt=el('button','choice num',String(n));bt.onclick=()=>{if(cur.locked)return;
     if(n===sum){ans.textContent=sum;ans.classList.add('ok');A.style.transform='translateX(10px)';B.style.transform='translateX(-10px)';win(bt,NW[a]+' and '+NW[b]+' makes '+NW[sum]);}
     else slip(bt);};ch.appendChild(bt);});
-  stage().append(eq,line,cnt,ch);
+  line.className='eqline';
+  stage().append(line,eq,cnt,ch);
   setPrompt('How many altogether?',NW[a]+' and '+NW[b]+'. How many altogether?');
 }},
 minus:{w:'math',make(L,tok){
@@ -1409,12 +1449,13 @@ minus:{w:'math',make(L,tok){
   const frame=el('div','frame'+(a>10?' dense':''));
   const holder=el('div','choices');
   rowsOf(a,5).forEach(n=>{const r=el('div','row');for(let i=0;i<n;i++){const o=jig(el('button','obj',em));o.setAttribute('aria-label','Item');
-    o.onclick=()=>{if(taken>=b||o.classList.contains('gone')||cur.locked)return;o.classList.add('gone');taken++;sfx.ping(taken);const rc=o.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,10,.5);say(NW[taken],{rate:.8,max:1500});
+    o.onclick=()=>{if(taken>=b||o.classList.contains('gone')||cur.locked)return;o.classList.add('gone');taken++;sfx.ping(taken);const rc=o.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,3,.3);say(NW[taken],{rate:.8,max:1500});
       if(taken===b)setTimeout(()=>{if(tok!==cur.tok)return;$('#prompt').textContent='How many are left?';cur.say='How many are left?';say(cur.say);
         numChoices(rem,1,Math.min(20,max),L>=4?4:3).forEach(n2=>{const bt=el('button','choice num',String(n2));bt.onclick=()=>{if(cur.locked)return;if(n2===rem)win(bt,NW[a]+' take away '+NW[b]+' leaves '+NW[rem]);else slip(bt);};holder.appendChild(bt);});},600);};
     r.appendChild(o);}frame.appendChild(r);});
   const line=el('div','small',a+' - '+b+' = ?');
-  stage().append(frame,line,holder);
+  line.className='eqline';
+  stage().append(line,frame,holder);
   setPrompt('Pop '+b+' away. Tap them.','Take away '+NW[b]+'. Tap them to pop them away.');
 }},
 order:{w:'math',make(L,tok){
@@ -1571,7 +1612,7 @@ objbox:{w:'reading',make(L,tok){
     if(btn.classList.contains('ok')||cur.locked)return;
     if(!sel||sel.kind===kind){if(sel)sel.btn.classList.remove('sel');sel={kind,item,btn};btn.classList.add('sel');if(kind==='w')say(item.word,{rate:.8});return;}
     const prev=sel;prev.btn.classList.remove('sel');sel=null;
-    if(prev.item===item){[btn,prev.btn].forEach(x=>x.classList.add('ok'));sfx.pop();const rc=btn.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,18,.7);matched++;if(matched===n)win(btn,set.map(x=>x.word).join(', '));}
+    if(prev.item===item){[btn,prev.btn].forEach(x=>x.classList.add('ok'));sfx.pop();const rc=btn.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,4,.35);matched++;if(matched===n)win(btn,set.map(x=>x.word).join(', '));}
     else slip(btn);
   };
   shuffle(set).forEach(w=>{const b=el('button','choice sm',P(w.pic));b.setAttribute('aria-label',w.word);b.onclick=()=>check('p',w,b);pr.appendChild(b);});
@@ -1721,7 +1762,7 @@ socks:{w:'helpers',make(L,tok){
     b.onclick=()=>{if(cur.locked||b.classList.contains('gone')||(sel&&sel.b===b))return;
       if(!sel){sel={it,b};b.classList.add('sel');sfx.pop();return;}
       const prev=sel;prev.b.classList.remove('sel');sel=null;
-      if(prev.it.i===it.i){[b,prev.b].forEach(x=>x.classList.add('gone'));sfx.pop();const rc=b.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,16,.7);matched++;if(matched===np)win(b,'a matching pair, every sock has a friend');}
+      if(prev.it.i===it.i){[b,prev.b].forEach(x=>x.classList.add('gone'));sfx.pop();const rc=b.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,4,.35);matched++;if(matched===np)win(b,'a matching pair, every sock has a friend');}
       else slip(b);};grid.appendChild(b);});
   stage().append(grid);setPrompt('Tap two socks that match.','Tap two socks that match.');
 }},
@@ -1794,13 +1835,13 @@ async function rpc(fn,args){
     if(!r.ok)throw new Error('http '+r.status);return await r.json();}
   finally{clearTimeout(t);}
 }
-const syncPayload=()=>{kidStash();return {v:2,candy:S.candy,mi:S.mi,lvl:S.lvl,wins:S.wins,st:ST(),name:S.name||'',kids:S.kids,consent:S.consent||null};};
+const syncPayload=()=>{kidStash();return {v:2,avatar:S.avatar||'',candy:S.candy,mi:S.mi,lvl:S.lvl,wins:S.wins,st:ST(),name:S.name||'',kids:S.kids,consent:S.consent||null};};
 function applyPayload(d,name){
-  S.candy=+d.candy||0;S.mi=+d.mi||0;
+  S.avatar=d.avatar||'';S.candy=+d.candy||0;S.mi=+d.mi||0;
   S.lvl=Object.assign({reading:1,math:1,helpers:1},d.lvl);S.wins=Object.assign({reading:0,math:0,helpers:0},d.wins);
   S.st=d.st&&typeof d.st==='object'?d.st:{};ST();
   S.name=d.name||name||S.name;S.kid=kidKey(S.name);S.kids=(d.kids&&typeof d.kids==='object')?d.kids:{};kidStash();$('#name').value=S.name||'';
-  renderJar();renderLevels();save();
+  renderAvatar();renderJar();renderLevels();save();
 }
 const SYNC_ERR={bad_name:'Use a name of 1 to 16 letters.',bad_code:'The code needs 4 to 6 numbers.',wrong_code:'That name is saved with a different code.',locked:'Too many tries. Please wait 15 minutes and try again.',not_found:'No saved progress under that name yet. Tap Save to make it.',bad_state:'This progress is too large to save.'};
 function svMsg(t,kind){const m=$('#svMsg');m.textContent=t||'';m.className='vmsg'+(kind?' '+kind:'');}
@@ -1997,11 +2038,19 @@ $$('.seg button').forEach(b=>b.onclick=()=>{
   else if(b.dataset.mm){S.musicMode=b.dataset.mm;stopMusic();song=null;lastSong='';musicSync();}
   else if(b.dataset.art){if(S.art===b.dataset.art)return;S.art=b.dataset.art;applyTheme();if(!$('#play').hidden){renderProg();renderHearts();if(!cur.restarting&&!cur.locked)nextQ();}}
   renderSettings();save();sfx.pop();fitAll();});
+/* ---------- avatar: the picture that stands for the player ---------- */
+const AV=[['unicorn','🦄','Unicorn'],['dino','🦖','Dinosaur'],['cat','🐱','Cat'],['dog','🐶','Dog'],['frog','🐸','Frog'],['owl','🦉','Owl'],['bee','🐝','Bee'],['fish','🐟','Fish'],['princess','👸','Princess'],['rocket','🚀','Rocket'],['fox','🦊','Fox'],['duck','🦆','Duck']];
+function avHTML(){const a=AV.find(x=>x[0]===S.avatar);if(a)return drawn()?ART[a[0]]:a[1];return drawn()?ART[D().mascot]:T().mascot;}
+function renderAvatar(){const m=$('#mascot'),b=$('#avBtn');if(m)m.innerHTML=avHTML();if(b)b.innerHTML=avHTML();}
+function openAvatars(){const g=$('#avGrid');g.innerHTML='';AV.forEach(a=>{const b=el('button','avopt'+(S.avatar===a[0]?' on':''),drawn()?ART[a[0]]:a[1]);b.setAttribute('aria-label',a[2]);b.onclick=()=>{sfx.pop();S.avatar=a[0];kidStash();save();renderAvatar();autoSave();$('#avM').hidden=true;};g.appendChild(b);});$('#avM').hidden=false;}
+$('#avBtn').onclick=()=>{sfx.pop();openAvatars();};
+$('#avClose').onclick=()=>{$('#avM').hidden=true;};
+$('#avM').addEventListener('click',e=>{if(e.target.id==='avM')$('#avM').hidden=true;});
 /* Each name keeps its own trophy case on this device. Changing the name switches to that player's progress. */
 const kidKey=n=>(n||'').trim().toLowerCase();
-const freshKid=()=>({candy:0,mi:0,lvl:{reading:1,math:1,helpers:1},wins:{reading:0,math:0,helpers:0},st:{}});
-function kidStash(){S.kids=S.kids||{};S.kids[S.kid||'']={name:S.name||'',candy:S.candy,mi:S.mi,lvl:S.lvl,wins:S.wins,st:ST()};}
-function kidLoad(k){S.candy=+k.candy||0;S.mi=+k.mi||0;S.lvl=Object.assign({reading:1,math:1,helpers:1},k.lvl);S.wins=Object.assign({reading:0,math:0,helpers:0},k.wins);S.st=k.st&&typeof k.st==='object'?k.st:{};ST();}
+const freshKid=()=>({avatar:'',candy:0,mi:0,lvl:{reading:1,math:1,helpers:1},wins:{reading:0,math:0,helpers:0},st:{}});
+function kidStash(){S.kids=S.kids||{};S.kids[S.kid||'']={name:S.name||'',avatar:S.avatar||'',candy:S.candy,mi:S.mi,lvl:S.lvl,wins:S.wins,st:ST()};}
+function kidLoad(k){S.avatar=k.avatar||'';S.candy=+k.candy||0;S.mi=+k.mi||0;S.lvl=Object.assign({reading:1,math:1,helpers:1},k.lvl);S.wins=Object.assign({reading:0,math:0,helpers:0},k.wins);S.st=k.st&&typeof k.st==='object'?k.st:{};ST();}
 function whoNote(t){const n=$('#whoNote');n.textContent=t||'';n.hidden=!t;fitAll();}
 function commitName(){
   const v=$('#name').value.trim(),nk=kidKey(v);
@@ -2012,7 +2061,7 @@ function commitName(){
   if(S.kids[nk]){kidLoad(S.kids[nk]);msg='Welcome back, '+(S.kids[nk].name||v)+'! This is '+(S.kids[nk].name||v)+'\u2019s trophy case.';}
   else if(wasGuest&&old&&(old.candy>0||Object.keys(old.st.g||{}).length)){msg='Nice to meet you, '+v+'! Your treasures so far are now '+v+'\u2019s.';delete S.kids[''];}
   else{kidLoad(freshKid());msg=v?'New player: '+v+'. A fresh trophy case is ready.':'Playing as a guest.';}
-  S.name=(S.kids[nk]&&S.kids[nk].name)||v;$('#name').value=S.name;S.kid=nk;kidStash();save();renderJar();renderLevels();if(!$('#prizes').hidden)renderPrizes();
+  S.name=(S.kids[nk]&&S.kids[nk].name)||v;$('#name').value=S.name;S.kid=nk;kidStash();save();renderAvatar();renderJar();renderLevels();if(!$('#prizes').hidden)renderPrizes();
   whoNote(msg);autoSave();
 }
 $('#name').addEventListener('change',commitName);
