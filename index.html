@@ -398,7 +398,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 <div class="modal" id="gateM" hidden role="dialog" aria-label="Grown-ups only">
   <div class="sheet" id="sheetG">
     <h2>Grown-ups only</h2>
-    <p class="vnote">This part is for a parent or guardian. To open it, answer this question.</p>
+    <p class="vnote">This part is for a parent or guardian. Answer the quick question to continue.</p>
     <label class="vf"><span id="gateQ">What is 7 times 8?</span><input id="gateA" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="Answer"></label>
     <p class="vmsg" id="gateMsg" role="status" aria-live="polite"></p>
     <div class="btns"><button class="btn p" id="gateGo">Open</button><button class="btn small2" id="gateNo">Back to play</button></div>
@@ -423,16 +423,28 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
   <div class="sheet" id="sheetPay">
     <h2>Unlock the full game</h2>
     <p class="vnote" id="payLead">Garden 1 of every world is free. A subscription opens all five gardens in reading, math and helpers.</p>
+    <div id="payProfile" hidden>
+      <p class="stepl">Step 1 of 2: make a family profile</p>
+      <p class="vnote">It keeps your plan and your child's progress safe. Use the same name and code on any device.</p>
+      <label class="vf">Family name<input id="pfName" maxlength="16" autocomplete="off" placeholder="Name"></label>
+      <label class="vf">Secret code (4 to 6 numbers)<input id="pfCode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Numbers only"></label>
+      <label class="agree" id="pfAgreeRow"><input type="checkbox" id="pfAgree"><span>I am a parent or legal guardian, 18 or older. I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+      <p class="vmsg" id="pfMsg" role="status" aria-live="polite"></p>
+      <div class="btns"><button class="btn p" id="pfGo">Continue</button></div>
+    </div>
     <p class="vmsg" id="payStat" role="status" aria-live="polite"></p>
+    <p class="stepl" id="payStep2" hidden>Step 2 of 2: choose a plan</p>
     <div id="payPlans" class="plans">
       <a class="plan" id="planYear" target="_blank" rel="noopener"><b>$30</b><span>for the full year</span><em>Best value</em></a>
       <a class="plan" id="planMonth" target="_blank" rel="noopener"><b>$2.99</b><span>per month</span><em>Cancel any time</em></a>
     </div>
-    <div id="payProfile" class="btns" hidden><button class="btn p" id="payMake">Make a family profile first</button></div>
     <p class="vnote" id="payRenew">Plans renew automatically until you cancel. Cancel any time from Manage plan or your receipt email. You can ask for a full refund in the first 14 days.</p>
     <p class="vnote" id="payHow">Payment opens in a new tab. When you come back, your access turns on within a minute.</p>
-    <label class="vf">Have a promo code?<input id="promoIn" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Promo code"></label>
-    <div class="btns"><button class="btn q" id="promoGo">Use code</button><button class="btn small2" id="payCheck">I paid, check again</button></div>
+    <details id="promoBox" class="promobox"><summary>Have a promo code?</summary>
+      <label class="vf">Promo code<input id="promoIn" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Promo code"></label>
+      <div class="btns"><button class="btn q" id="promoGo">Use code</button></div>
+    </details>
+    <div class="btns"><button class="btn small2" id="payCheck">I paid, check again</button></div>
     <div class="btns"><button class="btn small2" id="payManage" hidden>Manage or cancel my plan</button></div>
     <p class="vmsg" id="promoMsg" role="status" aria-live="polite"></p>
     <div class="btns"><button class="btn small2" id="payClose">Close</button></div>
@@ -759,6 +771,18 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 .prog span{width:clamp(30px,min(8.6vw,5.4vh),44px);height:clamp(30px,min(8.6vw,5.4vh),44px);font-size:clamp(16px,min(5.2vw,3.2vh),24px)}
 .hearts{gap:2px;font-size:clamp(14px,4vw,19px);flex:none}
 .inkw{display:block;line-height:inherit;pointer-events:none}
+</style>
+<style id="pay2">
+.stepl{margin:0;text-align:center;font-size:15px;font-weight:700;color:var(--purple-deep);text-transform:none}
+.promobox{margin:6px 0}
+.promobox summary{cursor:pointer;font-weight:700;color:var(--purple-deep);padding:8px 0;font-size:16px}
+.promobox .vf{margin-top:4px}
+.hearts .hh{position:relative;display:grid;place-items:center;width:1.9em;height:1.9em;font-size:1em}
+.hearts .hh .svgp{width:1.7em;height:1.7em}
+.hearts .hnum{position:absolute;right:-.7em;bottom:-.35em;min-width:1.5em;height:1.5em;padding:0 .2em;box-sizing:border-box;border-radius:99px;background:var(--purple-deep,#3d2166);color:#fff;font-weight:700;font-size:.85em;line-height:1;display:grid;place-items:center;border:2px solid #fff}
+.hearts .hnum.bump{animation:hbump .3s ease-out}
+@keyframes hbump{from{transform:scale(1.35)}to{transform:none}}
+.hearts{gap:.9em;padding-right:.7em}
 </style>
 <script>
 (function(){
@@ -1304,7 +1328,8 @@ function setPrompt(text,spoken,opts){$('#prompt').textContent=text;cur.say=spoke
 function renderProg(){const p=$('#prog');p.innerHTML='';for(let i=0;i<ROUND;i++){const s=el('span','',cur.idx>i?PROGI():EMPT());if(cur.idx>i)s.classList.add('full');p.appendChild(s);}}
 const HEARTC={girl:['💗','#ff5fa8'],boy:['💙','#3fa2ff'],mix:['💜','#9b6bff']};
 const heartI=()=>{const c=HEARTC[S.theme]||HEARTC.girl;return drawn()?ART.heart.split('#ff5fa8').join(c[1]):c[0];};
-function renderHearts(){const h=$('#hearts');h.hidden=!S.restart;h.innerHTML='';for(let i=0;i<HEARTS;i++){h.appendChild(el('span',i<HEARTS-cur.miss?'':'lost',heartI()));}}
+let lastHearts=-1;
+function renderHearts(){const h=$('#hearts');h.hidden=!S.restart;h.innerHTML='';const n=HEARTS-cur.miss;h.setAttribute('aria-label',n+(n===1?' heart left':' hearts left'));const w=el('span','hh',heartI());const b=el('b','hnum'+(lastHearts>=0&&lastHearts!==n?' bump':''),String(n));w.appendChild(b);h.appendChild(w);lastHearts=n;}
 function startGame(key){commitName();cur.key=key;cur.idx=0;cur.miss=0;cur.wq=0;cur.last=null;cur.restarting=false;show('play');renderProg();renderHearts();nextQ();}
 function nextQ(){const sb=$('#stagebox');if(sb&&cur.idx>0){sb.classList.toggle('q-in',false);void sb.offsetWidth;sb.classList.toggle('q-in',true);setTimeout(()=>sb.classList.toggle('q-in',false),400);}cur.t0=Date.now();cur.locked=false;cur.restarting=false;cur.q={wrong:0};stage().innerHTML='';GAMES[cur.key].make(effLvl(GAMES[cur.key].w),cur.tok);}
 async function restartRound(){
@@ -2098,28 +2123,44 @@ async function refreshStatus(){
 }
 function renderPay(){
   const has=!!S.sync,e=S.ent,pro=GATE&&isPro();
-  $('#payProfile').hidden=has;$('#payCheck').hidden=!has;$('#payStat').hidden=!pro;
-  $('#payPlans').hidden=!has;
-  $('#payHow').hidden=!has;
-  $('#payStat').textContent=pro?('Full access '+(e.source==='promo'?'(promo) ':'')+'until '+fmtDate(e.until)+'.'):(has?'':'');
+  $('#payProfile').hidden=has;$('#payStep2').hidden=!has||pro;$('#payCheck').hidden=!has||pro;$('#payStat').hidden=!pro;
+  $('#payPlans').hidden=!has||pro;
+  $('#payHow').hidden=!has||pro;$('#payRenew').hidden=pro;$('#payLead').hidden=pro;
+  if(!has){$('#pfAgreeRow').hidden=!needConsent();if(!$('#pfName').value)$('#pfName').value=S.name||'';}
+  $('#payStat').textContent=pro?('Full access is on'+(e.source==='promo'?' (promo)':'')+' until '+fmtDate(e.until)+'. Have fun!'):'';
   $('#payStat').className='vmsg'+(pro?' good':'');
+  $('#payClose').textContent=pro?'Start playing':'Close';
   const mk=(a,url)=>{if(url&&e&&e.id){a.href=url+(url.includes('?')?'&':'?')+'client_reference_id='+encodeURIComponent(e.id);a.classList.remove('off');}else{a.removeAttribute('href');a.classList.add('off');}};
   mk($('#planYear'),PAY.year);mk($('#planMonth'),PAY.month);
   $('#planYear').hidden=!PAY.year;$('#planMonth').hidden=!PAY.month;
   $('#payManage').hidden=!PAY.portal||!(e&&e.source==='paid');
-  $('#promoIn').closest('label').hidden=!has||(e&&e.trial===false);
-  $('#promoGo').hidden=$('#promoIn').closest('label').hidden;
+  $('#promoBox').hidden=!has||pro;
 }
 async function openPay(){
   if(!gateOk()){gateAsk(openPay);return;}
-  $('#promoMsg').textContent='';$('#promoMsg').className='vmsg';$('#promoIn').value='';
+  $('#promoMsg').textContent='';$('#promoMsg').className='vmsg';$('#promoIn').value='';$('#pfMsg').textContent='';$('#promoBox').open=false;
   renderPay();$('#payM').hidden=false;
   if(S.sync){await refreshStatus();renderPay();}
 }
 $('#payManage').onclick=()=>{window.open(PAY.portal,'_blank','noopener');};
 $('#payClose').onclick=()=>{$('#payM').hidden=true;};
 $('#payM').addEventListener('click',e=>{if(e.target.id==='payM')$('#payM').hidden=true;});
-$('#payMake').onclick=()=>{$('#payM').hidden=true;S.after='pay';openSave();};
+$('#pfGo').onclick=async()=>{
+  const name=$('#pfName').value.trim(),code=$('#pfCode').value.trim(),m=$('#pfMsg');
+  const say=(t,k)=>{m.textContent=t;m.className='vmsg'+(k?' '+k:'');};
+  if(!name){say('Type a family name first.','bad');return;}
+  if(!/^[0-9]{4,6}$/.test(code)){say(SYNC_ERR.bad_code,'bad');return;}
+  if(needConsent()){if(!$('#pfAgree').checked){say('A parent or guardian needs to tick the box to agree first.','bad');return;}S.consent={v:LEGAL_V,at:new Date().toISOString()};save();}
+  const b=$('#pfGo');b.disabled=true;say('Working...');
+  try{
+    const r=await rpc('sparkle_sync',{p_name:name,p_code:code,p_payload:syncPayload(),p_create:true});
+    if(!r.ok){say(SYNC_ERR[r.error]||'Could not save. Try again.','bad');return;}
+    absorb(r,false);S.sync={name,code,at:Date.now()};save();say('');$('#pfCode').value='';
+    await refreshStatus();renderPay();
+  }catch(e){say('No connection. Check the internet and try again.','bad');}
+  finally{b.disabled=false;}
+};
+$('#pfCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pfGo').click();});
 $('#payCheck').onclick=async()=>{const m=$('#promoMsg');m.className='vmsg';m.textContent='Checking...';const r=await refreshStatus();m.textContent=r?(isPro()?'Full access is on. Have fun!':'No payment found yet. It can take a minute, so try again soon.'):'Could not check. Try again.';if(r&&isPro())m.className='vmsg good';};
 $('#promoGo').onclick=async()=>{
   const m=$('#promoMsg'),code=$('#promoIn').value.trim();if(!code){m.className='vmsg bad';m.textContent='Type your promo code first.';return;}
@@ -2131,7 +2172,7 @@ $('#promoGo').onclick=async()=>{
   finally{$('#promoGo').disabled=false;}
 };
 $('#doneUnlock').onclick=()=>{sfx.pop();openPay();};
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.sync&&GATE)refreshStatus();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.sync&&GATE){refreshStatus();if(!$('#payM').hidden)setTimeout(refreshStatus,6000);}});
 
 /* Home Screen help: picks the steps for the device and browser, with the others one tap away */
 const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}};
