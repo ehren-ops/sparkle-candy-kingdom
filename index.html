@@ -737,6 +737,21 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 .eqtail{display:flex;align-items:center;gap:clamp(6px,2vw,14px)}
 .choices:has(>:nth-child(4):last-child){gap:clamp(10px,3vw,18px)}
 </style>
+<style id="motion">
+/* Calm motion: transform and opacity only, under 300 ms, no bounce. Reduced motion turns every animation off above. */
+@keyframes inFwd{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes inBack{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes inFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes inGrow{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes inQ{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes inTile{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.screen.in-fwd{animation:inFwd .26s cubic-bezier(.22,.7,.3,1) both}
+.screen.in-back{animation:inBack .26s cubic-bezier(.22,.7,.3,1) both}
+.screen.in-fade{animation:inFade .26s ease-out both}
+.screen.in-grow{animation:inGrow .26s cubic-bezier(.22,.7,.3,1) both;transform-origin:var(--ox,50%) var(--oy,50%)}
+#stagebox.q-in{animation:inQ .22s cubic-bezier(.22,.7,.3,1) both}
+.screen.in-stag .door,.screen.in-stag .gcard,.screen.in-stag .menubtns>*{animation:inTile .26s ease-out both;animation-delay:calc(var(--i,0)*45ms)}
+</style>
 <script>
 (function(){
 'use strict';
@@ -1248,7 +1263,22 @@ function renderPrizes(){renderStats();
 
 /* ---------- screens ---------- */
 const cur={tok:0,key:null,idx:0,miss:0,locked:false,restarting:false,last:null};
-function show(id){try{speechSynthesis.cancel();}catch(e){}cur.tok++;$$('.screen').forEach(s=>{s.hidden=s.id!==id;});$('#home').hidden=id==='menu';const bk=$('#back');bk.hidden=!((id==='play'||id==='done')&&cur.key);if(!bk.hidden){const w=GAMES[cur.key].w;bk.innerHTML=IC('back');bk.setAttribute('aria-label',w==='reading'?'Back to the reading games':(w==='math'?'Back to the number games':'Back to the helper games'));}if(id==='prizes')renderPrizes();fitAll();}
+const DEPTH={menu:0,reading:1,math:1,helpers:1,prizes:1,play:2,done:3};
+let lastTap={x:0,y:0,t:0};
+document.addEventListener('pointerdown',e=>{lastTap={x:e.clientX,y:e.clientY,t:Date.now()};},true);
+function enter(id,from){
+  const el=$('#'+id);if(!el||from===id||!from)return;
+  const f=DEPTH[from]||0,t=DEPTH[id]||0;let cls;
+  if(id==='done')cls='in-fade';
+  else if(t>f&&Date.now()-lastTap.t<700){const r=el.getBoundingClientRect();el.style.setProperty('--ox',(lastTap.x-r.left)+'px');el.style.setProperty('--oy',(lastTap.y-r.top)+'px');cls='in-grow';}
+  else cls=t>f?'in-fwd':'in-back';
+  const all=['in-fwd','in-back','in-fade','in-grow','in-stag'];
+  all.forEach(c=>el.classList.toggle(c,false));void el.offsetWidth;
+  el.classList.add(cls);
+  if(['menu','reading','math','helpers'].includes(id)){el.classList.add('in-stag');el.querySelectorAll('.door,.gcard,.menubtns>*').forEach((n,i)=>n.style.setProperty('--i',i));}
+  setTimeout(()=>all.forEach(c=>el.classList.toggle(c,false)),700);
+}
+function show(id){try{speechSynthesis.cancel();}catch(e){}cur.tok++;const was=($('.screen:not([hidden])')||{}).id;$$('.screen').forEach(s=>{s.hidden=s.id!==id;});enter(id,was);$('#home').hidden=id==='menu';const bk=$('#back');bk.hidden=!((id==='play'||id==='done')&&cur.key);if(!bk.hidden){const w=GAMES[cur.key].w;bk.innerHTML=IC('back');bk.setAttribute('aria-label',w==='reading'?'Back to the reading games':(w==='math'?'Back to the number games':'Back to the helper games'));}if(id==='prizes')renderPrizes();fitAll();}
 function renderLevels(){$$('.lv').forEach(b=>{const w=b.dataset.world;b.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',+x.dataset.lvl===effLvl(w));const lk=!isPro()&&+x.dataset.lvl>1;x.classList.toggle('lock',lk);x.setAttribute('aria-label','Garden '+x.dataset.lvl+(lk?', locked':''));});$('#desc-'+w).textContent='Garden '+effLvl(w)+': '+DESC[w][effLvl(w)];});}
 function renderSettings(){$$('.sw').forEach(b=>{const k=b.dataset.set;const on=!!S[k];b.setAttribute('aria-checked',on);b.querySelector('span').textContent=on?'ON':'OFF';});$$('.seg button').forEach(b=>{let on=false;if(b.dataset.theme)on=b.dataset.theme===S.theme;else if(b.dataset.mm)on=b.dataset.mm===S.musicMode;else if(b.dataset.art)on=b.dataset.art===S.art;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});const m=$('#mute');m.innerHTML=IC(S.mute?'muted':'speaker');m.classList.toggle('muted',S.mute);m.setAttribute('aria-pressed',S.mute);}
 function applyIcons(){$$('[data-ic]').forEach(e=>{e.innerHTML=IC(e.dataset.ic);});renderSettings();}
@@ -1268,7 +1298,7 @@ const HEARTC={girl:['💗','#ff5fa8'],boy:['💙','#3fa2ff'],mix:['💜','#9b6bf
 const heartI=()=>{const c=HEARTC[S.theme]||HEARTC.girl;return drawn()?ART.heart.split('#ff5fa8').join(c[1]):c[0];};
 function renderHearts(){const h=$('#hearts');h.hidden=!S.restart;h.innerHTML='';for(let i=0;i<HEARTS;i++){h.appendChild(el('span',i<HEARTS-cur.miss?'':'lost',heartI()));}}
 function startGame(key){commitName();cur.key=key;cur.idx=0;cur.miss=0;cur.wq=0;cur.last=null;cur.restarting=false;show('play');renderProg();renderHearts();nextQ();}
-function nextQ(){cur.t0=Date.now();cur.locked=false;cur.restarting=false;cur.q={wrong:0};stage().innerHTML='';GAMES[cur.key].make(effLvl(GAMES[cur.key].w),cur.tok);}
+function nextQ(){const sb=$('#stagebox');if(sb&&cur.idx>0){sb.classList.toggle('q-in',false);void sb.offsetWidth;sb.classList.toggle('q-in',true);setTimeout(()=>sb.classList.toggle('q-in',false),400);}cur.t0=Date.now();cur.locked=false;cur.restarting=false;cur.q={wrong:0};stage().innerHTML='';GAMES[cur.key].make(effLvl(GAMES[cur.key].w),cur.tok);}
 async function restartRound(){
   cur.restarting=true;cur.locked=true;const tok=cur.tok;GS(cur.key).rs++;
   sfx.oops();stage().innerHTML='<div class="restart"><div class="big">'+IC('rain')+'</div><h3>That is okay! Let us start again from the beginning.</h3></div>';
@@ -1892,14 +1922,31 @@ async function rpc(fn,args){
   finally{clearTimeout(t);}
 }
 const syncPayload=()=>{kidStash();return {v:2,rv:2,avatar:S.avatar||'',candy:S.candy,mi:S.mi,lvl:S.lvl,wins:S.wins,st:ST(),name:S.name||'',kids:S.kids,consent:S.consent||null};};
-function applyPayload(d,name){
-  S.avatar=d.avatar||'';S.candy=+d.candy||0;S.mi=+d.mi||0;
-  S.lvl=Object.assign({reading:1,math:1,helpers:1},d.lvl);S.wins=Object.assign({reading:0,math:0,helpers:0},d.wins);
-  S.st=d.st&&typeof d.st==='object'?d.st:{};ST();
-  S.name=d.name||name||S.name;S.kid=kidKey(S.name);S.kids=(d.kids&&typeof d.kids==='object')?d.kids:{};kidStash();if(!d.rv){cvRewards(S);Object.values(S.kids).forEach(cvRewards);}$('#name').value=S.name||'';
-  renderAvatar();renderJar();renderLevels();save();
+/* Merge two copies of a kid. Progress only grows, so the order never matters. Mirrors sparkle.merge_kid in supabase/. */
+const nzv=v=>typeof v==='number'&&isFinite(v)?Math.min(Math.max(v,0),1e7):0;
+function maxObj(a,b){const o={};a=a&&typeof a==='object'?a:{};b=b&&typeof b==='object'?b:{};new Set([...Object.keys(a),...Object.keys(b)]).forEach(k=>{o[k]=Math.max(nzv(a[k]),nzv(b[k]));});return o;}
+function mergeKid(a,b){
+  a=a||{};b=b||{};const lvl={},wins={};
+  ['reading','math','helpers'].forEach(w=>{
+    const la=nzv((a.lvl||{})[w]),lb=nzv((b.lvl||{})[w]),wa=nzv((a.wins||{})[w]),wb=nzv((b.wins||{})[w]);
+    lvl[w]=Math.max(1,Math.min(5,Math.max(la,lb)));wins[w]=la>lb?wa:lb>la?wb:Math.max(wa,wb);
+  });
+  const ga=(a.st&&a.st.g)||{},gb=(b.st&&b.st.g)||{},g={};
+  new Set([...Object.keys(ga),...Object.keys(gb)]).forEach(k=>{g[k]=maxObj(ga[k],gb[k]);});
+  const dm=maxObj(a.st&&a.st.d,b.st&&b.st.d),d={};Object.keys(dm).sort().reverse().slice(0,180).forEach(k=>{d[k]=dm[k];});
+  return {name:(b.name||a.name||'').slice(0,16),avatar:b.avatar||a.avatar||'',candy:Math.max(nzv(a.candy),nzv(b.candy)),mi:Math.max(nzv(a.mi),nzv(b.mi)),lvl,wins,st:{g,d}};
 }
-const SYNC_ERR={bad_name:'Use a name of 1 to 16 letters.',bad_code:'The code needs 4 to 6 numbers.',wrong_code:'That name is saved with a different code.',locked:'Too many tries. Please wait 15 minutes and try again.',not_found:'No saved progress under that name yet. Tap Save to make it.',bad_state:'This progress is too large to save.'};
+/* Fold the server's answer into this device. isLoad also switches to the saved name. */
+function absorb(r,isLoad){
+  kidStash();
+  Object.keys(r.kids||{}).forEach(k=>{S.kids[k]=mergeKid(S.kids[k],r.kids[k]);});
+  if(r.consent&&r.consent.v&&!S.consent)S.consent=r.consent;
+  if(isLoad){S.name=r.name||S.name;S.kid=kidKey(S.name);if(!S.kids[S.kid])S.kids[S.kid]=freshKid();$('#name').value=S.name||'';}
+  const cur=S.kids[S.kid||''];
+  if(cur){S.name=cur.name||S.name;kidLoad(cur);}
+  kidStash();renderAvatar();renderJar();renderLevels();save();
+}
+const SYNC_ERR={rate_limited:'Too many tries from this connection. Please wait a little and try again.',bad_name:'Use a name of 1 to 16 letters.',bad_code:'The code needs 4 to 6 numbers.',wrong_code:'That name is saved with a different code.',locked:'Too many tries. Please wait 15 minutes and try again.',not_found:'No saved progress under that name yet. Tap Save to make it.',bad_state:'This progress is too large to save.'};
 function svMsg(t,kind){const m=$('#svMsg');m.textContent=t||'';m.className='vmsg'+(kind?' '+kind:'');}
 const LEGAL_V='2026-12-19';
 let gateAt=0,gateCb=null,gateAns=0;
@@ -1929,22 +1976,16 @@ async function svRun(kind){
   const btns=[$('#svSave'),$('#svLoad')];btns.forEach(b=>b.disabled=true);svMsg('Working...');
   try{
     if(kind==='save'){
-      let r=await rpc('sparkle_save',{p_name:name,p_code:code,p_state:syncPayload(),p_force:false});
-      if(!r.ok&&r.error==='older'){
-        if(confirm('The saved copy has more stars ('+r.server_candy+') than this device ('+S.candy+'). Replace the saved copy with this one?'))r=await rpc('sparkle_save',{p_name:name,p_code:code,p_state:syncPayload(),p_force:true});
-        else{svMsg('Nothing changed. Tap Load to use the saved copy.');return;}
-      }
+      const r=await rpc('sparkle_sync',{p_name:name,p_code:code,p_payload:syncPayload(),p_create:true});
       if(!r.ok){svMsg(SYNC_ERR[r.error]||'Could not save. Try again.','bad');return;}
-      S.sync={name,code,at:Date.now()};save();
+      absorb(r,false);S.sync={name,code,at:Date.now()};save();
       svMsg(r.created?'Saved! Use this name and code on any device.':'Saved!','good');
       refreshStatus().then(()=>{if(S.after==='pay'){S.after=null;$('#saveM').hidden=true;openPay();}else if(r.created)maybeInstall();});
     }else{
-      const r=await rpc('sparkle_load',{p_name:name,p_code:code});
+      const r=await rpc('sparkle_sync',{p_name:name,p_code:code,p_payload:{},p_create:false});
       if(!r.ok){svMsg(SYNC_ERR[r.error]||'Could not load. Try again.','bad');return;}
-      const d=r.state||{};
-      if(S.candy>(+d.candy||0)&&!confirm('This device has more stars ('+S.candy+') than the saved copy ('+(+d.candy||0)+'). Replace this device with the saved copy?')){svMsg('Nothing changed.');return;}
-      applyPayload(d,r.name);S.sync={name:r.name,code,at:Date.now()};save();
-      svMsg('Loaded '+r.name+'\u2019s progress!','good');
+      absorb(r,true);S.sync={name:r.name||name,code,at:Date.now()};save();
+      svMsg('Loaded '+(r.name||name)+'\u2019s progress!','good');
       refreshStatus().then(()=>{if(S.after==='pay'){S.after=null;$('#saveM').hidden=true;openPay();}});
     }
     $('#svForget').hidden=false;if(!$('#prizes').hidden)renderStats();
@@ -1955,8 +1996,8 @@ let autoT=0;
 function autoSave(){
   if(!S.sync)return;clearTimeout(autoT);
   autoT=setTimeout(async()=>{
-    try{const r=await rpc('sparkle_save',{p_name:S.sync.name,p_code:S.sync.code,p_state:syncPayload(),p_force:false});
-      if(r.ok){S.sync.at=Date.now();save();}}catch(e){}
+    try{const r=await rpc('sparkle_sync',{p_name:S.sync.name,p_code:S.sync.code,p_payload:syncPayload(),p_create:true});
+      if(r.ok){absorb(r,false);S.sync.at=Date.now();save();}}catch(e){}
   },1500);
 }
 $('#svDelete').onclick=async()=>{
@@ -1983,15 +2024,40 @@ $('#saveM').addEventListener('click',e=>{if(e.target.id==='saveM')$('#saveM').hi
 const PAY={month:'',year:'',portal:'https://billing.stripe.com/p/login/test_14AeVc0IG6gcg061MW63K00'};
 const GATE=!!(PAY.month||PAY.year);/* portal alone does not switch the paywall on */
 const GRACE=7*864e5;
-const isPro=()=>!GATE||!!(S.sync&&S.ent&&S.ent.until&&new Date(S.ent.until)>new Date()&&Date.now()-(S.ent.at||0)<GRACE);
+/* Access is a short lived token signed by the server (sparkle-token). The page checks the signature with this public key. */
+const TOKEN_URL=SB.url+'/functions/v1/sparkle-token';
+const PUBKEY={"x":"_QXiWr6XnE4zRiJ9-FqzwqX5FflIsls6ffuEENGfCrs","y":"NZ88vSIDHggA5PSmrC6OE_qm5e5HYsUP9Lii4hA-l94","alg":"ES256","crv":"P-256","ext":true,"kid":"kmxuyiehp","kty":"EC","use":"sig","key_ops":["verify"]};
+const CAN_VERIFY=!!(window.crypto&&crypto.subtle&&crypto.subtle.verify&&crypto.subtle.importKey);
+let entOk=null;/* null while checking, true when the saved token is genuine, false when it is missing or fails */
+const b64d=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function verifyEnt(){
+  if(!CAN_VERIFY){entOk=true;return true;}
+  const e=S.ent;let ok=false;
+  try{
+    if(e&&e.token){
+      const [h,p,sg]=e.token.split('.');const pl=JSON.parse(new TextDecoder().decode(b64d(p)));
+      const key=await crypto.subtle.importKey('jwk',PUBKEY,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+      ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,b64d(sg),new TextEncoder().encode(h+'.'+p))&&JSON.parse(new TextDecoder().decode(b64d(h))).kid===PUBKEY.kid&&pl.exp*1000>Date.now()&&pl.sub===e.id&&pl.until*1000>Date.now();
+      if(ok){e.until=new Date(pl.until*1000).toISOString();e.source=pl.src;}
+    }
+  }catch(x){ok=false;}
+  entOk=ok;return ok;
+}
+const isPro=()=>!GATE||!!(S.sync&&S.ent&&S.ent.until&&new Date(S.ent.until)>new Date()&&Date.now()-(S.ent.at||0)<GRACE&&entOk!==false);
 const effLvl=w=>isPro()?S.lvl[w]:1;
 const fmtDate=d=>new Date(d).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
 const PAY_ERR=Object.assign({},SYNC_ERR,{bad_promo:'That code is not valid, or it was already used.',promo_used:'This family profile already used a promo code.'});
+async function tokenCall(name,code){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+  try{const r=await fetch(TOKEN_URL,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({name,code}),signal:ctl.signal});
+    if(!r.ok&&r.status!==500)throw new Error('http '+r.status);const j=await r.json();if(r.status===500)throw new Error('server');return j;}
+  finally{clearTimeout(t);}
+}
 async function refreshStatus(){
   if(!S.sync)return null;
   try{
-    const r=await rpc('sparkle_status',{p_name:S.sync.name,p_code:S.sync.code});
-    if(r&&r.ok){S.ent={id:r.id,active:r.active,until:r.until,source:r.source,trial:r.trial_available,at:Date.now()};save();renderLevels();if(!$('#prizes').hidden)renderStats();if(!$('#payM').hidden)renderPay();return S.ent;}
+    const r=await tokenCall(S.sync.name,S.sync.code);
+    if(r&&r.ok){S.ent={id:r.id,active:r.active,until:r.until,source:r.source,trial:r.trial_available,token:r.token||'',at:Date.now()};await verifyEnt();save();renderLevels();if(!$('#prizes').hidden)renderStats();if(!$('#payM').hidden)renderPay();return S.ent;}
     if(r&&(r.error==='not_found'||r.error==='wrong_code')){S.ent=null;save();renderLevels();}
   }catch(e){}
   return null;
@@ -2026,7 +2092,7 @@ $('#promoGo').onclick=async()=>{
   $('#promoGo').disabled=true;m.className='vmsg';m.textContent='Working...';
   try{const r=await rpc('sparkle_redeem',{p_name:S.sync.name,p_code:S.sync.code,p_promo:code});
     if(!r.ok){m.className='vmsg bad';m.textContent=PAY_ERR[r.error]||'Could not use that code.';}
-    else{S.ent={id:r.id,active:r.active,until:r.until,source:r.source,trial:r.trial_available,at:Date.now()};save();renderLevels();renderPay();m.className='vmsg good';m.textContent='Full access until '+fmtDate(r.until)+'. Enjoy!';maybeInstall();}
+    else{S.ent={id:r.id,active:r.active,until:r.until,source:r.source,trial:r.trial_available,token:'',at:Date.now()};entOk=null;await refreshStatus();save();renderLevels();renderPay();m.className='vmsg good';m.textContent='Full access until '+fmtDate(r.until)+'. Enjoy!';maybeInstall();}
   }catch(e){m.className='vmsg bad';m.textContent='No connection. Check the internet and try again.';}
   finally{$('#promoGo').disabled=false;}
 };
@@ -2136,7 +2202,7 @@ function start(d){
   if(!S.rv){cvRewards(S);Object.values(S.kids).forEach(cvRewards);S.rv=2;}
   kidStash();
   $('#name').value=S.name||'';renderJar();renderLevels();applyTheme();show('menu');
-  if(GATE&&S.sync){refreshStatus();setInterval(refreshStatus,30*60*1000);}
+  if(GATE&&S.sync){verifyEnt().then(renderLevels);refreshStatus();setInterval(refreshStatus,30*60*1000);}
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>S);

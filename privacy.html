@@ -34,7 +34,7 @@
 <tr><td><b>Consent record.</b> The version of these terms the parent accepted and when.</td><td>To show the parent agreed.</td><td>Our database, inside the saved progress</td></tr>
 </table>
 <p><b>Please do not use a child's full name as the profile name.</b> A first name, a nickname or a made-up name such as "Dino Fan" is best. The name is not checked, so the parent decides what to type.</p>
-<p>We also see ordinary technical information when anyone loads the game or saves a profile, such as an IP address and the device's browser type. This is used only to run and protect the service (for example, to stop code guessing) and is kept by our hosts in their normal logs.</p>
+<p>We also see ordinary technical information when anyone loads the game or saves a profile, such as an IP address and the device's browser type. This is used only to run and protect the service (for example, to stop code guessing) and is kept by our hosts in their normal logs. We also count how often a connection tries to sign in, using the IP address, for a short time (a few hours) to slow down code guessing and abuse. These counts hold no names or progress and are cleared automatically.</p>
 
 <h2>4. What we do not do</h2>
 <ul>
@@ -70,7 +70,7 @@
 
 <h2>8. How long we keep it</h2>
 <ul>
-<li>Saved profiles stay until a parent deletes them. A profile with no activity for 24 months and no active plan may be deleted.</li>
+<li>Saved profiles stay until a parent deletes them. A profile with no activity for 24 months and no active plan is deleted automatically by a daily job.</li>
 <li>When a profile is deleted, the progress and the link to billing are removed from our database. Stripe keeps payment records as the law requires, usually for several years. These hold the parent's billing details, not the child's progress.</li>
 <li>Server logs are kept by our hosts for a short, standard period.</li>
 </ul>
