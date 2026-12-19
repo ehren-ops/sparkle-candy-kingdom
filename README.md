@@ -5,7 +5,7 @@ A playful Montessori style reading and math game for little learners (about ages
 - **Reading Castle:** sounds, I Spy, sandpaper letters, building words, object boxes, reading cards, sight words.
 - **Number Garden:** counting, number rods, sandpaper numerals, spindle boxes, even and odd, golden beads, bead snake, adding and taking away.
 - **Little Helpers:** matching, pouring, sorting and sequencing.
-- Girl and boy themes, emoji or drawn pictures, music and voice (voice starts off), and an option to record your own sounds.
+- Girl, boy and mixed themes (the mix takes alternate pieces from each), emoji or drawn pictures, music and voice (voice starts off), and an option to record your own sounds.
 
 ## Play it
 
