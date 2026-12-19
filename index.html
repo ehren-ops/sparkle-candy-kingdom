@@ -100,7 +100,6 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
       <button class="door d2" data-go="math"><span class="ico" aria-hidden="true">🌷</span><span class="dn">Number Garden</span><small>Counting and math</small></button>
       <button class="door d3" data-go="helpers"><span class="ico" aria-hidden="true">🧺</span><span class="dn">Little Helpers</span><small>Everyday skills</small></button>
     </div>
-    <div class="menubtns"><button class="prizebtn" id="toPrizes"><span data-ic="trophy">🏆</span> Trophy Case</button><button class="prizebtn gbtn" id="grownBtn">For grown-ups</button></div>
   </div></section>
 
   <style>
@@ -384,7 +383,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <div class="srow theme"><span class="tx">Theme</span><div class="seg" role="group" aria-label="Theme"><button data-theme="girl"><span data-ic="crown">👑</span> Girl</button><button data-theme="boy"><span data-ic="dino">🦖</span> Boy</button><button data-theme="mix"><span>🌈</span> Mix</button></div></div>
     <div class="srow theme"><span class="tx">Pictures</span><div class="seg" role="group" aria-label="Pictures"><button data-art="emoji">Emoji</button><button data-art="drawn">Drawn</button></div></div>
     <div class="srow theme"><span class="tx">My voice</span><button class="btn q small" id="openRec">Record</button></div>
-    <div class="btns"><button class="btn p" id="closeSet">Done</button></div>
+    <div class="btns setfoot"><button class="btn q small" id="grownBtn">For grown-ups</button><button class="btn p" id="closeSet">Done</button></div>
     <p class="note">No sound on iPhone or iPad? Turn the side silent switch off and raise the volume.</p>
   </div>
 </div>
@@ -677,6 +676,9 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 .lv button.lock{opacity:.6;position:relative}
 .lv button.lock::after{content:'\1F512';position:absolute;top:-8px;right:-6px;font-size:14px}
 #sheetG{width:min(520px,100%);max-height:calc(100% - 8px);overflow:hidden}
+#sheetS .setfoot{justify-content:space-between;align-items:center;flex-wrap:nowrap}
+#sheetS .setfoot .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;margin:0}
+#sheetG h2,#sheetG .btns{text-align:center}
 #sheetG .gtext{overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:system-ui,sans-serif;font-size:16px;line-height:1.45;text-align:left;padding-right:4px}
 #sheetG .gtext p{margin:0 0 10px}
 </style>
@@ -1962,7 +1964,6 @@ $$('.lv button').forEach(b=>b.onclick=()=>{const w=b.parentNode.dataset.world;if
 $('#home').onclick=()=>{show('menu');};
 $('#back').onclick=()=>{if(!cur.key)return;const w=GAMES[cur.key].w;renderLevels();show(w);};
 $('#toMenu').onclick=()=>{show('menu');};
-$('#toPrizes').onclick=()=>{sfx.pop();show('prizes');};
 $('#jar').onclick=()=>{sfx.pop();show('prizes');};
 $('#again').onclick=()=>{startGame(cur.key);};
 $('#mute').onclick=()=>{S.mute=!S.mute;renderSettings();save();unlock();if(S.mute){try{speechSynthesis.cancel();}catch(e){}stopMusic();}else{musicSync();sfx.pop();}};
