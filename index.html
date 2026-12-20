@@ -388,7 +388,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 .stticks i.m{height:14px;border-left-color:var(--purple)}
 .stticks i.m::after{content:attr(data-t);font-size:12px;position:absolute;top:15px;left:0;transform:translateX(-50%)}
 .stticks i.m{font-size:0}
-.stoprow small{font-size:12px;opacity:.75;font-family:system-ui,sans-serif;text-align:center}
+.stoprow small{font-size:12px;opacity:.75;font-family:system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px;line-height:16px}
 #timeUp{position:fixed;inset:0;z-index:200;background:linear-gradient(#2b1a55,#43246f);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
 #timeUp[hidden]{display:none}
 #timeUp .tu-e{font-size:clamp(90px,30vw,160px);line-height:1}
@@ -413,7 +413,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <div class="srow stoprow"><div class="sthead"><span class="tx">Auto stop</span><b id="stopVal">Off</b></div>
       <input type="range" id="stopR" min="0" max="60" step="5" value="0" aria-label="Stop the game after this many minutes. Zero is off.">
       <div class="stticks" aria-hidden="true"><i class="m" data-t="0"></i><i></i><i class="m" data-t="10"></i><i></i><i class="m" data-t="20"></i><i></i><i class="m" data-t="30"></i><i></i><i class="m" data-t="40"></i><i></i><i class="m" data-t="50"></i><i></i><i class="m" data-t="60"></i></div>
-      <small id="stopNote">The game closes when time is up. Move the slider to set minutes.</small></div>
+      <small id="stopNote">Slide to set a time limit.</small></div>
     <div class="btns setfoot"><button class="btn q small" id="grownBtn">For Grown-ups</button><button class="btn q small" id="caseBtn">Trophies &amp; Reports</button><button class="btn p" id="closeSet">Done</button></div>
     <p class="note">No sound on iPhone or iPad? Turn the side silent switch off and raise the volume.</p>
   </div>
@@ -2306,13 +2306,18 @@ $$('#instTabs button').forEach(b=>b.onclick=()=>renderInstall(b.dataset.os));
 $('#instClose').onclick=()=>{$('#installM').hidden=true;};
 $('#installM').addEventListener('click',e=>{if(e.target.id==='installM')$('#installM').hidden=true;});
 $('#instNow').onclick=async()=>{if(!deferredInstall)return;try{deferredInstall.prompt();await deferredInstall.userChoice;}catch(e){}deferredInstall=null;$('#instNow').hidden=true;};
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>{
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{});
+  /* A new release took over: reload once, but only from the home menu so a round is never cut off. */
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||sessionStorage.getItem('sparkle-reloaded'))return;const m=document.getElementById('menu');if(m&&!m.hidden){sessionStorage.setItem('sparkle-reloaded','1');location.reload();}});
+});}
 
 /* ---------- auto stop: a parent sets minutes, the game closes when time is up ---------- */
 function stopLabel(){const m=+S.stopMin||0,r=$('#stopR');if(!r)return;r.value=m;r.style.setProperty('--p',(m/60*100)+'%');
   $('#stopVal').textContent=m?m+' min':'Off';
   const left=S.stopEnd?Math.max(0,Math.ceil((S.stopEnd-Date.now())/60000)):0;
-  $('#stopNote').textContent=m?(S.stopEnd?'Stops at '+new Date(S.stopEnd).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' ('+left+' min left).':'Starts when you close Settings.'):'The game closes when time is up. Move the slider to set minutes.';}
+  $('#stopNote').textContent=m?(S.stopEnd?'Stops at '+new Date(S.stopEnd).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' ('+left+' min left).':'Starts when you close Settings.'):'Slide to set a time limit.';}
 function timeUp(){
   if(S.locked&&!$('#timeUp').hidden)return;
   S.locked=true;S.stopEnd=0;save();

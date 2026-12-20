@@ -32,7 +32,7 @@ Settings has an Auto stop slider, 0 to 60 minutes in 10 minute steps with a notc
 
 ## Offline
 
-`sw.js` saves the whole game on the device on first load and opens from that copy, then refreshes it in the background, so a release appears on the next visit. Bump `CACHE` in `sw.js` when you add or rename files or want old copies dropped. Calls to Supabase and Stripe are never cached.
+`sw.js` saves the whole game on the device on first load and opens from that copy, then loads the newest copy from the network whenever there is a connection (the saved copy opens only when offline or slower than 4 seconds), so a release appears on the next visit. Bump `CACHE` in `sw.js` when you add or rename files or want old copies dropped. Calls to Supabase and Stripe are never cached.
 
 ## Pictures
 
