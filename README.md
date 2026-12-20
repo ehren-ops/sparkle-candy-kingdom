@@ -25,3 +25,7 @@ Open `index.html` in any modern browser, or visit the GitHub Pages link once it 
 ## Offline
 
 `sw.js` saves the whole game on the device on first load and opens from that copy, then refreshes it in the background, so a release appears on the next visit. Bump `CACHE` in `sw.js` when you add or rename files or want old copies dropped. Calls to Supabase and Stripe are never cached.
+
+## Pictures
+
+Most drawings live in `index.html` (`ART`). `art-extra.js` holds the newer ones: redraws of 30 older pictures and about 39 new ones for added words and sounds. It is plain shapes; `index.html` adds the plum outline. To add a picture, add it to `art-extra.js`, map its emoji in `E2A`, and add `art-extra.js` to the list in `sw.js` (bump `CACHE`). With drawn pictures on, a word or sound only appears if it has a drawing.

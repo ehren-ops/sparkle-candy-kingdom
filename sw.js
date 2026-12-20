@@ -2,9 +2,9 @@
    and still works on a weak or missing connection. Pages and files open from the saved copy at once and refresh
    quietly in the background, so a new release shows up on the next visit. Calls to other sites (saving, plans) are untouched.
    Bump CACHE with each release that changes files, so old copies are dropped. */
-const CACHE = 'sparkle-v2';
+const CACHE = 'sparkle-v3';
 const FILES = [
-  './', 'index.html', 'terms.html', 'privacy.html', 'legal.css', 'legal.js', 'manifest.webmanifest',
+  './', 'index.html', 'terms.html', 'privacy.html', 'legal.css', 'legal.js', 'art-extra.js', 'manifest.webmanifest',
   'fonts/fonts.css',
   'fonts/andika-latin-400-normal.woff2', 'fonts/andika-latin-700-normal.woff2',
   'fonts/fredoka-latin-400-normal.woff2', 'fonts/fredoka-latin-500-normal.woff2',
