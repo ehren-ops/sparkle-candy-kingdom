@@ -22,6 +22,10 @@ Open `index.html` in any modern browser, or visit the GitHub Pages link once it 
 - Legal: `terms.html` and `privacy.html` (parent managed accounts, COPPA minded). Fill in the business name, email, address and state once in `legal.js`. If you change the wording in a way that needs fresh consent, change `version` in `legal.js` and `LEGAL_V` in `index.html` so parents are asked again. A parent gate (a times table question) guards the profile, plan and delete screens. `supabase/sparkle_delete.sql` lets a parent delete the family profile. `supabase/sparkle_sync_limits.sql` (run last) adds per kid saving with a safe merge (progress only grows, so two devices never overwrite each other), limits on tries per IP address, a daily purge of profiles idle for 24 months with no plan, and the key store for the `sparkle-token` Edge Function. That function signs a 7 day access token (ES256) after checking the name and code; the page checks it with the public key in `index.html` (`PUBKEY`). To rotate the key, delete the row in `sparkle.keys`, call the function once with GET, and paste the new public key into `PUBKEY`.
 - Fonts are hosted in `fonts/` (SIL Open Font License), so the game contacts no third party except Supabase and Stripe.
 
+## Auto stop
+
+Settings has an Auto stop slider, 0 to 60 minutes in 10 minute steps with a notch every 5. 0 is off. When time is up the game shows an "All done for today!" screen and stays locked, even after a reload, until a grown-up answers the multiplication question under "Grown-ups: more time". A web page cannot close its own tab, so the lock screen does the stopping.
+
 ## Older iPads and iPhones
 
 `legacy.js` loads first and checks the browser. If it lacks `clamp()`, flex gap, `:has()`, Pointer Events or `ResizeObserver` (for example iOS 12), it switches on an old-browser mode: it rewrites the CSS into plain pixel values, adds the missing pieces, and maps pointer events to touch. Voice recording is hidden there because those browsers have no MediaRecorder. Preview on any device with `?legacy=1` (or `?legacy=2` to also emulate flex gap), and turn it off with `?legacy=0`. Not yet confirmed on a real iOS 12 device.
