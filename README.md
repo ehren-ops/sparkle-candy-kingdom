@@ -7,7 +7,7 @@ A playful Montessori style reading and math game for little learners (about ages
 - **Little Helpers:** matching, pouring, sorting and sequencing.
 - Girl, boy and mixed themes (the mix takes alternate pieces from each), emoji or drawn pictures, music and voice (voice starts off), and an option to record your own sounds.
 - Each finished round earns a star (two with no mistakes). Stars build a castle or base piece by piece, and perfect rounds earn Bronze, Silver and Gold skill badges per game. Tap the trophy for the trophy case plus a parent progress report (accuracy by world and game, time played, streak, and tips on what to play next).
-- Progress can be saved under a name and a 4 to 6 digit code (Supabase, see `supabase/`). The database part is self contained: run `supabase/sparkle_remove.sql` to take it all out.
+- Progress is saved under a parent account: an email and a password of 8 to 72 characters (Supabase, see `supabase/`). The email is stored in `sparkle.players.name_key` and the bcrypt hash in `code_hash`, so a later move to Supabase Auth can copy the hashes as they are. Password reset by email needs the new Supabase account (see `supabase/PAYMENTS_SETUP.md`). The database part is self contained: run `supabase/sparkle_remove.sql` to take it all out.
 - Payments, promo codes and the Home Screen install help: see `supabase/PAYMENTS_SETUP.md`. The paywall is off until Stripe links are set.
 
 ## Play it

@@ -1,0 +1,5 @@
+-- Applied live as migration sparkle_email_password (Dec 20, 2026).
+-- Profiles sign in with an email and a password of 8 to 72 characters.
+-- sparkle.check_player now validates the email shape and password length (the rest is unchanged).
+-- public.sparkle_change_password(p_name, p_code, p_new) lets a signed in parent change the password.
+-- See the live function bodies for the full text.

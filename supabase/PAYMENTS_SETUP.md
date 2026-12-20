@@ -60,3 +60,4 @@ The email and password accounts go on a separate Supabase account, because the s
 2. Create a Free project named "Sparkle Dino Castle" (East US, Ohio).
 3. Create an access token (Account, Access Tokens) and give it through the secure credential form, never in chat.
 4. Move that project to Pro before real users arrive, since free projects pause after about a week idle.
+5. Move accounts: copy `sparkle.players` (email in `name_key`, bcrypt hash in `code_hash`) into the new project's `auth.users` with the hash as `encrypted_password`, and the `kids` rows keyed to the new user id. Turn on Supabase Auth emails for password reset, then drop the `sparkle_change_password` function.

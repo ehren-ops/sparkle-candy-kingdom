@@ -405,16 +405,21 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 </div>
 <div class="modal" id="saveM" hidden role="dialog" aria-label="Save my progress">
   <div class="sheet" id="sheetV">
-    <h2>Save my progress</h2>
-    <p class="vnote">Pick a name and a secret code of 4 to 6 numbers. Use the same name and code on any device to get your progress back.</p>
-    <label class="vf">Name<input id="svName" maxlength="16" autocomplete="off" placeholder="Name"></label>
-    <label class="vf">Secret code<input id="svCode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="4 to 6 numbers"></label>
+    <h2>Parent account</h2>
+    <p class="vnote">Make an account with a parent email and a password. Sign in with the same email and password on any device to get your progress back. Use a password you do not use anywhere else.</p>
+    <label class="vf">Parent email<input id="svName" type="email" inputmode="email" maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="name@example.com"></label>
+    <label class="vf">Password<input id="svCode" type="password" maxlength="72" autocomplete="current-password" placeholder="At least 8 characters"></label>
     <label class="agree" id="svAgreeRow"><input type="checkbox" id="svAgree"><span>I am a parent or legal guardian, 18 or older. I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. I will not use my child's full name.</span></label>
     <p class="vmsg" id="svMsg" role="status" aria-live="polite"></p>
-    <div class="btns"><button class="btn p" id="svSave">Save</button><button class="btn q" id="svLoad">Load</button></div>
+    <div class="btns"><button class="btn p" id="svSave">Create account</button><button class="btn q" id="svLoad">Sign in</button></div>
+    <details class="promobox" id="svPw"><summary>Forgot or change password</summary>
+      <p class="vnote">To change it, type your email and current password above, then the new one here. Reset by email is coming soon. Until then, email us from the Privacy Policy page and we will help.</p>
+      <label class="vf">New password<input id="svNew" type="password" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></label>
+      <div class="btns"><button class="btn q" id="svChg">Change password</button></div>
+    </details>
     <div class="btns"><button class="btn small2" id="svClose">Close</button><button class="btn small2" id="svForget" hidden>Forget on this device</button></div>
-    <div class="btns"><button class="btn small2 danger" id="svDelete">Delete this family profile</button></div>
-    <p class="vnote">Saves stars, castle pieces, badges, gardens and the progress report. Recorded voices stay on the device. To delete, type the name and code, then tap Delete.</p>
+    <div class="btns"><button class="btn small2 danger" id="svDelete">Delete this account</button></div>
+    <p class="vnote">Saves stars, castle pieces, badges, gardens and the progress report. Recorded voices stay on the device. To delete, type the email and password, then tap Delete.</p>
     <p class="legalrow"><a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> &middot; <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
   </div>
 </div>
@@ -423,10 +428,10 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <h2>Unlock the full game</h2>
     <p class="vnote" id="payLead">Garden 1 of every world is free. A subscription opens all five gardens in reading, math and helpers.</p>
     <div id="payProfile" hidden>
-      <p class="stepl">Step 1 of 2: make a family profile</p>
-      <p class="vnote">It keeps your plan and your child's progress safe. Use the same name and code on any device.</p>
-      <label class="vf">Family name<input id="pfName" maxlength="16" autocomplete="off" placeholder="Name"></label>
-      <label class="vf">Secret code (4 to 6 numbers)<input id="pfCode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Numbers only"></label>
+      <p class="stepl">Step 1 of 2: make a parent account</p>
+      <p class="vnote">It keeps your plan and your child's progress safe. Already have an account? Use the same email and password.</p>
+      <label class="vf">Parent email<input id="pfName" type="email" inputmode="email" maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="name@example.com"></label>
+      <label class="vf">Password<input id="pfCode" type="password" maxlength="72" autocomplete="current-password" placeholder="At least 8 characters"></label>
       <label class="agree" id="pfAgreeRow"><input type="checkbox" id="pfAgree"><span>I am a parent or legal guardian, 18 or older. I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
       <p class="vmsg" id="pfMsg" role="status" aria-live="polite"></p>
       <div class="btns"><button class="btn p" id="pfGo">Continue</button></div>
@@ -638,7 +643,7 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 #sheetS .seg.one button{font-size:15px;padding:4px 2px;white-space:nowrap}
 #sheetS .srow.theme .btn.small{margin-left:auto}
 #sheetS .note{font-size:12px}
-#sheetV{width:min(440px,100%)}
+#sheetV{width:min(440px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 :is(#sheetV,#sheetPay,#sheetI,#sheetG,#sheetA) .vnote{margin:0;font-family:system-ui,sans-serif;font-size:14px;line-height:1.4;text-align:center;opacity:.85}
 .legalrow{margin:0;font-family:system-ui,sans-serif;font-size:13px;text-align:center;opacity:.85}
 .legalrow a{color:var(--purple-deep);font-weight:700}
@@ -1269,7 +1274,7 @@ function renderStats(){
   }
   h+='<div class="card2"><h4>What to play next</h4><ul class="recs">'+recs.map(r=>'<li data-i="'+r[0]+'">'+r[1]+'</li>').join('')+'</ul></div>';
   const sy=S.sync,pro=GATE&&isPro();
-  h+='<div class="card2 syncrow"><h4>My family profile</h4><p class="fine">'+(sy?'Saved as <span id="syName"></span>'+(sy.at?' · '+new Date(sy.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''):'Keep this progress safe and use it on other devices with a name and a secret code.')+'</p><button class="btn q" id="openSave">'+(sy?'Save or load':'Save my progress')+'</button>'+
+  h+='<div class="card2 syncrow"><h4>Parent account</h4><p class="fine">'+(sy?'Saved as <span id="syName"></span>'+(sy.at?' · '+new Date(sy.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''):'Keep this progress safe and use it on other devices with a parent email and a password.')+'</p><button class="btn q" id="openSave">'+(sy?'Save or sign in':'Make an account')+'</button>'+
     (GATE?'<p class="fine">'+(pro?'Full access until '+fmtDate(S.ent.until)+(S.ent.source==='promo'?' (promo)':''):'Free plan: Garden 1 in every world.')+'</p><button class="btn '+(pro?'small2':'p')+'" id="openPay">'+(pro?'Manage plan':'Unlock all gardens')+'</button>':'')+
     (isStandalone()?'':'<button class="btn small2" id="openInst">Add to Home Screen</button>')+'</div>';
   h+='<p class="fine">Accuracy counts questions answered right on the first try. Progress is saved on this device unless you save it under a name. Play before this report was added is not counted.</p>';
@@ -1969,7 +1974,7 @@ $('#again').onclick=()=>{startGame(cur.key);};
 $('#mute').onclick=()=>{S.mute=!S.mute;renderSettings();save();unlock();if(S.mute){try{speechSynthesis.cancel();}catch(e){}stopMusic();}else{musicSync();sfx.pop();}};
 $('#gear').onclick=()=>{$('#settings').hidden=false;renderSettings();fitAll();};
 $('#closeSet').onclick=()=>{$('#settings').hidden=true;};
-/* ---------- save under a name and a code (Supabase functions, see supabase/) ---------- */
+/* ---------- parent account: email and password (Supabase functions, see supabase/) ---------- */
 const SB={url:'https://szsgxlbvleviuzobhuty.supabase.co',key:'sb_publishable_yGGdqiyY8HFbquC5b6KgDg_TqmmiclU'};
 async function rpc(fn,args){
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
@@ -2002,9 +2007,10 @@ function absorb(r,isLoad){
   if(cur){S.name=cur.name||S.name;kidLoad(cur);}
   kidStash();renderAvatar();renderJar();renderLevels();save();
 }
-const SYNC_ERR={rate_limited:'Too many tries from this connection. Please wait a little and try again.',bad_name:'Use a name of 1 to 16 letters.',bad_code:'The code needs 4 to 6 numbers.',wrong_code:'That name is saved with a different code.',locked:'Too many tries. Please wait 15 minutes and try again.',not_found:'No saved progress under that name yet. Tap Save to make it.',bad_state:'This progress is too large to save.'};
+const SYNC_ERR={rate_limited:'Too many tries from this connection. Please wait a little and try again.',bad_name:'Type a parent email like name@example.com.',bad_code:'The password needs 8 or more characters.',bad_new:'The new password needs 8 or more characters.',wrong_code:'That email has an account with a different password.',locked:'Too many tries. Please wait 15 minutes and try again.',not_found:'No account under that email yet. Tap Create account to make one.',bad_state:'This progress is too large to save.'};
+const EMAIL_RE=/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 function svMsg(t,kind){const m=$('#svMsg');m.textContent=t||'';m.className='vmsg'+(kind?' '+kind:'');}
-const LEGAL_V='2026-12-19';
+const LEGAL_V='2026-12-20';
 let gateAt=0,gateCb=null,gateAns=0;
 const gateOk=()=>Date.now()-gateAt<10*60*1000;
 function gateNew(){const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);gateAns=a*b;$('#gateQ').textContent='What is '+a+' times '+b+'?';$('#gateA').value='';$('#gateMsg').textContent='';}
@@ -2021,13 +2027,13 @@ const needConsent=()=>!(S.consent&&S.consent.v===LEGAL_V);
 function openSave(){
   if(!gateOk()){gateAsk(openSave);return;}
   $('#svAgree').checked=false;$('#svAgreeRow').hidden=!needConsent();
-  $('#svName').value=(S.sync&&S.sync.name)||S.name||'';$('#svCode').value='';svMsg('');
+  $('#svName').value=(S.sync&&S.sync.name)||'';$('#svCode').value='';$('#svNew').value='';$('#svPw').open=false;svMsg('');
   $('#svForget').hidden=!S.sync;$('#saveM').hidden=false;
 }
 async function svRun(kind){
-  const name=$('#svName').value.trim(),code=$('#svCode').value.trim();
-  if(!name){svMsg('Type a name first.','bad');return;}
-  if(!/^[0-9]{4,6}$/.test(code)){svMsg(SYNC_ERR.bad_code,'bad');return;}
+  const name=$('#svName').value.trim().toLowerCase(),code=$('#svCode').value;
+  if(!EMAIL_RE.test(name)){svMsg(SYNC_ERR.bad_name,'bad');return;}
+  if(code.length<8||code.length>72){svMsg(SYNC_ERR.bad_code,'bad');return;}
   if(needConsent()){if(!$('#svAgree').checked){svMsg('A parent or guardian needs to tick the box to agree first.','bad');return;}S.consent={v:LEGAL_V,at:new Date().toISOString()};save();}
   const btns=[$('#svSave'),$('#svLoad')];btns.forEach(b=>b.disabled=true);svMsg('Working...');
   try{
@@ -2035,7 +2041,7 @@ async function svRun(kind){
       const r=await rpc('sparkle_sync',{p_name:name,p_code:code,p_payload:syncPayload(),p_create:true});
       if(!r.ok){svMsg(SYNC_ERR[r.error]||'Could not save. Try again.','bad');return;}
       absorb(r,false);S.sync={name,code,at:Date.now()};save();
-      svMsg(r.created?'Saved! Use this name and code on any device.':'Saved!','good');
+      svMsg(r.created?'Account made. Sign in with this email and password on any device.':'Saved!','good');
       refreshStatus().then(()=>{if(S.after==='pay'){S.after=null;$('#saveM').hidden=true;openPay();}else if(r.created)maybeInstall();});
     }else{
       const r=await rpc('sparkle_sync',{p_name:name,p_code:code,p_payload:{},p_create:false});
@@ -2057,16 +2063,28 @@ function autoSave(){
   },1500);
 }
 $('#svDelete').onclick=async()=>{
-  const name=$('#svName').value.trim(),code=$('#svCode').value.trim();
-  if(!name||!/^[0-9]{4,6}$/.test(code)){svMsg('Type the profile name and its secret code, then tap Delete.','bad');return;}
+  const name=$('#svName').value.trim().toLowerCase(),code=$('#svCode').value;
+  if(!EMAIL_RE.test(name)||code.length<8){svMsg('Type the account email and password, then tap Delete.','bad');return;}
   const paid=S.ent&&S.ent.source==='paid'&&S.ent.until&&new Date(S.ent.until)>new Date();
-  if(!confirm('Delete the family profile "'+name+'" for good? Saved progress and the plan link will be removed from our server. This cannot be undone.'+(paid?'\n\nThis profile has a paid plan. Deleting it does NOT cancel billing. Cancel the plan first from Manage plan, or it will keep renewing.':'')))return;
+  if(!confirm('Delete the account "'+name+'" for good? Saved progress and the plan link will be removed from our server. This cannot be undone.'+(paid?'\n\nThis account has a paid plan. Deleting it does NOT cancel billing. Cancel the plan first from Manage plan, or it will keep renewing.':'')))return;
   const b=$('#svDelete');b.disabled=true;svMsg('Working...');
   try{
     const r=await rpc('sparkle_delete',{p_name:name,p_code:code});
     if(!r.ok){svMsg(SYNC_ERR[r.error]||'Could not delete. Try again.','bad');return;}
     S.sync=null;S.ent=null;save();$('#svForget').hidden=true;renderLevels();if(!$('#prizes').hidden)renderStats();
-    svMsg('Deleted. The saved profile is gone from our server. Progress on this device is still here until you clear it.','good');
+    svMsg('Deleted. The account is gone from our server. Progress on this device is still here until you clear it.','good');
+  }catch(e){svMsg('No connection. Check the internet and try again.','bad');}
+  finally{b.disabled=false;}
+};
+$('#svChg').onclick=async()=>{
+  const name=$('#svName').value.trim().toLowerCase(),code=$('#svCode').value,nw=$('#svNew').value;
+  if(!EMAIL_RE.test(name)||code.length<8){svMsg('Type your email and current password above first.','bad');return;}
+  if(nw.length<8||nw.length>72){svMsg(SYNC_ERR.bad_new,'bad');return;}
+  const b=$('#svChg');b.disabled=true;svMsg('Working...');
+  try{const r=await rpc('sparkle_change_password',{p_name:name,p_code:code,p_new:nw});
+    if(!r.ok){svMsg(SYNC_ERR[r.error]||'Could not change it. Try again.','bad');return;}
+    if(S.sync&&S.sync.name.toLowerCase()===name){S.sync.code=nw;save();}
+    $('#svCode').value='';$('#svNew').value='';svMsg('Password changed. Use the new one on your other devices.','good');
   }catch(e){svMsg('No connection. Check the internet and try again.','bad');}
   finally{b.disabled=false;}
 };
@@ -2106,7 +2124,7 @@ async function verifyEnt(){
 const isPro=()=>!GATE||!!(S.sync&&S.ent&&S.ent.until&&new Date(S.ent.until)>new Date()&&Date.now()-(S.ent.at||0)<GRACE&&entOk!==false);
 const effLvl=w=>isPro()?S.lvl[w]:1;
 const fmtDate=d=>new Date(d).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
-const PAY_ERR=Object.assign({},SYNC_ERR,{bad_promo:'That code is not valid, or it was already used.',promo_used:'This family profile already used a promo code.'});
+const PAY_ERR=Object.assign({},SYNC_ERR,{bad_promo:'That code is not valid, or it was already used.',promo_used:'This account already used a promo code.'});
 async function tokenCall(name,code){
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
   try{const r=await fetch(TOKEN_URL,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({name,code}),signal:ctl.signal});
@@ -2127,7 +2145,7 @@ function renderPay(){
   $('#payProfile').hidden=has;$('#payStep2').hidden=!has||pro;$('#payCheck').hidden=!has||pro;$('#payStat').hidden=!pro;
   $('#payPlans').hidden=!has||pro;
   $('#payHow').hidden=!has||pro;$('#payRenew').hidden=pro;$('#payLead').hidden=pro;
-  if(!has){$('#pfAgreeRow').hidden=!needConsent();if(!$('#pfName').value)$('#pfName').value=S.name||'';}
+  if(!has){$('#pfAgreeRow').hidden=!needConsent();}
   $('#payStat').textContent=pro?('Full access is on'+(e.source==='promo'?' (promo)':'')+' until '+fmtDate(e.until)+'. Have fun!'):'';
   $('#payStat').className='vmsg'+(pro?' good':'');
   $('#payClose').textContent=pro?'Start playing':'Close';
@@ -2147,10 +2165,10 @@ $('#payManage').onclick=()=>{window.open(PAY.portal,'_blank','noopener');};
 $('#payClose').onclick=()=>{$('#payM').hidden=true;};
 $('#payM').addEventListener('click',e=>{if(e.target.id==='payM')$('#payM').hidden=true;});
 $('#pfGo').onclick=async()=>{
-  const name=$('#pfName').value.trim(),code=$('#pfCode').value.trim(),m=$('#pfMsg');
+  const name=$('#pfName').value.trim().toLowerCase(),code=$('#pfCode').value,m=$('#pfMsg');
   const say=(t,k)=>{m.textContent=t;m.className='vmsg'+(k?' '+k:'');};
-  if(!name){say('Type a family name first.','bad');return;}
-  if(!/^[0-9]{4,6}$/.test(code)){say(SYNC_ERR.bad_code,'bad');return;}
+  if(!EMAIL_RE.test(name)){say(SYNC_ERR.bad_name,'bad');return;}
+  if(code.length<8||code.length>72){say(SYNC_ERR.bad_code,'bad');return;}
   if(needConsent()){if(!$('#pfAgree').checked){say('A parent or guardian needs to tick the box to agree first.','bad');return;}S.consent={v:LEGAL_V,at:new Date().toISOString()};save();}
   const b=$('#pfGo');b.disabled=true;say('Working...');
   try{

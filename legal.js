@@ -4,8 +4,8 @@ const LEGAL={
   email:'[Support email]',
   address:'PO Box [number], Evergreen, Colorado [ZIP]',
   state:'Colorado',
-  effective:'December 19, 2026',
-  version:'2026-12-19'
+  effective:'December 20, 2026',
+  version:'2026-12-20'
 };
 document.querySelectorAll('[data-fill]').forEach(el=>{
   const v=LEGAL[el.dataset.fill]||'';
