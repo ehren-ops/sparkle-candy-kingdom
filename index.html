@@ -1339,8 +1339,8 @@ const LMM=lmmUrl();
 ['click','touchstart'].forEach(ev=>document.addEventListener(ev,e=>{const a=e.target.closest&&e.target.closest('a[href^="'+LMM_BASE+'"]');if(a)a.href=lmmUrl();},true));
 $('#hero').addEventListener('click',e=>{if(e.target.closest('.egg'))sfx.chime();});
 function renderPrizes(){renderStats();
-  {const rr=Object.keys(GAMES).reduce((a,k)=>a+GS(k).r,0);let b=$('#lmmBox');if(!b){b=el('div','lmmbox','');b.id='lmmBox';$('#stats').parentNode.appendChild(b);}
-   b.hidden=rr<10;b.innerHTML='<a class="btn q small" href="'+LMM+'" target="_blank" rel="noopener">Visit Little Monster Manor</a><small>A new game, just for finishing 10 rounds.</small>';}
+  {let b=$('#lmmBox');if(!b){b=el('div','lmmbox','');b.id='lmmBox';$('#stats').parentNode.appendChild(b);}
+   b.hidden=S.candy<15;b.innerHTML='<a class="btn q small" href="'+LMM+'" target="_blank" rel="noopener">Visit Little Monster Manor</a><small>A new game, just for earning 15 stars.</small>';}
   const t=nextMS(S.mi),prev=S.mi?nextMS(S.mi-1):0;
   $('#pinfo').textContent='You have '+S.candy+' stars. '+(t-S.candy)+' more for the '+prizeOf(S.mi)[1]+'.';
   $('#buildH').textContent=T().build;renderBadges();
@@ -2320,7 +2320,8 @@ function stopLabel(){const m=+S.stopMin||0,r=$('#stopR');if(!r)return;r.value=m;
   $('#stopNote').textContent=m?(S.stopEnd?'Stops at '+new Date(S.stopEnd).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' ('+left+' min left).':'Starts when you close Settings.'):'Slide to set a time limit.';}
 function timeUp(){
   if(S.locked&&!$('#timeUp').hidden)return;
-  S.locked=true;S.stopEnd=0;save();
+  if(!S.locked||!S.lockedAt)S.lockedAt=Date.now();
+  S.locked=true;S.stopEnd=0;S.stopMin=0;save();stopLabel();
   try{speechSynthesis.cancel();}catch(e){}stopMusic();cur.tok++;
   try{if(ac&&ac.state==='running')ac.suspend();}catch(e){}
   $('#settings').hidden=true;$('#prize').hidden=true;
@@ -2328,12 +2329,14 @@ function timeUp(){
   $('#timeUp').hidden=false;
   try{window.close();}catch(e){}
 }
-function stopTick(){if(S.locked||!S.stopEnd)return;if(Date.now()>=S.stopEnd)timeUp();else if(!$('#settings').hidden)stopLabel();}
+function lockStale(){return S.locked&&S.lockedAt&&Date.now()-S.lockedAt>3600000;}
+function autoFree(){S.locked=false;S.lockedAt=0;$('#timeUp').hidden=true;stopArm();unlock();fitAll();}
+function stopTick(){if(lockStale()){autoFree();return;}if(S.locked||!S.stopEnd)return;if(Date.now()>=S.stopEnd)timeUp();else if(!$('#settings').hidden)stopLabel();}
 function stopArm(){if(+S.stopMin>0&&!S.locked)S.stopEnd=Date.now()+S.stopMin*60000;else S.stopEnd=0;save();stopLabel();}
 $('#stopR').addEventListener('input',()=>{
   const r=$('#stopR'),v=+r.value;
   S.stopMin=v;stopArm();});
-$('#tuMore').onclick=()=>{gateAsk(()=>{S.locked=false;$('#timeUp').hidden=true;stopArm();unlock();$('#settings').hidden=false;renderSettings();stopLabel();fitAll();});};
+$('#tuMore').onclick=()=>{gateAsk(()=>{S.locked=false;S.lockedAt=0;$('#timeUp').hidden=true;stopArm();unlock();$('#settings').hidden=false;renderSettings();stopLabel();fitAll();});};
 setInterval(stopTick,1000);
 $('#caseBtn').onclick=()=>{sfx.pop();$('#settings').hidden=true;show('prizes');};
 $('#grownBtn').onclick=()=>{sfx.pop();$('#grownM').hidden=false;};
@@ -2394,7 +2397,7 @@ function start(d){
   if(!S.rv){cvRewards(S);Object.values(S.kids).forEach(cvRewards);S.rv=2;}
   kidStash();
   $('#name').value=S.name||'';renderJar();renderLevels();applyTheme();show('menu');
-  if(S.locked){timeUp();}else stopArm();
+  if(lockStale())autoFree();else if(S.locked){timeUp();}else stopArm();
   if(GATE&&S.sync){verifyEnt().then(renderLevels);refreshStatus();setInterval(refreshStatus,30*60*1000);}
 }
 const hot=window.claude&&window.claude.hot;
