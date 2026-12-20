@@ -194,7 +194,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
   .pic{font-size:clamp(90px,26vw,140px);line-height:1;background:#fff;border-radius:40px;padding:10px 26px;border:0;box-shadow:0 8px 0 var(--lilac)}
   .row{display:flex;justify-content:center;gap:clamp(6px,2vw,12px)}
   .slots{display:flex;gap:10px;justify-content:center;--n:3}
-  .slot{width:min(104px,calc((100vw - 28px - (var(--n) - 1) * 10px) / var(--n)));height:clamp(76px,22vw,110px);border-radius:24px;border:4px dashed var(--purple);background:#ffffff99;display:grid;place-items:center;font-family:var(--read);font-weight:700;font-size:clamp(40px,13vw,70px);color:#fff;line-height:1;box-sizing:border-box}
+  .slot{width:64px;width:min(104px,calc((100vw - 28px - (var(--n) - 1) * 10px) / var(--n)));height:clamp(76px,22vw,110px);border-radius:24px;border:4px dashed var(--purple);background:#ffffff99;display:grid;place-items:center;font-family:var(--read);font-weight:700;font-size:clamp(40px,13vw,70px);color:#fff;line-height:1;box-sizing:border-box}
   .slot.c,.slot.v,.slot.g{border:0}
   .slot.lit{animation:pulse .5s}
   .tray{display:flex;gap:clamp(8px,2.4vw,14px);justify-content:center;flex-wrap:wrap}
@@ -793,6 +793,7 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 @keyframes hbump{from{transform:scale(1.35)}to{transform:none}}
 .hearts{gap:.9em;padding-right:.7em}
 </style>
+<script src="legacy.js"></script>
 <script src="art-extra.js"></script>
 <script>
 (function(){
