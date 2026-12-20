@@ -1334,7 +1334,7 @@ function renderBadges(){
     box.appendChild(el('div','bd','<span class="bm">'+medal(t)+'</span><span class="bn">'+T().games[k][1]+'</span><span class="bt">'+TIERN[t]+(nx?' &middot; '+nx+' more for '+TIERN[t+1]:' &middot; top badge')+'</span>'));});
 }
 const LMM_BASE='https://ehren-ops.github.io/little-monster-manor/';
-const lmmUrl=()=>window.SPARKLE_LEGACY?LMM_BASE+(/[?&]legacy=2/.test(location.search)?'?legacy=2':'?legacy=1'):LMM_BASE;
+const lmmUrl=()=>window.SPARKLE_LEGACY?LMM_BASE+'?legacy':LMM_BASE;
 const LMM=lmmUrl();
 ['click','touchstart'].forEach(ev=>document.addEventListener(ev,e=>{const a=e.target.closest&&e.target.closest('a[href^="'+LMM_BASE+'"]');if(a)a.href=lmmUrl();},true));
 $('#hero').addEventListener('click',e=>{if(e.target.closest('.egg'))sfx.chime();});
