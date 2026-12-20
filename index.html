@@ -1333,7 +1333,10 @@ function renderBadges(){
   keys.forEach(k=>{const p=g[k].p,t=tierOf(p),nx=t<3?tierNeed[t]-p:0;
     box.appendChild(el('div','bd','<span class="bm">'+medal(t)+'</span><span class="bn">'+T().games[k][1]+'</span><span class="bt">'+TIERN[t]+(nx?' &middot; '+nx+' more for '+TIERN[t+1]:' &middot; top badge')+'</span>'));});
 }
-const LMM='https://ehren-ops.github.io/little-monster-manor/';
+const LMM_BASE='https://ehren-ops.github.io/little-monster-manor/';
+const lmmUrl=()=>window.SPARKLE_LEGACY?LMM_BASE+(/[?&]legacy=2/.test(location.search)?'?legacy=2':'?legacy=1'):LMM_BASE;
+const LMM=lmmUrl();
+['click','touchstart'].forEach(ev=>document.addEventListener(ev,e=>{const a=e.target.closest&&e.target.closest('a[href^="'+LMM_BASE+'"]');if(a)a.href=lmmUrl();},true));
 $('#hero').addEventListener('click',e=>{if(e.target.closest('.egg'))sfx.chime();});
 function renderPrizes(){renderStats();
   {const rr=Object.keys(GAMES).reduce((a,k)=>a+GS(k).r,0);let b=$('#lmmBox');if(!b){b=el('div','lmmbox','');b.id='lmmBox';$('#stats').parentNode.appendChild(b);}
