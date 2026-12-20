@@ -226,6 +226,17 @@
       var a = v.trim().split(/\s+/), t = a[0], r = a[1] || t, b = a[2] || t, l = a[3] || r;
       return p + 'top:' + t + ';right:' + r + ';bottom:' + b + ';left:' + l;
     });
+    /* grid centering shorthands: one centred item is the same as a centred flex box */
+    css = css.replace(/([^{}@]+)\{([^{}]*)\}/g, function (m, sel, body) {
+      if (!/place-items/.test(body)) return m;
+      var v = /place-items:\s*([a-z-]+)/.exec(body); v = v ? v[1] : 'center';
+      if (/display:\s*grid/.test(body) && !/grid-template|grid-auto|grid-column|grid-row/.test(body)) {
+        body = body.replace(/display:\s*grid/, 'display:flex').replace(/place-items:\s*[a-z-]+/, 'align-items:' + v + ';justify-content:' + v);
+      } else {
+        body = body.replace(/place-items:\s*([a-z-]+)/, 'align-items:$1;justify-items:$1');
+      }
+      return sel + '{' + body + '}';
+    });
     css = mathFns(css);
     /* gap in flex rows, as margins */
     scanFlex(css, flexOf);
@@ -302,7 +313,32 @@
     });
   }
   var pend = 0;
-  function soon() { if (pend) return; pend = requestAnimationFrame(function () { pend = 0; counts(); ratios(); }); }
+  /* old Safari cannot make a button a flex or grid box, so such a button keeps one inner flex box that centres its content */
+  function wrapButtons() {
+    var bs = document.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i], st = b.__lw;
+      if (!st) {
+        var cs = getComputedStyle(b), d = cs.display;
+        if (!/flex|grid/.test(d)) continue;
+        var grid = /grid/.test(d), col = !grid && /column/.test(cs.flexDirection);
+        var jc = grid ? 'center' : cs.justifyContent, ai = cs.alignItems;
+        if (jc === 'normal' || jc === 'stretch') jc = grid ? 'center' : 'flex-start';
+        if (ai === 'normal' || ai === 'stretch') ai = 'center';
+        var gp = parseFloat(col ? cs.rowGap : cs.columnGap) || 0;
+        st = b.__lw = { col: col, jc: jc, ai: ai, wrap: !grid && cs.flexWrap === 'wrap' ? 'wrap' : 'nowrap', gp: gp, ta: cs.textAlign };
+        b.style.display = 'block';
+      }
+      var f = b.firstChild;
+      if (f && f.nodeType === 1 && f.className === 'lw' && b.childNodes.length === 1) continue;
+      var w = document.createElement('span'); w.className = 'lw';
+      w.style.cssText = 'display:-webkit-box;display:-webkit-flex;display:flex;width:100%;-webkit-flex-direction:' + (st.col ? 'column' : 'row') + ';flex-direction:' + (st.col ? 'column' : 'row') + ';-webkit-align-items:' + st.ai + ';align-items:' + st.ai + ';-webkit-justify-content:' + st.jc + ';justify-content:' + st.jc + ';-webkit-flex-wrap:' + st.wrap + ';flex-wrap:' + st.wrap + ';text-align:' + st.ta;
+      while (b.firstChild) w.appendChild(b.firstChild);
+      if (st.gp) { for (var k = 0; k < w.children.length - 1; k++) w.children[k].style[st.col ? 'marginBottom' : 'marginRight'] = st.gp + 'px'; }
+      b.appendChild(w);
+    }
+  }
+  function soon() { if (pend) return; pend = requestAnimationFrame(function () { pend = 0; wrapButtons(); counts(); ratios(); }); }
   apply();
   /* old Safari cannot lay out a button as a grid or a flex box, so each menu button holds one plain flex row: picture, then text */
   var dst = document.createElement('style');
@@ -330,6 +366,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     wrapDoors();
     apply();
+    wrapButtons();
     try { new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
   });
   var rt = 0;
