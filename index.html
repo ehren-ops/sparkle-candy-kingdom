@@ -404,15 +404,15 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
       <div class="srow"><span class="si" data-ic="speaker" aria-hidden="true">🗣️</span><span class="tx">Voice</span><button class="sw" role="switch" data-set="voice" aria-label="Voice"><span></span></button></div>
       <div class="srow"><span class="si" data-ic="heart" aria-hidden="true">💗</span><span class="tx">Hearts<small>5 misses restart</small></span><button class="sw" role="switch" data-set="restart" aria-label="Hearts: start the round over after five wrong answers"><span></span></button></div>
     </div>
-    <div class="srow stoprow"><div class="sthead"><span class="tx">Auto stop</span><b id="stopVal">Off</b></div>
-      <input type="range" id="stopR" min="0" max="60" step="5" value="0" aria-label="Stop the game after this many minutes. Zero is off.">
-      <div class="stticks" aria-hidden="true"><i class="m" data-t="0"></i><i></i><i class="m" data-t="10"></i><i></i><i class="m" data-t="20"></i><i></i><i class="m" data-t="30"></i><i></i><i class="m" data-t="40"></i><i></i><i class="m" data-t="50"></i><i></i><i class="m" data-t="60"></i></div>
-      <small id="stopNote">The game closes when time is up. Move the slider to set minutes.</small></div>
     <div class="srow theme"><span class="tx">Music style</span><div class="seg one" role="group" aria-label="Music style"><button data-mm="auto">Match</button><button data-mm="girl">Girl</button><button data-mm="boy">Boy</button><button data-mm="calm">Calm</button><button data-mm="all">All</button></div></div>
     <div class="srow theme"><span class="tx">Theme</span><div class="seg" role="group" aria-label="Theme"><button data-theme="girl"><span data-ic="crown">👑</span> Girl</button><button data-theme="boy"><span data-ic="dino">🦖</span> Boy</button><button data-theme="mix"><span>🌈</span> Mix</button></div></div>
     <div class="srow theme"><span class="tx">Pictures</span><div class="seg" role="group" aria-label="Pictures"><button data-art="emoji">Emoji</button><button data-art="drawn">Drawn</button></div></div>
     <div class="srow theme"><span class="tx">My voice</span><button class="btn q small" id="openRec">Record</button></div>
-    <div class="btns setfoot"><button class="btn q small" id="grownBtn">For grown-ups</button><button class="btn q small" id="caseBtn">Trophies &amp; reports</button><button class="btn p" id="closeSet">Done</button></div>
+    <div class="srow stoprow"><div class="sthead"><span class="tx">Auto stop</span><b id="stopVal">Off</b></div>
+      <input type="range" id="stopR" min="0" max="60" step="5" value="0" aria-label="Stop the game after this many minutes. Zero is off.">
+      <div class="stticks" aria-hidden="true"><i class="m" data-t="0"></i><i></i><i class="m" data-t="10"></i><i></i><i class="m" data-t="20"></i><i></i><i class="m" data-t="30"></i><i></i><i class="m" data-t="40"></i><i></i><i class="m" data-t="50"></i><i></i><i class="m" data-t="60"></i></div>
+      <small id="stopNote">The game closes when time is up. Move the slider to set minutes.</small></div>
+    <div class="btns setfoot"><button class="btn q small" id="grownBtn">For Grown-ups</button><button class="btn q small" id="caseBtn">Trophies &amp; Reports</button><button class="btn p" id="closeSet">Done</button></div>
     <p class="note">No sound on iPhone or iPad? Turn the side silent switch off and raise the volume.</p>
   </div>
 </div>
@@ -496,7 +496,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 </div>
 <div class="modal" id="grownM" hidden role="dialog" aria-label="For grown-ups">
   <div class="sheet" id="sheetG">
-    <h2>For grown-ups</h2>
+    <h2>For Grown-ups</h2>
     <div class="gtext">
       <p>Reading follows the Montessori order: I Spy sound games and sandpaper letters, then building words with a moveable alphabet (pink consonants, blue vowels, green letter teams), object boxes, reading words, command cards and flag words. Math follows number rods, sandpaper numerals, spindle boxes with zero, counting, even and odd, golden bead tens and ones, the bead snake, then adding and taking away. Little Helpers covers matching, pouring, sorting and sequencing.</p><p>Words and numbers come from a pool of over 150 words and rotate so the same ones do not repeat back to back. In settings, My voice lets you record your own sounds and numbers (turn Voice on to hear them).</p>
       <p>Each round has 5 questions and 5 hearts. When all hearts are used the round restarts (stars stay). The gear button has switches for music, effects, voice, hearts and theme, and a shortcut to the trophy case and reports. Each finished round earns a star, or two for a round with no mistakes. Stars build a castle piece by piece, and rounds with no mistakes earn Bronze, Silver and Gold skill badges for each game.</p>
@@ -2318,7 +2318,6 @@ function stopTick(){if(S.locked||!S.stopEnd)return;if(Date.now()>=S.stopEnd)time
 function stopArm(){if(+S.stopMin>0&&!S.locked)S.stopEnd=Date.now()+S.stopMin*60000;else S.stopEnd=0;save();stopLabel();}
 $('#stopR').addEventListener('input',()=>{
   const r=$('#stopR'),v=+r.value;
-  if(S.stopEnd&&S.stopEnd>Date.now()&&!gateOk()){r.value=S.stopMin||0;gateAsk(()=>{stopLabel();});return;}
   S.stopMin=v;stopArm();});
 $('#tuMore').onclick=()=>{gateAsk(()=>{S.locked=false;$('#timeUp').hidden=true;stopArm();unlock();$('#settings').hidden=false;renderSettings();stopLabel();fitAll();});};
 setInterval(stopTick,1000);
