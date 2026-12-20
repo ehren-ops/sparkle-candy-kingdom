@@ -142,7 +142,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <div class="lv" data-world="math"><span>Garden</span><button data-lvl="1">1</button><button data-lvl="2">2</button><button data-lvl="3">3</button><button data-lvl="4">4</button><button data-lvl="5">5</button></div>
     <p class="lvdesc" id="desc-math"></p>
     <div class="cards">
-      <button class="gcard m" data-game="count"><span class="ico" aria-hidden="true">🦄</span><span><span class="gn">Count the Sparkles</span><small>Tap each, then pick</small></span></button>
+      <button class="gcard m" data-game="count"><span class="ico" aria-hidden="true">🦄</span><span><span class="gn">Count the Sparkles</span><small>Tap to count, or pick</small></span></button>
       <button class="gcard m" data-game="basket"><span class="ico" aria-hidden="true">🧺</span><span><span class="gn">Which Basket?</span><small>Find the right amount</small></span></button>
       <button class="gcard m" data-game="rods"><span class="ico" aria-hidden="true">📏</span><span><span class="gn">Number Rods</span><small>Long and short rods</small></span></button>
       <button class="gcard m" data-game="sandnum"><span class="ico" aria-hidden="true">✋</span><span><span class="gn">Sand Numbers</span><small>Trace the number</small></span></button>
@@ -1568,15 +1568,15 @@ count:{w:'math',make(L,tok){
   rowsOf(N,5).forEach(n=>{const r=el('div','row');for(let i=0;i<n;i++){const b=jig(el('button','obj',em));b.setAttribute('aria-label','Item');
     b.onclick=()=>{if(b.classList.contains('on')||cur.locked)return;b.classList.add('on','flash');counted++;sfx.ping(counted);
       const rc=b.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,3,.3);say(NW[counted],{rate:.8,max:1500});
-      if(counted===N)setTimeout(()=>{if(tok!==cur.tok)return;showChoices();},700);};
+      if(counted===N&&!cur.locked)holder.classList.add('done');};
     r.appendChild(b);}frame.appendChild(r);});
   const holder=el('div','choices');
   function showChoices(){
-    $('#prompt').textContent='How many in all?';cur.say='How many in all?';say(cur.say);
     numChoices(N,1,Math.min(20,max+2),L>=4?4:3).forEach(n=>{const b=el('button','choice num',String(n));b.onclick=()=>{if(cur.locked)return;if(n===N)win(b,NW[N]);else slip(b);};holder.appendChild(b);});
   }
+  showChoices();
   stage().append(frame,holder);
-  setPrompt('Tap each one to count.','Tap each one to count them.');
+  setPrompt('Tap to count, or pick the number.','Tap each one to count them, or pick the number you see.');
 }},
 basket:{w:'math',make(L,tok){
   const max=MAXN[L];const N=fresh(Array.from({length:max},(_,i)=>i+1),x=>x,'n'+L);cur.last=N;
