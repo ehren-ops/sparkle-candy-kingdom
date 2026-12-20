@@ -304,7 +304,26 @@
   var pend = 0;
   function soon() { if (pend) return; pend = requestAnimationFrame(function () { pend = 0; counts(); ratios(); }); }
   apply();
+  /* old Safari cannot lay out a button as a grid, so the home menu buttons become a flex row: picture, then a text block */
+  var dst = document.createElement('style');
+  dst.textContent = '.legacy .door{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-direction:row;flex-direction:row;-webkit-align-items:center;align-items:center;text-align:left;-webkit-box-pack:start;-webkit-justify-content:flex-start;justify-content:flex-start}' +
+    '.legacy .door .ico{-webkit-flex:none;flex:none;margin-right:16px}' +
+    '.legacy .door .dtx{display:block;-webkit-flex:1 1 0;flex:1 1 0;min-width:0;text-align:left}' +
+    '.legacy .door .dtx .dn,.legacy .door .dtx small{display:block;text-align:left}';
+  document.head.appendChild(dst);
+  function wrapDoors() {
+    var ds = document.querySelectorAll('.door');
+    for (var i = 0; i < ds.length; i++) {
+      var d = ds[i];
+      if (d.querySelector('.dtx')) continue;
+      var dn = d.querySelector('.dn'), sm = d.querySelector('small');
+      if (!dn || !sm) continue;
+      var w = document.createElement('span'); w.className = 'dtx';
+      d.insertBefore(w, dn); w.appendChild(dn); w.appendChild(sm);
+    }
+  }
   document.addEventListener('DOMContentLoaded', function () {
+    wrapDoors();
     apply();
     try { new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
   });
