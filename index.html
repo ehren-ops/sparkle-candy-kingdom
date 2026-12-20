@@ -323,8 +323,9 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
   .grow .gb i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--purple));border-radius:99px}
   .grow .gm{grid-column:2/4;font-size:13px;font-weight:500;opacity:.8;margin-top:-2px}
   .recs{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-  .recs li{font-family:system-ui,sans-serif;font-size:15px;line-height:1.4;padding-left:26px;position:relative}
-  .recs li::before{content:attr(data-i);position:absolute;left:0;top:0;font-size:18px}
+  .recs li{font-family:system-ui,sans-serif;font-size:15px;line-height:1.4;padding-left:28px;position:relative}
+  .recs li .ri{position:absolute;left:0;top:0;font-size:18px;line-height:1.2;width:22px;text-align:center}
+  .recs li .ri .svgp{width:20px;height:20px}
   .fine{font-family:system-ui,sans-serif;font-size:13px;line-height:1.4;opacity:.75;text-align:center;margin:0}
   </style>
   <section id="prizes" class="screen" hidden><div class="inner">
@@ -1006,9 +1007,12 @@ const E2A={};Object.entries({'🐱':'cat','🧢':'cap','🍳':'pan','📌':'pin'
 
 Object.entries({'🗺️':'map','🥫':'can','🐜':'ant','🦇':'bat','🐔':'hen','🦊':'fox','☕':'mug','🐀':'rat','👄':'lip','🚐':'van','🦀':'crab','🥛':'milk','✋':'hand','🛑':'stop','🎁':'gift','💧':'drop','🌳':'tree','🐝':'bee','🦉':'owl','🐮':'cow','🧸':'toy','💡':'light','⛵':'boat','👕':'shirt','🐦':'bird','🍴':'fork','🦷':'tooth','🕷️':'spider','🐐':'goat','🧥':'coat','💍':'ring','✈️':'jet','🖊️':'pen','🏆':'trophy','💎':'gem','⭐':'star','🚗':'car','📖':'book','👑':'crown','🎵':'note','🌧️':'rain','🐍':'snake','🌷':'flower'}).forEach(([k,v])=>{E2A[nz(k)]=v;});
 Object.entries({'🐯':'tiger','🐢':'turtle','🐭':'mouse','🐻':'bear','🐴':'horse','🐘':'elephant','🦁':'lion','🐰':'rabbit','🐳':'whale','🦓':'zebra','🐙':'octopus','🦈':'shark','🦢':'swan','🍕':'pizza','🍌':'banana','🍉':'watermelon','🧀':'cheese','🌽':'corn','🍑':'peach','🔑':'key','🪑':'chair','🛁':'tub','🧼':'soap','📬':'mail','⛓️':'chain','🥾':'boot','🧹':'broom','🛒':'cart','🧣':'scarf','🚙':'jeep','⛪':'church','🤡':'clown','👦':'boy','👧':'girl','🌊':'sea','🍵':'tea','🍽️':'dish','🦨':'skunk','🎨':'paint','🏠':'home','🚀':'rocket','🔒':'lock'}).forEach(([k,v])=>{E2A[nz(k)]=v;});
+Object.entries({'👨':'man','🧒':'kid','🚰':'tap','😴':'nap','🍖':'ham','🗑️':'bin','⛽':'gas','😢':'sad','😡':'mad','🦵':'leg','🤗':'hug','🏃':'run','✂️':'cut','🔟':'ten','🔴':'red','🥅':'net','💦':'wet','⚡':'zap','🔥':'fire','🚕':'cab','📝':'pad','🏷️':'tag','⚙️':'cog'}).forEach(([k,v])=>{E2A[nz(k)]=v;});
 const EMOJI={home:'🏠',back:'⬅️',cog:'⚙️',speaker:'🔊',muted:'🔇',note:'🎵',bell:'🔔',heart:'💗',check:'✔',lock:'🔒',rain:'🌧️',trophy:'🏆',crown:'👑',dino:'🦖',wand:'🪄',book:'📖',flower:'🌷'};
 const drawn=()=>S.art==='drawn';
 const IC=n=>drawn()?ART[n]:(EMOJI[n]||'');
+const RIK={'📖':'book','🔢':'nums','🧺':'basket','🌱':'sprout','🎯':'target','🚀':'rocket','⚖️':'scale','✨':'spark','💛':'heart','🔥':'fire','📅':'cal'};
+const RI=e=>drawn()&&RIK[e]?ART[RIK[e]]:e;
 const hasArt=p=>p.startsWith('svg:')||!!E2A[nz(p)];
 const P=p=>{if(p.startsWith('svg:'))return ART[p.slice(4)];if(drawn()&&E2A[nz(p)])return ART[E2A[nz(p)]];return p;};
 const words=()=>drawn()?WORDS.filter(w=>hasArt(w.pic)):WORDS;
@@ -1035,10 +1039,10 @@ const PICS0=[['a','🍎','apple'],['a','🐜','ant'],['t','🐯','tiger'],['t','
 ['t','⛺','tent'],['h','👒','hat'],['b','🚌','bus'],['b','🐛','bug'],['d','🥁','drum'],['f','🚩','flag'],['l','svg:lamp','lamp'],['s','🧦','sock'],['n','🥜','nut'],['i','svg:igloo','igloo'],['w','🕸️','web'],['j','svg:jug','jug'],['r','svg:rug','rug'],['m','svg:mop','mop'],['c','🧢','cap'],['c','🥤','cup'],['p','🍳','pan'],['b','🔔','bell'],
 ['v','🚐','van'],['v','🎻','violin'],['v','🌋','volcano'],['k','🔑','key'],['k','🥝','kiwi'],['k','🦘','kangaroo'],['z','⚡','zap'],['z','🤐','zipper'],['u','⬆️','up']];
 const WORDLIST=[
-[1,'c.a.t','🐱'],[1,'m.a.p','🗺️'],[1,'c.a.p','🧢'],[1,'p.a.n','🍳'],[1,'p.i.n','📌'],[1,'m.a.n','👨'],[1,'c.a.n','🥫'],[1,'t.a.p','🚰'],[1,'n.a.p','😴'],[1,'a.n.t','🐜'],
-[2,'d.o.g','🐶'],[2,'p.i.g','🐷'],[2,'b.a.t','🦇'],[2,'h.a.t','👒'],[2,'b.a.g','👜'],[2,'p.o.t','svg:pot'],[2,'m.o.p','svg:mop'],[2,'h.a.m','🍖'],[2,'b.i.n','🗑️'],[2,'h.o.t','🔥'],[2,'g.a.s','⛽'],[2,'s.a.d','😢'],[2,'m.a.d','😡'],
+[1,'c.a.t','🐱'],[1,'m.a.p','🗺️'],[1,'c.a.p','🧢'],[1,'p.a.n','🍳'],[1,'p.i.n','📌'],[1,'m.a.n','👨'],[1,'c.a.n','🥫'],[1,'t.a.p','🚰'],[1,'n.a.p','😴'],[1,'a.n.t','🐜'],[1,'m.a.t','svg:mat'],[1,'t.i.n','svg:tin'],[1,'s.i.t','svg:sit'],[1,'s.i.p','svg:sip'],
+[2,'d.o.g','🐶'],[2,'p.i.g','🐷'],[2,'b.a.t','🦇'],[2,'h.a.t','👒'],[2,'b.a.g','👜'],[2,'p.o.t','svg:pot'],[2,'m.o.p','svg:mop'],[2,'h.a.m','🍖'],[2,'b.i.n','🗑️'],[2,'h.o.t','🔥'],[2,'g.a.s','⛽'],[2,'s.a.d','😢'],[2,'m.a.d','😡'],[2,'c.a.b','🚕'],[2,'p.a.d','📝'],[2,'t.a.g','🏷️'],[2,'b.i.b','svg:bib'],[2,'c.o.g','⚙️'],[2,'d.i.g','svg:dig'],[2,'p.o.d','svg:pod'],
 [3,'s.u.n','☀️'],[3,'b.u.s','🚌'],[3,'b.u.g','🐛'],[3,'c.u.p','🥤'],[3,'n.u.t','🥜'],[3,'b.e.d','🛏️'],[3,'h.e.n','🐔'],[3,'p.e.n','🖊️'],[3,'w.e.b','🕸️'],[3,'l.e.g','🦵'],[3,'j.e.t','✈️'],[3,'f.o.x','🦊'],[3,'b.o.x','📦'],[3,'r.u.g','svg:rug'],[3,'j.u.g','svg:jug'],[3,'j.a.m','svg:jam'],
-[3,'r.a.t','🐀'],[3,'l.i.p','👄'],[3,'k.i.d','🧒'],[3,'w.i.n','🏆'],[3,'l.o.g','svg:log'],[3,'h.u.g','🤗'],[3,'m.u.g','☕'],[3,'t.u.b','🛁'],[3,'r.u.n','🏃'],[3,'c.u.t','✂️'],[3,'t.e.n','🔟'],[3,'g.e.m','💎'],[3,'r.e.d','🔴'],[3,'n.e.t','🥅'],[3,'w.e.t','💦'],[3,'v.a.n','🚐'],[3,'z.a.p','⚡'],
+[3,'r.a.t','🐀'],[3,'l.i.p','👄'],[3,'k.i.d','🧒'],[3,'w.i.n','🏆'],[3,'l.o.g','svg:log'],[3,'h.u.g','🤗'],[3,'m.u.g','☕'],[3,'t.u.b','🛁'],[3,'r.u.n','🏃'],[3,'c.u.t','✂️'],[3,'t.e.n','🔟'],[3,'g.e.m','💎'],[3,'r.e.d','🔴'],[3,'n.e.t','🥅'],[3,'w.e.t','💦'],[3,'v.a.n','🚐'],[3,'z.a.p','⚡'],[3,'b.u.n','svg:bun'],[3,'f.a.n','svg:fan'],[3,'f.i.n','svg:fin'],[3,'h.u.t','svg:hut'],[3,'w.i.g','svg:wig'],[3,'j.a.r','svg:jar'],[3,'f.i.g','svg:fig'],[3,'g.u.m','svg:gum'],
 [4,'f.r.o.g','🐸'],[4,'c.r.a.b','🦀'],[4,'d.r.u.m','🥁'],[4,'f.l.a.g','🚩'],[4,'t.e.n.t','⛺'],[4,'l.a.m.p','svg:lamp'],[4,'s.o.ck','🧦'],[4,'d.u.ck','🦆'],[4,'f.i.sh','🐟'],[4,'sh.i.p','🚢'],[4,'m.i.l.k','🥛'],[4,'n.e.s.t','svg:nest'],[4,'b.e.ll','🔔'],[4,'h.a.n.d','✋'],[4,'p.l.u.m','svg:plum'],[4,'s.l.e.d','svg:sled'],[4,'m.oo.n','🌙'],
 [4,'c.l.a.p','👏'],[4,'d.r.i.p','💧'],[4,'w.a.n.d','svg:wand'],[4,'s.t.o.p','🛑'],[4,'g.i.f.t','🎁'],[4,'s.w.a.n','🦢'],[4,'c.l.i.p','📎'],[4,'p.l.u.g','🔌'],[4,'s.a.n.d','🏜️'],[4,'g.r.i.n','😁'],[4,'s.p.i.n','🌀'],[4,'s.w.i.m','🏊'],[4,'d.i.sh','🍽️'],[4,'sh.o.p','🏪'],[4,'p.i.ll','💊'],[4,'l.o.ck','🔒'],[4,'ch.i.p','🍟'],
 [5,'r.o.ck.e.t','🚀'],[5,'t.r.u.ck','🚚'],[5,'ch.i.ck','🐤'],[5,'c.l.o.ck','🕐'],[5,'sh.e.ll','🐚'],[5,'s.n.ai.l','🐌'],[5,'s.p.oo.n','🥄'],[5,'sh.ee.p','🐑'],[5,'t.r.ai.n','🚂'],[5,'sh.ar.k','🦈'],[5,'p.l.a.n.t','🌱'],[5,'s.k.u.n.k','🦨'],[5,'s.t.i.ck','svg:stick'],[5,'b.r.u.sh','svg:brush'],[5,'c.l.ou.d','☁️'],
@@ -1257,7 +1261,7 @@ function renderStats(){
   ].map(x=>'<div class="st-tile"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>';
   h+='<div class="card2"><h4>By world</h4><div class="grow">'+['reading','math','helpers'].map(w=>{
     const rs=rows.filter(r=>r.wd===w),q=rs.reduce((a,r)=>a+r.q,0),f=rs.reduce((a,r)=>a+r.f,0);
-    return '<span class="gi">'+({reading:'📖',math:'🔢',helpers:'🧺'}[w])+'</span><span class="gn">'+WN[w]+'</span><span class="gp">'+(q?pct(f,q)+'%':'-')+'</span><span class="gb"><i style="width:'+(q?pct(f,q):0)+'%"></i></span><span class="gm">Garden '+S.lvl[w]+' of 5 · '+q+' questions</span>';
+    return '<span class="gi">'+RI({reading:'📖',math:'🔢',helpers:'🧺'}[w])+'</span><span class="gn">'+WN[w]+'</span><span class="gp">'+(q?pct(f,q)+'%':'-')+'</span><span class="gb"><i style="width:'+(q?pct(f,q):0)+'%"></i></span><span class="gm">Garden '+S.lvl[w]+' of 5 · '+q+' questions</span>';
   }).join('')+'</div></div>';
   const played=rows.filter(r=>r.q>0).sort((a,b)=>b.q-a.q);
   h+='<div class="card2"><h4>Every game</h4>'+(played.length?'<div class="grow">'+played.map(r=>
@@ -1278,7 +1282,7 @@ function renderStats(){
     if(streak>=3)recs.push(['🔥','A '+streak+' day streak. Short, regular play is the best way to build skills.']);
     else if(days>=2&&!ST().d[dayKey()])recs.push(['📅','A little play most days works better than long sessions now and then.']);
   }
-  h+='<div class="card2"><h4>What to play next</h4><ul class="recs">'+recs.map(r=>'<li data-i="'+r[0]+'">'+r[1]+'</li>').join('')+'</ul></div>';
+  h+='<div class="card2"><h4>What to play next</h4><ul class="recs">'+recs.map(r=>'<li><span class="ri">'+RI(r[0])+'</span>'+r[1]+'</li>').join('')+'</ul></div>';
   const sy=S.sync,pro=GATE&&isPro();
   h+='<div class="card2 syncrow"><h4>Parent account</h4><p class="fine">'+(sy?'Saved as <span id="syName"></span>'+(sy.at?' · '+new Date(sy.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''):'Keep this progress safe and use it on other devices with a parent email and a password.')+'</p><button class="btn q" id="openSave">'+(sy?'Save or sign in':'Make an account')+'</button>'+
     (GATE?'<p class="fine">'+(pro?'Full access until '+fmtDate(S.ent.until)+(S.ent.source==='promo'?' (promo)':''):'Free plan: Garden 1 in every world.')+'</p><button class="btn '+(pro?'small2':'p')+'" id="openPay">'+(pro?'Manage plan':'Unlock all gardens')+'</button>':'')+

@@ -32,4 +32,4 @@ Open `index.html` in any modern browser, or visit the GitHub Pages link once it 
 
 ## Pictures
 
-Most drawings live in `index.html` (`ART`). `art-extra.js` holds the newer ones: redraws of 30 older pictures and about 39 new ones for added words and sounds. It is plain shapes; `index.html` adds the plum outline. To add a picture, add it to `art-extra.js`, map its emoji in `E2A`, and add `art-extra.js` to the list in `sw.js` (bump `CACHE`). With drawn pictures on, a word or sound only appears if it has a drawing.
+Every picture now uses one look (Style A: thin plum outline, small white highlights). They all live in `art-extra.js` (about 200 drawings, plain shapes; `index.html` adds the outline and overrides the older shapes still left in `ART`). To add a picture, add it to `art-extra.js`, map its emoji in `E2A` (or use `svg:name` in a word list when no emoji exists), and bump `CACHE` in `sw.js`. With drawn pictures on, a word or sound only appears if it has a drawing; with emoji on, words with no emoji show the drawing instead. Three letter words: 75 (was 56), all with drawings.
