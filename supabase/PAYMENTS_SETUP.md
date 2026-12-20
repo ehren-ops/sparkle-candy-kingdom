@@ -61,3 +61,9 @@ The email and password accounts go on a separate Supabase account, because the s
 3. Create an access token (Account, Access Tokens) and give it through the secure credential form, never in chat.
 4. Move that project to Pro before real users arrive, since free projects pause after about a week idle.
 5. Move accounts: copy `sparkle.players` (email in `name_key`, bcrypt hash in `code_hash`) into the new project's `auth.users` with the hash as `encrypted_password`, and the `kids` rows keyed to the new user id. Turn on Supabase Auth emails for password reset, then drop the `sparkle_change_password` function.
+
+## Go-live items still open
+
+- Support email: choose the address, then set `email` in `legal.js` (it fills the privacy and terms pages) and use it in the password reset help text. Parents need it for deletion requests and forgotten passwords until reset by email works.
+- Business legal name, PO Box number and ZIP in `legal.js`.
+- New Supabase account for accounts and password reset by email (steps above).
