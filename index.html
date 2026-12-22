@@ -408,6 +408,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
       <div class="srow"><span class="si" data-ic="bell" aria-hidden="true">🔔</span><span class="tx">Effects</span><button class="sw" role="switch" data-set="sound" aria-label="Sound effects"><span></span></button></div>
       <div class="srow"><span class="si" data-ic="speaker" aria-hidden="true">🗣️</span><span class="tx">Voice</span><button class="sw" role="switch" data-set="voice" aria-label="Voice"><span></span></button></div>
       <div class="srow"><span class="si" data-ic="heart" aria-hidden="true">💗</span><span class="tx">Hearts<small>5 misses restart</small></span><button class="sw" role="switch" data-set="restart" aria-label="Hearts: start the round over after five wrong answers"><span></span></button></div>
+      <div class="srow calmrow"><span class="tx">Calm mode<small>No sparkles, prizes or music</small></span><button class="sw" role="switch" data-set="calm" aria-label="Calm mode: fewer rewards"><span></span></button></div>
     </div>
     <div class="srow theme"><span class="tx">Music style</span><div class="seg one" role="group" aria-label="Music style"><button data-mm="auto">Match</button><button data-mm="girl">Girl</button><button data-mm="boy">Boy</button><button data-mm="calm">Calm</button><button data-mm="all">All</button></div></div>
     <div class="srow theme"><span class="tx">Theme</span><div class="seg" role="group" aria-label="Theme"><button data-theme="girl"><span data-ic="crown">👑</span> Girl</button><button data-theme="boy"><span data-ic="dino">🦖</span> Boy</button><button data-theme="mix"><span>🌈</span> Mix</button></div></div>
@@ -669,6 +670,13 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 .sgrid .srow{padding:8px 10px;gap:10px;min-width:0}
 .sgrid .srow .si{display:none}.sgrid .srow .tx{min-width:0}
 .sgrid .srow .tx{font-size:16px}
+.sgrid .calmrow{grid-column:1/-1;justify-content:space-between}
+/* calm mode: still backgrounds, no bouncing, no star counter, plain progress dots */
+body.calm .sky,body.calm #jar,body.calm #giant{display:none!important}
+body.calm .castle,body.calm #mascot,body.calm .fx-hop,body.calm .fx-wig,body.calm .fx-zoom,body.calm .cast,body.calm #jar{animation:none!important}
+body.calm .prog span{font-size:0!important;width:18px;height:18px;border-width:2px;transform:none}
+body.calm .prog span.full{background:var(--purple);border-color:var(--purple)}
+body.calm .prog span>*{display:none}
 .sgrid .sw{width:78px;height:44px;font-size:13px;padding:0 9px 0 8px}
 .sgrid .sw::before{left:4px;top:4px;width:36px;height:36px}
 .sgrid .sw[aria-checked="true"]::before{transform:translateX(34px)}
@@ -845,7 +853,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
 
 /* ---------- saved state ---------- */
-const S={name:'',candy:0,mi:0,theme:'girl',mute:false,music:true,musicMode:'auto',art:'drawn',sound:true,voice:false,restart:true,lvl:{reading:1,math:1,helpers:1},wins:{reading:0,math:0,helpers:0},seen:{}};
+const S={name:'',candy:0,mi:0,theme:'girl',mute:false,music:true,musicMode:'auto',art:'drawn',sound:true,voice:false,restart:true,calm:false,lvl:{reading:1,math:1,helpers:1},wins:{reading:0,math:0,helpers:0},seen:{}};
 const KEY='sparkle-candy-kingdom-v4';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return {};}}
@@ -1187,6 +1195,8 @@ const SONGS={
  rally:{t:['boy'],step:.25,wave:'sawtooth',v:.04,perc:1,bass:[38,38,34,36],mel:[74,0,77,0,74,0,81,0,79,0,77,0,74,0,72,0,74,0,77,0,81,0,84,0,81,79,77,74,72,74,0,0]},
  rocket:{t:['boy'],step:.26,wave:'square',v:.055,perc:1,bass:[40,45,36,43],mel:[76,79,83,0,86,83,79,0,76,79,83,0,88,86,83,0,81,0,84,0,88,0,84,0,83,0,79,0,76,0,0,0]}
 };
+/* Calm mode: the big reward sounds become one soft note, and fireworks sounds are dropped. */
+['win','milestone','chime','coin','boom','fanfare'].forEach(k=>{const f=sfx[k];sfx[k]=()=>{if(!S.calm)return f.call(sfx);if(k!=='boom')bell(660,0,.45,.06);};});
 const mf=m=>440*Math.pow(2,(m-69)/12);
 let mg=null,mTimer=0,mNext=0,mStep=0,song=null,lastSong='';
 function mt(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.05);}
@@ -1206,7 +1216,7 @@ function sched(){if(!mg||!ac)return;if(mNext<ac.currentTime)mNext=ac.currentTime
   }}
 function startMusic(){const a=au();if(!a||a.state!=='running'||mTimer)return;mg=a.createGain();mg.gain.value=.55;mg.connect(a.destination);mNext=a.currentTime+.1;mStep=0;song=null;mTimer=setInterval(sched,150);sched();}
 function stopMusic(){if(mTimer){clearInterval(mTimer);mTimer=0;}if(mg){const g=mg;mg=null;try{g.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>{try{g.disconnect();}catch(e){}},600);}catch(e){}}}
-function musicSync(){if(S.music&&!S.mute&&ac&&ac.state==='running')startMusic();else stopMusic();}
+function musicSync(){if(S.music&&!S.calm&&!S.mute&&ac&&ac.state==='running')startMusic();else stopMusic();}
 /* iOS keeps web audio quiet unless the page plays a real media element, so loop a silent clip */
 function makeSilent(){const n=800,sr=8000,buf=new ArrayBuffer(44+n),v=new DataView(buf);const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};ws(0,'RIFF');v.setUint32(4,36+n,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);ws(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));}
 function unlock(){
@@ -1256,12 +1266,12 @@ fit();addEventListener('resize',fit);
 const COL=['#ff5fa8','#ff9bd0','#7d4fd6','#b992ff','#3fa2ff','#8fd0ff','#ffd23f','#ffffff','#ff7ad9','#ff7a1a','#3cc98b'];
 let PT=[],raf=0;
 function addP(p){PT.push(p);if(!raf)raf=requestAnimationFrame(tick);}
-function burst(x,y,n,power){n=n||46;power=power||1;
+function burst(x,y,n,power){if(S.calm)return;n=n||46;power=power||1;
   for(let i=0;i<n;i++){const a=Math.random()*6.283,s=(2+Math.random()*5)*power;addP({t:'c',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,g:.09,life:55+rnd(35),age:0,c:pick(COL),r:2+Math.random()*3});}
   for(let i=0;i<Math.round(n/3);i++){const a=Math.random()*6.283,s=(1.5+Math.random()*4)*power;addP({t:'s',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,g:.12,life:80+rnd(30),age:0,c:pick(COL),rot:Math.random()*6,vr:(Math.random()-.5)*.4});}
   for(let i=0;i<Math.round(n/6);i++){const a=Math.random()*6.283,s=(1+Math.random()*3.5)*power;addP({t:'*',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,g:.05,life:70+rnd(30),age:0,c:pick(COL),r:14+rnd(14)});}
 }
-function sprinkleRain(n){for(let i=0;i<n;i++)addP({t:'s',x:Math.random()*W,y:-20-Math.random()*H*.5,vx:(Math.random()-.5)*1.5,vy:2+Math.random()*3,g:.02,life:220,age:0,c:pick(COL),rot:Math.random()*6,vr:(Math.random()-.5)*.3});}
+function sprinkleRain(n){if(S.calm)return;for(let i=0;i<n;i++)addP({t:'s',x:Math.random()*W,y:-20-Math.random()*H*.5,vx:(Math.random()-.5)*1.5,vy:2+Math.random()*3,g:.02,life:220,age:0,c:pick(COL),rot:Math.random()*6,vr:(Math.random()-.5)*.3});}
 function tick(){
   cx.clearRect(0,0,W,H);
   for(const p of PT){p.age++;p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.vx*=.992;cx.globalAlpha=Math.max(0,1-p.age/p.life);cx.fillStyle=p.c;
@@ -1273,14 +1283,14 @@ function tick(){
   raf=PT.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,W,H);
 }
 /* big=true is for a perfect round or a new castle piece. Everything else is a short, softer burst. */
-function finale(n,big){n=n||5;if(big)sfx.fanfare();else sfx.chime();for(let k=0;k<n;k++)setTimeout(()=>{if(big||k%2===0)sfx.boom();burst(W*(.15+Math.random()*.7),H*(.15+Math.random()*.35),big?64:34,big?1.35:.9);},k*(big?260:320));if(big)sprinkleRain(110);}
+function finale(n,big){if(S.calm)return;n=n||5;if(big)sfx.fanfare();else sfx.chime();for(let k=0;k<n;k++)setTimeout(()=>{if(big||k%2===0)sfx.boom();burst(W*(.15+Math.random()*.7),H*(.15+Math.random()*.35),big?64:34,big?1.35:.9);},k*(big?260:320));if(big)sprinkleRain(110);}
 function renderJar(){$('#jarN').textContent=S.candy;}
 function buildSky(){const s=$('#sky');s.innerHTML='';for(let i=0;i<7;i++){const x=el('i','',drawn()?ART[pick(D().sky)]:pick(T().sky));x.style.left=rnd(96)+'%';x.style.top=rnd(94)+'%';x.style.fontSize=(14+rnd(12))+'px';x.style.animationDelay=(Math.random()*3)+'s';s.appendChild(x);}}
 
 /* ---------- milestone prizes ---------- */
 let prizeQ=[],prizeOpen=false;
 function checkMilestone(delay){
-  while(S.candy>=nextMS(S.mi)){prizeQ.push(S.mi);S.mi++;save();}
+  while(S.candy>=nextMS(S.mi)){if(!S.calm)prizeQ.push(S.mi);S.mi++;save();}/* calm mode: pieces are still earned, with no pop-up */
   if(prizeQ.length&&!prizeOpen)setTimeout(pumpPrize,delay||0);
 }
 function pumpPrize(){
@@ -1391,7 +1401,7 @@ function enter(id,from){
 }
 function show(id){try{speechSynthesis.cancel();}catch(e){}cur.tok++;const was=($('.screen:not([hidden])')||{}).id;$$('.screen').forEach(s=>{s.hidden=s.id!==id;});enter(id,was);$('#home').hidden=id==='menu';const bk=$('#back');bk.hidden=!((id==='play'||id==='done')&&cur.key);if(!bk.hidden){const w=GAMES[cur.key].w;bk.innerHTML=IC('back');bk.setAttribute('aria-label',w==='reading'?'Back to the reading games':(w==='math'?'Back to the number games':'Back to the helper games'));}if(id==='prizes')renderPrizes();fitAll();}
 function renderLevels(){$$('.lv').forEach(b=>{const w=b.dataset.world;b.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',+x.dataset.lvl===effLvl(w));const lk=!isPro()&&+x.dataset.lvl>1;x.classList.toggle('lock',lk);x.setAttribute('aria-label','Garden '+x.dataset.lvl+(lk?', locked':''));});$('#desc-'+w).textContent='Garden '+effLvl(w)+': '+DESC[w][effLvl(w)];});}
-function renderSettings(){$$('.sw').forEach(b=>{const k=b.dataset.set;const on=!!S[k];b.setAttribute('aria-checked',on);b.querySelector('span').textContent=on?'ON':'OFF';});$$('.seg button').forEach(b=>{let on=false;if(b.dataset.theme)on=b.dataset.theme===S.theme;else if(b.dataset.mm)on=b.dataset.mm===S.musicMode;else if(b.dataset.art)on=b.dataset.art===S.art;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});const m=$('#mute');m.innerHTML=IC(S.mute?'muted':'speaker');m.classList.toggle('muted',S.mute);m.setAttribute('aria-pressed',S.mute);}
+function renderSettings(){document.body.classList.toggle('calm',!!S.calm);$$('.sw').forEach(b=>{const k=b.dataset.set;const on=!!S[k];b.setAttribute('aria-checked',on);b.querySelector('span').textContent=on?'ON':'OFF';});$$('.seg button').forEach(b=>{let on=false;if(b.dataset.theme)on=b.dataset.theme===S.theme;else if(b.dataset.mm)on=b.dataset.mm===S.musicMode;else if(b.dataset.art)on=b.dataset.art===S.art;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});const m=$('#mute');m.innerHTML=IC(S.mute?'muted':'speaker');m.classList.toggle('muted',S.mute);m.setAttribute('aria-pressed',S.mute);}
 function applyIcons(){$$('[data-ic]').forEach(e=>{e.innerHTML=IC(e.dataset.ic);});renderSettings();}
 function applyTheme(){const t=T();document.body.dataset.theme=S.theme;
   $('#ttl').textContent=t.title;$('#sub').textContent=t.sub;
@@ -1446,7 +1456,7 @@ async function win(node,phrase){
   cur.idx++;renderProg();
   if(phrase)await say(phrase,{rate:.8});
   if(tok!==cur.tok)return;
-  await say(pick(T().praise)+(nm()&&Math.random()<.5?' '+nm()+'!':''),{cancel:false});
+  if(!S.calm)await say(pick(T().praise)+(nm()&&Math.random()<.5?' '+nm()+'!':''),{cancel:false});
   if(tok!==cur.tok)return;
   await sleep(400);if(tok!==cur.tok)return;
   if(cur.idx>=ROUND)finish();else nextQ();
@@ -1465,7 +1475,7 @@ function finish(){
   let sug=false;if(S.perf[w]>=3&&S.lvl[w]<5&&!msg){sug=true;S.perf[w]=0;if(!isPro()&&S.lvl[w]===1)locked=true;}
   $('#doneUnlock').hidden=!locked;cur.sugW=w;
   const lg=$('#doneLevelGo');lg.hidden=!(sug&&isPro());lg.textContent='Open Garden '+Math.min(5,S.lvl[w]+1);
-  $('#doneCase').hidden=!(ta>tb);
+  $('#doneCase').hidden=S.calm||!(ta>tb);
   save();autoSave();show('done');renderLevels();
   const gi=$('#giant');gi.innerHTML=avHTML();gi.style.animation='none';void gi.offsetWidth;gi.style.animation='';
   $('#doneH').textContent=perfect?(S.name?'Perfect round, '+S.name+'!':'Perfect round!'):(S.name?'Nice work, '+S.name+'!':'Nice work!');
@@ -1474,9 +1484,10 @@ function finish(){
   if(ta>tb)lines.push('New badge: '+TIERN[ta]+' '+gname+'!');
   if(sug)lines.push('3 perfect rounds in a row! Ready for Garden '+(S.lvl[w]+1)+'?');
   if(msg)lines.push(msg);
+  if(S.calm){$('#doneH').textContent='Round finished';lines.length=0;lines.push('You got '+firstTry+' of 5 on the first try.','You practiced '+gname+'.');if(sug)lines.push('Ready for Garden '+(S.lvl[w]+1)+'.');if(msg)lines.push(msg);}
   const dp=$('#doneP');dp.innerHTML='';lines.forEach(t=>dp.appendChild(el('span','rc',t)));
   finale(perfect?10:5,perfect);
-  say((perfect?'Perfect round'+(nm()?', '+nm():'')+'! All five on the first try. ':'Nice work'+(nm()?', '+nm():'')+'. You got '+firstTry+' of five on the first try. ')+(ta>tb?'You earned a '+TIERN[ta]+' badge! ':'')+msg,{rate:.8});
+  if(S.calm)say('You got '+firstTry+' of five on the first try. '+msg,{rate:.8});else say((perfect?'Perfect round'+(nm()?', '+nm():'')+'! All five on the first try. ':'Nice work'+(nm()?', '+nm():'')+'. You got '+firstTry+' of five on the first try. ')+(ta>tb?'You earned a '+TIERN[ta]+' badge! ':'')+msg,{rate:.8});
   checkMilestone(perfect?4200:2600);
 }
 /* ---------- progress report data ---------- */
@@ -2343,7 +2354,7 @@ function stopLabel(){const m=+S.stopMin||0,r=$('#stopR');if(!r)return;r.value=m;
   $('#stopNote').textContent=m?(S.stopEnd?'Stops at '+new Date(S.stopEnd).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' ('+left+' min left).':'Starts when you close Settings.'):'Slide to set a time limit.';}
 function timeUp(){
   if(S.locked&&!$('#timeUp').hidden)return;
-  if(!S.locked||!S.lockedAt)S.lockedAt=Date.now();
+  if(!S.locked||!S.lockedAt)S.lockedAt=S.stopEnd&&S.stopEnd<Date.now()?S.stopEnd:Date.now();
   S.locked=true;S.stopEnd=0;S.stopMin=0;save();stopLabel();
   try{speechSynthesis.cancel();}catch(e){}stopMusic();cur.tok++;
   try{if(ac&&ac.state==='running')ac.suspend();}catch(e){}
@@ -2352,9 +2363,12 @@ function timeUp(){
   $('#timeUp').hidden=false;
   try{window.close();}catch(e){}
 }
-function lockStale(){return S.locked&&S.lockedAt&&Date.now()-S.lockedAt>3600000;}
+const HOUR=3600000;
+/* A lock clears by itself an hour after time ran out. A lock with no time on it is from an older version: clear it too. */
+function lockStale(){return !!S.locked&&(!S.lockedAt||Date.now()-S.lockedAt>HOUR);}
+function stopClear(){S.stopMin=0;S.stopEnd=0;save();stopLabel();}
 function autoFree(){S.locked=false;S.lockedAt=0;$('#timeUp').hidden=true;stopArm();unlock();fitAll();}
-function stopTick(){if(lockStale()){autoFree();return;}if(S.locked||!S.stopEnd)return;if(Date.now()>=S.stopEnd)timeUp();else if(!$('#settings').hidden)stopLabel();}
+function stopTick(){if(lockStale()){autoFree();return;}if(S.locked||!S.stopEnd)return;if(Date.now()>=S.stopEnd){if(Date.now()-S.stopEnd>HOUR)stopClear();else timeUp();}else if(!$('#settings').hidden)stopLabel();}
 function stopArm(){if(+S.stopMin>0&&!S.locked)S.stopEnd=Date.now()+S.stopMin*60000;else S.stopEnd=0;save();stopLabel();}
 $('#stopR').addEventListener('input',()=>{
   const r=$('#stopR'),v=+r.value;
@@ -2372,7 +2386,8 @@ $$('.sw').forEach(b=>b.onclick=()=>{const k=b.dataset.set;
   if(k==='music'){unlock();if(S.music)musicSync();else stopMusic();}
   if(k==='voice'){if(S.voice)say('Hello!');else{try{speechSynthesis.cancel();}catch(e){}}}
   if(k==='sound'&&S.sound){unlock();sfx.pop();}
-  if(k==='restart'&&!$('#play').hidden)renderHearts();});
+  if(k==='restart'&&!$('#play').hidden)renderHearts();
+  if(k==='calm'){if(S.calm){prizeQ=[];PT=[];stopMusic();}else{unlock();musicSync();}}});
 $$('.seg button').forEach(b=>b.onclick=()=>{
   if(b.dataset.theme){if(S.theme===b.dataset.theme)return;S.theme=b.dataset.theme;applyTheme();if(!$('#play').hidden)renderProg();}
   else if(b.dataset.mm){S.musicMode=b.dataset.mm;stopMusic();song=null;lastSong='';musicSync();}
@@ -2419,8 +2434,8 @@ function start(d){
   S.kids=S.kids||{};if(S.kid===undefined)S.kid=kidKey(S.name);
   if(!S.rv){cvRewards(S);Object.values(S.kids).forEach(cvRewards);S.rv=2;}
   kidStash();
-  $('#name').value=S.name||'';renderJar();renderLevels();applyTheme();show('menu');
-  if(lockStale())autoFree();else if(S.locked){timeUp();}else stopArm();
+  $('#name').value=S.name||'';document.body.classList.toggle('calm',!!S.calm);renderJar();renderLevels();applyTheme();show('menu');
+  if(lockStale())autoFree();else if(S.locked){timeUp();}else if(S.stopEnd){stopTick();stopLabel();}else stopClear();
   if(GATE&&S.sync){verifyEnt().then(renderLevels);refreshStatus();setInterval(refreshStatus,30*60*1000);}
 }
 const hot=window.claude&&window.claude.hot;

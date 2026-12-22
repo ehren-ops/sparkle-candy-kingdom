@@ -2,7 +2,7 @@
    and still works on a weak or missing connection. With a connection, pages and files always come from the
    network, so a new release shows up on the next visit. With none, the saved copy opens. Calls to other sites (saving, plans) are untouched.
    Bump CACHE with each release that changes files, so old copies are dropped. */
-const CACHE = 'sparkle-v22';
+const CACHE = 'sparkle-v23';
 const FILES = [
   './', 'index.html', 'terms.html', 'privacy.html', 'legal.css', 'legal.js', 'art-extra.js', 'legacy.js', 'manifest.webmanifest',
   'fonts/fonts.css',
