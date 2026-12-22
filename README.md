@@ -28,6 +28,8 @@ Settings has an Auto stop slider, 0 to 60 minutes in 10 minute steps with a notc
 
 ## Clear pictures
 
+If an emoji could be misread or does not suit a young child (zipper face, hugging face, peach, sweat drops, tap with a no-drinking style sign), the word uses its drawing in both picture styles. No medicine words.
+
 Taken from Little Monster Manor. In Sound Stars and I Spy the word sits under each picture, and Spell Magic shows a short meaning such as "cap: a hat with a brim". Gardens 1 and 2 always show it. Gardens 3 to 5 show it only for pictures that could be called something else. Look-alike pairs never appear together.
 
 ## Calm mode
