@@ -228,7 +228,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
   .group .obj{font-size:clamp(20px,6vw,36px);pointer-events:none}
   .group.dense .obj{font-size:clamp(17px,4.8vw,26px)}
   .group:active{transform:translateY(5px)}
-  .plate{min-height:clamp(110px,20vh,170px);width:min(100%,520px);border-radius:50%/40%;background:radial-gradient(circle,#fff,var(--pink-soft));border:5px solid var(--pink);padding:12px 18px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-content:center;box-sizing:border-box;box-shadow:inset 0 0 0 8px #fff,0 8px 0 var(--pink-soft)}
+  .plate{min-height:clamp(110px,20vh,170px);width:min(100%,520px);border-radius:50%/40%;background:radial-gradient(circle,#fff,var(--pink-soft));border:5px solid var(--pink);box-sizing:border-box;padding:12px 18px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-content:center;box-sizing:border-box;box-shadow:inset 0 0 0 8px #fff,0 8px 0 var(--pink-soft)}
   .shelf{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:520px;background:#ffffff88;border-radius:26px;padding:8px}
   .dense .obj{font-size:clamp(26px,7.6vw,40px)}
   .go{border:0;background:linear-gradient(160deg,#7be8a6,#2fc57a);color:#fff;border-radius:999px;font-size:clamp(34px,10vw,46px);padding:6px 34px;box-shadow:0 6px 0 #1d9a5c;font-weight:700}
@@ -599,8 +599,10 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 .sgap{width:calc(var(--n)*(var(--bd) + 2px));height:var(--bd);border:3px dashed var(--purple);border-radius:999px;box-sizing:border-box;background:#ffffff88}
 .sopts{display:flex;flex-direction:column;gap:12px;align-items:center;--bd:clamp(18px,6.2vw,30px)}
 .sopts .sbar{padding:6px 10px;border-radius:999px;background:#fff;box-shadow:0 5px 0 var(--lilac)}
-.socks{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:min(420px,94vw)}
-.sockbtn{border:4px solid var(--pink-soft);background:#fff;border-radius:24px;font-size:clamp(46px,14vw,70px);line-height:1;padding:8px;box-shadow:0 6px 0 var(--lilac)}
+.socks{--sw:clamp(84px,27vw,128px);--c:3;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;max-width:calc(var(--c) * (var(--sw) + 11px));margin:0 auto}
+.socks.n4{--c:2;--sw:clamp(110px,36vw,160px)}
+.socks.n10{--c:3}.socks .brk{flex-basis:100%;height:0;margin:-5px 0}
+.sockbtn{display:flex;align-items:center;justify-content:center;width:var(--sw);height:var(--sw);box-sizing:border-box;border:4px solid var(--pink-soft);background:#fff;border-radius:24px;font-size:calc(var(--sw) * .8);line-height:1;padding:0;box-shadow:0 6px 0 var(--lilac)}
 .sockbtn.sel{outline:5px solid var(--gold);transform:scale(1.06)}
 .sockbtn.gone{opacity:.15;pointer-events:none;transform:scale(.7)}
 .pourrow{display:flex;gap:26px;align-items:flex-end;justify-content:center}
@@ -1971,13 +1973,13 @@ socks:{w:'helpers',make(L,tok){
   if(L>=3)defs.push(['#ff5d6c','stripe'],['#3fa2ff','dots'],['#3cc98b','stripe'],['#ff8ac4','dots']);
   const chosen=shuffle(defs).slice(0,np);
   const list=shuffle(chosen.flatMap((d,i)=>[{d,i},{d,i}]));
-  let sel=null,matched=0;const grid=el('div','socks');
+  let sel=null,matched=0;const grid=el('div','socks n'+list.length);
   list.forEach(it=>{const b=el('button','sockbtn',sockSvg(it.d[0],it.d[1]));b.setAttribute('aria-label','Sock');
     b.onclick=()=>{if(cur.locked||b.classList.contains('gone')||(sel&&sel.b===b))return;
       if(!sel){sel={it,b};b.classList.add('sel');sfx.pop();return;}
       const prev=sel;prev.b.classList.remove('sel');sel=null;
       if(prev.it.i===it.i){[b,prev.b].forEach(x=>x.classList.add('gone'));sfx.pop();const rc=b.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,4,.35);matched++;if(matched===np)win(b,'a matching pair, every sock has a friend');}
-      else slip(b);};grid.appendChild(b);});
+      else slip(b);};grid.appendChild(b);if(list.length===10&&[3,5,8].includes(grid.querySelectorAll('.sockbtn').length))grid.appendChild(el('i','brk'));/* ten socks sit 3, 2, 3, 2 */});
   stage().append(grid);setPrompt('Tap two socks that match.','Tap two socks that match.');
 }},
 pour:{w:'helpers',make(L,tok){

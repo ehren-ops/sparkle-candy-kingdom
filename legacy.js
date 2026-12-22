@@ -237,6 +237,9 @@
       }
       return sel + '{' + body + '}';
     });
+    /* "as wide as the box, up to N": 100% means the box here, not the screen, so it cannot become a fixed number */
+    css = css.replace(/(^|[;{\s])width:\s*min\(\s*100%\s*,\s*([0-9.]+px)\s*\)/g, '$1width:100%;max-width:$2');
+    css = css.replace(/(^|[;{\s])width:\s*min\(\s*([0-9.]+px)\s*,\s*100%\s*\)/g, '$1width:100%;max-width:$2');
     css = mathFns(css);
     /* gap in flex rows, as margins */
     scanFlex(css, flexOf);
