@@ -190,7 +190,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
   .v{background:var(--blue);box-shadow:0 8px 0 var(--blue-deep)}
   .g{background:#3cc98b;box-shadow:0 8px 0 #25a06c}
   .choices{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,3vw,18px)}
-  .choice{width:clamp(90px,27vw,160px);aspect-ratio:1;font-size:clamp(62px,19.5vw,114px);line-height:1;border-radius:30px;background:#fff;border:4px solid var(--pink-soft);box-shadow:0 7px 0 var(--lilac);display:grid;place-items:center;padding:0;transition:transform .12s}
+  .choice{width:clamp(90px,27vw,160px);aspect-ratio:1;font-size:clamp(66px,20.5vw,122px);line-height:1;border-radius:30px;background:#fff;border:4px solid var(--pink-soft);box-shadow:0 7px 0 var(--lilac);display:grid;place-items:center;padding:0;transition:transform .12s}
   .choice:active{transform:translateY(5px);box-shadow:0 2px 0 var(--lilac)}
   .choice.num{font-weight:700;color:var(--purple);border-color:var(--sky);font-size:clamp(54px,16vw,96px)}
   .pic{font-size:clamp(90px,26vw,140px);line-height:1;background:#fff;border-radius:40px;padding:10px 26px;border:0;box-shadow:0 8px 0 var(--lilac)}
@@ -388,6 +388,9 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 .stticks i.m{height:14px;border-left-color:var(--purple)}
 .stticks i.m::after{content:attr(data-t);font-size:12px;position:absolute;top:15px;left:0;transform:translateX(-50%)}
 .stticks i.m{font-size:0}
+.legacy .screen .inner>*{flex-shrink:0}
+.legacy .rod{display:block!important}.legacy .rod i{float:left;width:calc(100% / var(--n));height:var(--seg);box-sizing:border-box}
+.legacy .door .dn,.legacy .door small{display:block;line-height:1.25}
 .stoprow small{font-size:12px;opacity:.75;font-family:system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px;line-height:16px}
 #timeUp{position:fixed;inset:0;z-index:200;background:linear-gradient(#2b1a55,#43246f);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
 #timeUp[hidden]{display:none}
@@ -535,7 +538,7 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 .obj.on{transform:rotate(var(--r,0deg)) scale(.8)}
 .obj.gone{transform:rotate(var(--r,0deg)) scale(.6)}
 .slot.g{font-size:clamp(30px,9vw,48px)}
-.choice.sm{width:clamp(78px,22vw,120px);font-size:clamp(42px,12.5vw,68px);border-radius:24px}
+.choice.sm{width:clamp(78px,22vw,120px);height:clamp(78px,22vw,120px);font-size:clamp(50px,15vw,84px);border-radius:24px}
 .wcards{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .wcard{border:4px solid var(--pink-soft);background:#fff;border-radius:24px;padding:4px 18px 8px;font-family:var(--read);font-weight:700;font-size:clamp(34px,10.5vw,54px);line-height:1.15;box-shadow:0 6px 0 var(--lilac);color:var(--ink);min-width:clamp(80px,24vw,130px)}
 .wcard:active{transform:translateY(4px)}
@@ -789,6 +792,9 @@ body[data-theme="boy"] .d3{background:linear-gradient(160deg,#ffb347,#f2832b)}
 #play .bignum{font-size:clamp(54px,min(20vw,11vh),110px)}
 .eqtail{display:flex;align-items:center;gap:clamp(6px,2vw,14px)}
 .choices:has(>:nth-child(4):last-child){gap:clamp(10px,3vw,18px)}
+  /* four picture cards sit two by two, so they can be much bigger */
+  .choices:has(>:nth-child(4):last-child) .choice:not(.num){width:clamp(110px,36vw,180px);height:clamp(110px,36vw,180px);font-size:clamp(84px,27.5vw,138px)}
+  .items .obj{font-size:clamp(56px,16.5vw,84px)}
 </style>
 <style id="motion">
 /* Calm motion: transform and opacity only, under 300 ms, no bounce. Reduced motion turns every animation off above. */
@@ -1045,11 +1051,22 @@ const IC=n=>drawn()?ART[n]:(EMOJI[n]||'');
 const RIK={'📖':'book','🔢':'nums','🧺':'basket','🌱':'sprout','🎯':'target','🚀':'rocket','⚖️':'scale','✨':'spark','💛':'heart','🔥':'fire','📅':'cal'};
 const RI=e=>drawn()&&RIK[e]?ART[RIK[e]]:e;
 const hasArt=p=>p.startsWith('svg:')||!!E2A[nz(p)];
-const P=p=>{if(p.startsWith('svg:'))return ART[p.slice(4)];if(drawn()&&E2A[nz(p)])return ART[E2A[nz(p)]];return p;};
+/* Picture cards crop each drawing to its own edges, so a small drawing fills the card as well as a big one.
+   Measured once per drawing; pad leaves room for the outline, and MIN_BOX stops tiny art being blown up too far. */
+const FITTED={},MIN_BOX=46,FIT_PAD=2.5;
+function big(k){
+  if(FITTED[k])return FITTED[k];
+  const h=document.createElement('div');h.style.cssText='position:absolute;left:-999px;top:0;width:64px;height:64px;visibility:hidden';h.innerHTML=ART[k]||'';
+  document.body.appendChild(h);let out=ART[k];
+  try{const b=h.firstChild.getBBox();if(b.width&&b.height){const d=Math.max(MIN_BOX,Math.max(b.width,b.height)+FIT_PAD*2),n=v=>Math.round(v*10)/10;
+    out=out.replace('viewBox="0 0 64 64"','viewBox="'+n(b.x+b.width/2-d/2)+' '+n(b.y+b.height/2-d/2)+' '+n(d)+' '+n(d)+'"');FITTED[k]=out;}}catch(e){}
+  h.remove();return out;
+}
+const P=p=>{if(p.startsWith('svg:'))return big(p.slice(4));if(drawn()&&E2A[nz(p)])return big(E2A[nz(p)]);return p;};
 const words=()=>drawn()?WORDS.filter(w=>hasArt(w.pic)):WORDS;
 const pics=()=>drawn()?PICS.filter(p=>hasArt(p[1])):PICS;
 const D=()=>T().d;
-const OBJL=()=>drawn()?D().obj.map(n=>ART[n]):T().obj;
+const OBJL=()=>drawn()?D().obj.map(big):T().obj;
 const REWL=()=>drawn()?D().rew.map(n=>ART[n]):T().rew;
 const PROGI=()=>drawn()?ART.star:'⭐';
 const EMPT=()=>drawn()?ART[D().empty]:T().empty;
@@ -1118,6 +1135,10 @@ addEventListener('focusout',()=>setTimeout(()=>{if(typing())return;window.scroll
 try{new ResizeObserver(fitAll).observe($('#app'));new ResizeObserver(fitAll).observe($('#stagebox'));}catch(e){}
 try{new MutationObserver(fitAll).observe($('#play'),{childList:true,subtree:true,characterData:true});}catch(e){}
 try{document.fonts&&document.fonts.ready.then(fitAll);}catch(e){}
+/* Old Safari can keep the fallback font's line spacing on the home screen after the real font arrives, so lay it out again. */
+function relayout(){if(!window.SPARKLE_LEGACY)return;const m=$('#menu');if(!m||m.hidden)return;m.style.display='none';void m.offsetHeight;m.style.display='';fitAll();}
+addEventListener('load',()=>{setTimeout(relayout,120);setTimeout(relayout,900);});
+try{document.fonts&&document.fonts.ready.then(()=>setTimeout(relayout,60));}catch(e){}
 
 /* ---------- audio: effects ---------- */
 let ac=null,silentEl=null,nb=null;

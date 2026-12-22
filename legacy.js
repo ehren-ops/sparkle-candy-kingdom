@@ -318,6 +318,7 @@
     var bs = document.querySelectorAll('button');
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i], st = b.__lw;
+      if (/(^| )rod( |$)/.test(b.className)) continue; /* rod blocks size themselves; a wrapper would squash them to nothing */
       if (!st) {
         var cs = getComputedStyle(b), d = cs.display;
         if (!/flex|grid/.test(d)) continue;
