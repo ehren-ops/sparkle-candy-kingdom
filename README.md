@@ -26,6 +26,10 @@ Open `index.html` in any modern browser, or visit the GitHub Pages link once it 
 
 Settings has an Auto stop slider, 0 to 60 minutes in 10 minute steps with a notch every 5. 0 is off. When time is up the game shows an "All done for today!" screen and stays locked, even after a reload, until a grown-up answers the multiplication question under "Grown-ups: more time", or until an hour has passed since time ran out. The slider goes back to Off after each use. A web page cannot close its own tab, so the lock screen does the stopping.
 
+## Clear pictures
+
+Taken from Little Monster Manor. In Sound Stars and I Spy the word sits under each picture, and Spell Magic shows a short meaning such as "cap: a hat with a brim". Gardens 1 and 2 always show it. Gardens 3 to 5 show it only for pictures that could be called something else. Look-alike pairs never appear together.
+
 ## Calm mode
 
 A switch in Settings for play with less reward. It turns off the sparkles, fireworks, music, spoken praise, prize pop-ups, star counter and badge notices, keeps backgrounds still, and shows plain progress dots. A finished round just says how many were right on the first try. Progress, stars and castle pieces are still saved and show in the trophy case.

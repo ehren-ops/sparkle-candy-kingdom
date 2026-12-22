@@ -391,6 +391,11 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 .legacy .screen .inner>*{flex-shrink:0}
 .legacy .rod{display:block!important}.legacy .rod i{float:left;width:calc(100% / var(--n));height:var(--seg);box-sizing:border-box}
 .legacy .door .dn,.legacy .door small{display:block;line-height:1.25}
+.stack{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.stack .pict{font-size:.76em;line-height:1;display:flex}
+.pname{display:block;font-size:clamp(15px,4.6vw,24px);font-weight:700;color:var(--ink);line-height:1.1;margin-top:2px;white-space:nowrap}
+.pname.long{font-size:clamp(12px,3.6vw,19px)}
+.pzhint{display:block;margin:4px auto 0;padding:8px 16px;border-radius:16px;border:3px solid var(--sky);background:#fff;color:var(--ink);font:600 clamp(16px,4.6vw,21px)/1.2 var(--disp);text-align:center;max-width:94%}
 .stoprow small{font-size:12px;opacity:.75;font-family:system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px;line-height:16px}
 #timeUp{position:fixed;inset:0;z-index:200;background:linear-gradient(#2b1a55,#43246f);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
 #timeUp[hidden]{display:none}
@@ -1421,7 +1426,16 @@ let lastHearts=-1;
 function renderHearts(){const h=$('#hearts');h.hidden=!S.restart;h.innerHTML='';const n=HEARTS-cur.miss;h.setAttribute('aria-label',n+(n===1?' heart left':' hearts left'));const w=el('span','hh',heartI());const b=el('b','hnum'+(lastHearts>=0&&lastHearts!==n?' bump':''),String(n));w.appendChild(b);h.appendChild(w);lastHearts=n;}
 function startGame(key){commitName();cur.key=key;cur.idx=0;cur.miss=0;cur.wq=0;cur.last=null;cur.restarting=false;show('play');renderProg();renderHearts();nextQ();}
 const QSIG={};let qTry=false,qWant=false;
-const CONF=[['cap','hat'],['cup','mug','jug','sip'],['jug','jar','jam'],['pan','pot'],['rug','mat'],['sad','mad','nap'],['man','kid'],['can','bin'],['bus','van','cab','car','truck'],['pen','pin'],['rat','mouse'],['log','stick'],['net','web'],['tent','hut','house','home'],['fish','fin'],['sun','sunrise'],['hen','chick','duck'],['pig','hog'],['bag','box'],['bed','mat'],['ham','leg'],['bun','ham']];
+const CONF=[['cap','hat'],['cup','mug','jug','sip'],['jug','jar','jam'],['pan','pot'],['rug','mat'],['sad','mad','nap'],['man','kid'],['can','bin'],['bus','van','cab','car','truck'],['pen','pin'],['rat','mouse'],['log','stick'],['net','web'],['tent','hut','house','home'],['fish','fin'],['sun','sunrise'],['hen','chick','duck'],['pig','hog'],['bag','box'],['bed','mat'],['ham','leg'],['bun','ham'],['boat','ship'],['coat','shirt'],['light','lamp'],['night','moon'],['meat','ham'],['rain','drip','wet'],['sea','surf','swim'],['beach','sand'],['bug','bee','ant','spider'],['boy','kid','man'],['jeep','van','bus','car','cab','truck'],['crown','king'],['song','sing'],['tea','cup','mug','jug','sip']];
+/* Making the ask clear, as Little Monster Manor does: the word under a picture, and a short meaning when building a word.
+   Easy gardens (1 and 2) always show it. Higher gardens show it only for pictures a child could call something else. */
+const HINT={"cap":"a hat with a brim","pan":"a pan for cooking","pin":"a pin that holds things","can":"a tin can","tap":"a tap that water comes out of","nap":"a short sleep","mat":"a mat on the floor","tin":"a tin, a small metal box","sit":"to sit down","sip":"to sip a drink","pot":"a pot for cooking","mop":"a mop for cleaning the floor","ham":"ham, a pink meat","bin":"a bin for rubbish","hot":"hot, like fire","gas":"gas for the car","sad":"feeling sad","mad":"feeling mad or cross","cab":"a taxi cab","pad":"a pad of paper for writing","tag":"a tag with a price","bib":"a bib you wear when you eat","cog":"a cog, a gear wheel","dig":"to dig a hole","pod":"a pea pod","cup":"a cup to drink from","pen":"a pen for writing","web":"a spider web","jet":"a jet plane","rug":"a rug on the floor","jug":"a jug for pouring","jam":"sweet jam to spread","kid":"a child","win":"to win a prize","hug":"to hug someone","mug":"a mug for a hot drink","tub":"a bath tub","run":"to run fast","cut":"to cut with scissors","ten":"the number ten","gem":"a shiny gem","red":"the color red","net":"a net","wet":"wet, covered in water","zap":"a zap of lightning","bun":"a bread bun","fan":"a fan that blows cool air","fin":"a fish fin","hut":"a little hut","wig":"a wig of hair","jar":"a glass jar","fig":"a fig fruit","gum":"chewing gum","clap":"to clap your hands","drip":"a drip of water","wand":"a magic wand","stop":"a stop sign","gift":"a gift with a bow","plug":"a plug for electricity","sand":"sand in the desert","grin":"a big smile","spin":"to spin around","swim":"to swim in water","dish":"a dish for food","shop":"a shop to buy things","pill":"a pill of medicine","lock":"a lock that keeps things shut","chip":"a crunchy potato chip","plant":"a plant that grows","stick":"a stick of wood","brush":"a brush","coat":"a warm coat to wear outside","soap":"soap for washing","mail":"letters in the mail box","paint":"to paint a picture","chain":"a metal chain","feet":"two feet","arm":"a strong arm","cart":"a shopping cart","song":"a song to sing","sing":"to sing a song","ring":"a ring for your finger","bank":"a bank for money","light":"a light bulb","night":"night time","tea":"a cup of tea","sea":"the sea","surf":"to surf on a wave","lunch":"a lunch box","math":"numbers and math","sock":"a sock for your foot","boot":"a boot for your foot","scarf":"a scarf for your neck","shirt":"a shirt to wear","bat":"a bat that flies at night"};
+/* action words, feelings and pictures that could be read more than one way are named on every garden too */
+const UNCLEAR=['zipper','zap','up','wet','sit','sip','nap','win','cut','run','hot','gas','red','ten','sad','mad','grin','hug','clap','drip','stop','spin','swim','dig','kid','man','night','math','song','sing','joystick'];
+const LOOKALIKE=new Set([].concat(UNCLEAR,...CONF));
+Object.assign(HINT,{man:'a grown-up man',zipper:'a zipper that zips up',up:'the arrow points up'});
+const needsName=(w,L)=>L<=2||LOOKALIKE.has(w);
+const named=(pic,w,L)=>needsName(w,L)?'<span class="stack"><span class="pict">'+pic+'</span><span class="pname'+(w.length>7?' long':'')+'">'+w+'</span></span>':pic;
 const hashS=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return h;};
 function qSig(){const st=stage();if(!st||!st.firstChild)return null;return hashS($('#prompt').textContent+'|'+st.innerHTML.replace(/ style="[^"]*"/g,''));}
 function qConf(){const labs=[...stage().querySelectorAll('[aria-label]')].map(e=>(e.getAttribute('aria-label')||'').toLowerCase());if(labs.length<2)return false;return CONF.some(g=>g.filter(w=>labs.includes(w)).length>1);}
@@ -1531,14 +1545,14 @@ stars:{w:'reading',make(L,tok){
     const t=w.t[w.t.length-1];
     const seen=new Set([snd(t)]),others=[];
     shuffle(pool).forEach(x=>{const e=snd(x.t[x.t.length-1]);if(others.length<nOpt-1&&!seen.has(e)&&x.pic!==w.pic){seen.add(e);others.push(x);}});
-    opts=shuffle([w,...others]).map(x=>({html:P(x.pic),label:x.word,ok:x===w}));
+    opts=shuffle([w,...others]).map(x=>({html:named(P(x.pic),x.word,L),label:x.word,ok:x===w}));
     big=t;phrase=SND[t]+' at the end, '+w.word;prompt='Which one ends with this sound?';spoken='Which one ends with '+SND[t]+'?';
   }else{
     const letters=LET[L].filter(l=>pics().some(p=>p[0]===l));const t=fresh(letters,x=>x,'stars-l');cur.last=t;
     item=fresh(pics().filter(p=>p[0]===t),p=>p[1],'stars-p');
     const seen=new Set([snd(t)]),others=[];
     shuffle(pics().filter(p=>letters.includes(p[0]))).forEach(p=>{if(others.length<nOpt-1&&!seen.has(snd(p[0]))){seen.add(snd(p[0]));others.push(p);}});
-    opts=shuffle([item,...others]).map(p=>({html:P(p[1]),label:p[2],ok:p===item}));
+    opts=shuffle([item,...others]).map(p=>({html:named(P(p[1]),p[2],L),label:p[2],ok:p===item}));
     big=t;phrase=SND[t]+', '+item[2];prompt='Which one starts with this sound?';spoken='Which one starts with '+SND[t]+'?';
   }
   const bl=el('button','bigletter '+tokCls(big)+(big.length>1?' two':''),big);bl.setAttribute('aria-label','Hear the sound');bl.onclick=()=>{sfx.pop();say(SND[big],{rate:.7});};
@@ -1575,6 +1589,7 @@ spell:{w:'reading',make(L,tok){
     };
     tray.appendChild(b);});
   stage().append(pic,slots,tray);
+  if(needsName(w.word,L)){const t=HINT[w.word],h=el('button','pzhint',t?w.word+': '+t:w.word);h.setAttribute('aria-label','Hear what the picture means');h.onclick=()=>{sfx.pop();say(t?w.word+'. '+t:w.word,{rate:.75});};stage().append(h);}
   setPrompt('Build the word. Tap the sounds in order.','Let us build the word. Tap the first sound.');
 }},
 wizard:{w:'reading',make(L,tok){
@@ -1813,7 +1828,7 @@ ispy:{w:'reading',make(L,tok){
   const bd=el('button','spybadge '+tokCls(tk),tk);bd.setAttribute('aria-label','Hear the sound');bd.onclick=()=>{sfx.pop();say(sk,{rate:.7});};
   line.append(bd,el('p','','I spy something that '+where+' this sound.'));
   const ch=el('div','choices');
-  opts.forEach(o=>{const b=jig(el('button','choice sm',P(o.pic)));b.setAttribute('aria-label',o.word);b.onclick=()=>{if(cur.locked)return;if(o===w)win(b,sk+', '+w.word);else slip(b);};ch.appendChild(b);});
+  opts.forEach(o=>{const b=jig(el('button','choice sm',named(P(o.pic),o.word,L)));b.setAttribute('aria-label',o.word);b.onclick=()=>{if(cur.locked)return;if(o===w)win(b,sk+', '+w.word);else slip(b);};ch.appendChild(b);});
   stage().append(line,ch);
   setPrompt('Tap the picture that fits the sound.','I spy with my little eye something that '+(mode==='mid'?'has ':where+' ')+sk+(mode==='mid'?' in the middle.':'.'));
 }},
