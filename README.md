@@ -36,6 +36,10 @@ Taken from Little Monster Manor. In Sound Stars and I Spy the word sits under ea
 
 A switch in Settings for play with less reward. It turns off the sparkles, fireworks, music, spoken praise, prize pop-ups, star counter and badge notices, keeps backgrounds still, and shows plain progress dots. A finished round just says how many were right on the first try. Progress, stars and castle pieces are still saved and show in the trophy case.
 
+
+## Quiet mode
+
+Settings, Play style: Full, Calm, Quiet. Quiet includes everything Calm turns off, and also removes all motion, reward sounds, the wrong-answer buzzer and hearts, and uses a plain background. A finished round lists what was practiced and adds one flower for the day (same every time, no surprises). Menu is the main button, and every third round suggests stopping.
 ## Older iPads and iPhones
 
 `legacy.js` loads first and checks the browser. If it lacks `clamp()`, flex gap, `:has()`, Pointer Events or `ResizeObserver` (for example iOS 12), it switches on an old-browser mode: it rewrites the CSS into plain pixel values, adds the missing pieces, and maps pointer events to touch. Voice recording is hidden there because those browsers have no MediaRecorder. Preview on any device with `?legacy=1` (or `?legacy=2` to also emulate flex gap), and turn it off with `?legacy=0`. Not yet confirmed on a real iOS 12 device.

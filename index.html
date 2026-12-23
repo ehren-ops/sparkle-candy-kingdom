@@ -269,6 +269,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
   <section id="done" class="screen" hidden><div class="inner">
     <div class="giant" id="giant" aria-hidden="true"></div>
     <h2 id="doneH">You did it!</h2>
+    <div id="doneGarden" hidden></div>
     <p id="doneP"></p>
     <div class="btns"><button class="btn p" id="again">Play again</button><button class="btn q" id="toMenu">Menu</button><button class="btn q" id="doneUnlock" hidden>Unlock all gardens</button></div>
     <div class="btns"><button class="btn q small" id="doneLevelGo" hidden>Open next garden</button><button class="btn q small" id="doneCase" hidden>See my trophy case</button></div>
@@ -413,8 +414,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
       <div class="srow"><span class="si" data-ic="bell" aria-hidden="true">🔔</span><span class="tx">Effects</span><button class="sw" role="switch" data-set="sound" aria-label="Sound effects"><span></span></button></div>
       <div class="srow"><span class="si" data-ic="speaker" aria-hidden="true">🗣️</span><span class="tx">Voice</span><button class="sw" role="switch" data-set="voice" aria-label="Voice"><span></span></button></div>
       <div class="srow"><span class="si" data-ic="heart" aria-hidden="true">💗</span><span class="tx">Hearts<small>5 misses restart</small></span><button class="sw" role="switch" data-set="restart" aria-label="Hearts: start the round over after five wrong answers"><span></span></button></div>
-      <div class="srow calmrow"><span class="tx">Calm mode<small>No sparkles, prizes or music</small></span><button class="sw" role="switch" data-set="calm" aria-label="Calm mode: fewer rewards"><span></span></button></div>
     </div>
+    <div class="srow theme pstyle"><span class="tx">Play style</span><div class="seg" role="group" aria-label="Play style"><button data-ps="full">Full</button><button data-ps="calm">Calm</button><button data-ps="quiet">Quiet</button></div><small id="psNote"></small></div>
     <div class="srow theme"><span class="tx">Music style</span><div class="seg one" role="group" aria-label="Music style"><button data-mm="auto">Match</button><button data-mm="girl">Girl</button><button data-mm="boy">Boy</button><button data-mm="calm">Calm</button><button data-mm="all">All</button></div></div>
     <div class="srow theme"><span class="tx">Theme</span><div class="seg" role="group" aria-label="Theme"><button data-theme="girl"><span data-ic="crown">👑</span> Girl</button><button data-theme="boy"><span data-ic="dino">🦖</span> Boy</button><button data-theme="mix"><span>🌈</span> Mix</button></div></div>
     <div class="srow theme"><span class="tx">Pictures</span><div class="seg" role="group" aria-label="Pictures"><button data-art="emoji">Emoji</button><button data-art="drawn">Drawn</button></div></div>
@@ -682,6 +683,14 @@ body.calm .castle,body.calm #mascot,body.calm .fx-hop,body.calm .fx-wig,body.cal
 body.calm .prog span{font-size:0!important;width:18px;height:18px;border-width:2px;transform:none}
 body.calm .prog span.full{background:var(--purple);border-color:var(--purple)}
 body.calm .prog span>*{display:none}
+/* Quiet: nothing moves, one soft paper background, flat cards */
+body.quiet *,body.quiet *::before,body.quiet *::after{animation:none!important;transition:none!important}
+body.quiet #toMenu{order:-1}
+body.quiet,body.quiet[data-theme]{background:#f4efe4!important}
+body.quiet .choice,body.quiet .tile,body.quiet .btn,body.quiet .door,body.quiet .game,body.quiet .wcard,body.quiet .wordcard,body.quiet .bigletter,body.quiet .spybadge,body.quiet .pic{box-shadow:0 2px 0 rgba(67,36,111,.14)!important}
+#doneGarden{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-size:44px;line-height:1;margin:6px auto 10px;max-width:320px}
+#doneGarden span{width:1em;height:1em;display:block}#doneGarden svg{width:100%;height:100%}
+.pstyle{flex-wrap:wrap}.pstyle small{flex-basis:100%;text-align:center;font-size:clamp(12px,3.5vw,15px);white-space:nowrap;margin-top:2px}
 .sgrid .sw{width:78px;height:44px;font-size:13px;padding:0 9px 0 8px}
 .sgrid .sw::before{left:4px;top:4px;width:36px;height:36px}
 .sgrid .sw[aria-checked="true"]::before{transform:translateX(34px)}
@@ -858,7 +867,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
 
 /* ---------- saved state ---------- */
-const S={name:'',candy:0,mi:0,theme:'girl',mute:false,music:true,musicMode:'auto',art:'drawn',sound:true,voice:false,restart:true,calm:false,lvl:{reading:1,math:1,helpers:1},wins:{reading:0,math:0,helpers:0},seen:{}};
+const S={name:'',candy:0,mi:0,theme:'girl',mute:false,music:true,musicMode:'auto',art:'drawn',sound:true,voice:false,restart:true,calm:false,quiet:false,lvl:{reading:1,math:1,helpers:1},wins:{reading:0,math:0,helpers:0},seen:{}};
 const KEY='sparkle-candy-kingdom-v4';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return {};}}
@@ -1201,7 +1210,7 @@ const SONGS={
  rocket:{t:['boy'],step:.26,wave:'square',v:.055,perc:1,bass:[40,45,36,43],mel:[76,79,83,0,86,83,79,0,76,79,83,0,88,86,83,0,81,0,84,0,88,0,84,0,83,0,79,0,76,0,0,0]}
 };
 /* Calm mode: the big reward sounds become one soft note, and fireworks sounds are dropped. */
-['win','milestone','chime','coin','boom','fanfare'].forEach(k=>{const f=sfx[k];sfx[k]=()=>{if(!S.calm)return f.call(sfx);if(k!=='boom')bell(660,0,.45,.06);};});
+['win','milestone','chime','coin','boom','fanfare','oops'].forEach(k=>{const f=sfx[k];sfx[k]=()=>{if(S.quiet)return;if(!S.calm||k==='oops')return f.call(sfx);if(k!=='boom')bell(660,0,.45,.06);};});
 const mf=m=>440*Math.pow(2,(m-69)/12);
 let mg=null,mTimer=0,mNext=0,mStep=0,song=null,lastSong='';
 function mt(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.05);}
@@ -1406,7 +1415,9 @@ function enter(id,from){
 }
 function show(id){try{speechSynthesis.cancel();}catch(e){}cur.tok++;const was=($('.screen:not([hidden])')||{}).id;$$('.screen').forEach(s=>{s.hidden=s.id!==id;});enter(id,was);$('#home').hidden=id==='menu';const bk=$('#back');bk.hidden=!((id==='play'||id==='done')&&cur.key);if(!bk.hidden){const w=GAMES[cur.key].w;bk.innerHTML=IC('back');bk.setAttribute('aria-label',w==='reading'?'Back to the reading games':(w==='math'?'Back to the number games':'Back to the helper games'));}if(id==='prizes')renderPrizes();fitAll();}
 function renderLevels(){$$('.lv').forEach(b=>{const w=b.dataset.world;b.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',+x.dataset.lvl===effLvl(w));const lk=!isPro()&&+x.dataset.lvl>1;x.classList.toggle('lock',lk);x.setAttribute('aria-label','Garden '+x.dataset.lvl+(lk?', locked':''));});$('#desc-'+w).textContent='Garden '+effLvl(w)+': '+DESC[w][effLvl(w)];});}
-function renderSettings(){document.body.classList.toggle('calm',!!S.calm);$$('.sw').forEach(b=>{const k=b.dataset.set;const on=!!S[k];b.setAttribute('aria-checked',on);b.querySelector('span').textContent=on?'ON':'OFF';});$$('.seg button').forEach(b=>{let on=false;if(b.dataset.theme)on=b.dataset.theme===S.theme;else if(b.dataset.mm)on=b.dataset.mm===S.musicMode;else if(b.dataset.art)on=b.dataset.art===S.art;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});const m=$('#mute');m.innerHTML=IC(S.mute?'muted':'speaker');m.classList.toggle('muted',S.mute);m.setAttribute('aria-pressed',S.mute);}
+const playStyle=()=>S.quiet?'quiet':(S.calm?'calm':'full');
+const PSNOTE={full:'Music, sparkles and prizes',calm:'No sparkles, prizes or music',quiet:'Still screen, no hearts or buzzer'};
+function renderSettings(){document.body.classList.toggle('calm',!!S.calm);document.body.classList.toggle('quiet',!!S.quiet);$('#psNote').textContent=PSNOTE[playStyle()];$('[data-set=restart]').parentNode.style.opacity=S.quiet?'.45':'';$$('.sw').forEach(b=>{const k=b.dataset.set;const on=!!S[k];b.setAttribute('aria-checked',on);b.querySelector('span').textContent=on?'ON':'OFF';});$$('.seg button').forEach(b=>{let on=false;if(b.dataset.theme)on=b.dataset.theme===S.theme;else if(b.dataset.mm)on=b.dataset.mm===S.musicMode;else if(b.dataset.art)on=b.dataset.art===S.art;else if(b.dataset.ps)on=b.dataset.ps===playStyle();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});const m=$('#mute');m.innerHTML=IC(S.mute?'muted':'speaker');m.classList.toggle('muted',S.mute);m.setAttribute('aria-pressed',S.mute);}
 function applyIcons(){$$('[data-ic]').forEach(e=>{e.innerHTML=IC(e.dataset.ic);});renderSettings();}
 function applyTheme(){const t=T();document.body.dataset.theme=S.theme;
   $('#ttl').textContent=t.title;$('#sub').textContent=t.sub;
@@ -1423,8 +1434,8 @@ function renderProg(){const p=$('#prog');p.innerHTML='';for(let i=0;i<ROUND;i++)
 const HEARTC={girl:['💗','#ff5fa8'],boy:['💙','#3fa2ff'],mix:['💜','#9b6bff']};
 const heartI=()=>{const c=HEARTC[S.theme]||HEARTC.girl;return drawn()?ART.heart.split('#ff5fa8').join(c[1]):c[0];};
 let lastHearts=-1;
-function renderHearts(){const h=$('#hearts');h.hidden=!S.restart;h.innerHTML='';const n=HEARTS-cur.miss;h.setAttribute('aria-label',n+(n===1?' heart left':' hearts left'));const w=el('span','hh',heartI());const b=el('b','hnum'+(lastHearts>=0&&lastHearts!==n?' bump':''),String(n));w.appendChild(b);h.appendChild(w);lastHearts=n;}
-function startGame(key){commitName();cur.key=key;cur.idx=0;cur.miss=0;cur.wq=0;cur.last=null;cur.restarting=false;show('play');renderProg();renderHearts();nextQ();}
+function renderHearts(){const h=$('#hearts');h.hidden=!S.restart||!!S.quiet;h.innerHTML='';const n=HEARTS-cur.miss;h.setAttribute('aria-label',n+(n===1?' heart left':' hearts left'));const w=el('span','hh',heartI());const b=el('b','hnum'+(lastHearts>=0&&lastHearts!==n?' bump':''),String(n));w.appendChild(b);h.appendChild(w);lastHearts=n;}
+function startGame(key){commitName();cur.key=key;cur.idx=0;cur.miss=0;cur.wq=0;cur.last=null;cur.got=[];cur.restarting=false;show('play');renderProg();renderHearts();nextQ();}
 const QSIG={};let qTry=false,qWant=false;
 const CONF=[['cap','hat'],['cup','mug','jug','sip'],['jug','jar','jam'],['pan','pot'],['rug','mat'],['sad','mad','nap'],['man','kid'],['can','bin'],['bus','van','cab','car','truck'],['pen','pin'],['rat','mouse'],['log','stick'],['net','web'],['tent','hut','house','home'],['fish','fin'],['sun','sunrise'],['hen','chick','duck'],['pig','hog'],['bag','box'],['bed','mat'],['ham','leg'],['bun','ham'],['boat','ship'],['coat','shirt'],['light','lamp'],['night','moon'],['meat','ham'],['rain','drip','wet'],['sea','surf','swim'],['beach','sand'],['bug','bee','ant','spider'],['boy','kid','man'],['jeep','van','bus','car','cab','truck'],['crown','king'],['song','sing'],['tea','cup','mug','jug','sip']];
 /* Making the ask clear, as Little Monster Manor does: the word under a picture, and a short meaning when building a word.
@@ -1458,8 +1469,8 @@ function slip(node){
   if(cur.restarting)return;
   cur.miss++;if(cur.q)cur.q.wrong++;if(cur.key&&GAMES[cur.key])GS(cur.key).w++;renderHearts();sfx.oops();
   if(node){node.classList.remove('wobble');void node.offsetWidth;node.classList.add('wobble');}
-  if(S.restart&&cur.miss>=HEARTS){restartRound();return;}
-  say(pick(['Try again!','Hmm, look again.','Almost! Try again.']));
+  if(S.restart&&!S.quiet&&cur.miss>=HEARTS){restartRound();return;}
+  say(S.quiet?'Look again.':pick(['Try again!','Hmm, look again.','Almost! Try again.']));
 }
 async function win(node,phrase){
   if(cur.locked)return;cur.locked=true;const tok=cur.tok;
@@ -1467,6 +1478,7 @@ async function win(node,phrase){
   sfx.chime();
   const r=node?node.getBoundingClientRect():{left:W/2,top:H/2,width:0,height:0};
   burst(r.left+r.width/2,r.top+r.height/2,16,.55);
+  {const t=String(phrase||cur.last||'').split(', ').pop();cur.got=cur.got||[];if(/^[a-z]{1,12}$/i.test(t)&&!cur.got.includes(t))cur.got.push(t);}
   cur.idx++;renderProg();
   if(phrase)await say(phrase,{rate:.8});
   if(tok!==cur.tok)return;
@@ -1499,9 +1511,14 @@ function finish(){
   if(sug)lines.push('3 perfect rounds in a row! Ready for Garden '+(S.lvl[w]+1)+'?');
   if(msg)lines.push(msg);
   if(S.calm){$('#doneH').textContent='Round finished';lines.length=0;lines.push('You got '+firstTry+' of 5 on the first try.','You practiced '+gname+'.');if(sug)lines.push('Ready for Garden '+(S.lvl[w]+1)+'.');if(msg)lines.push(msg);}
+  const k=dayKey();if(!S.day||S.day.k!==k)S.day={k,n:0};S.day.n++;save();
+  const got=cur.got||[];
+  if(S.quiet){$('#doneH').textContent='All done';lines.length=0;if(got.length)lines.push('You practiced: '+got.join(', ')+'.');lines.push('One flower for each round today.');if(S.day.n%3===0)lines.push('That is '+S.day.n+' rounds. A good time to stop and play something else.');if(msg)lines.push(msg);}
+  const gd=$('#doneGarden');gd.hidden=!S.quiet;gd.innerHTML='';if(S.quiet)for(let i=0;i<Math.min(S.day.n,12);i++)gd.appendChild(el('span','',drawn()?ART.flower:'🌼'));
+  $('#again').className='btn '+(S.quiet?'q':'p');$('#toMenu').className='btn '+(S.quiet?'p':'q');
   const dp=$('#doneP');dp.innerHTML='';lines.forEach(t=>dp.appendChild(el('span','rc',t)));
   finale(perfect?10:5,perfect);
-  if(S.calm)say('You got '+firstTry+' of five on the first try. '+msg,{rate:.8});else say((perfect?'Perfect round'+(nm()?', '+nm():'')+'! All five on the first try. ':'Nice work'+(nm()?', '+nm():'')+'. You got '+firstTry+' of five on the first try. ')+(ta>tb?'You earned a '+TIERN[ta]+' badge! ':'')+msg,{rate:.8});
+  if(S.quiet)say('All done. '+(got.length?'You practiced '+got.join(', ')+'. ':'')+msg,{rate:.8});else if(S.calm)say('You got '+firstTry+' of five on the first try. '+msg,{rate:.8});else say((perfect?'Perfect round'+(nm()?', '+nm():'')+'! All five on the first try. ':'Nice work'+(nm()?', '+nm():'')+'. You got '+firstTry+' of five on the first try. ')+(ta>tb?'You earned a '+TIERN[ta]+' badge! ':'')+msg,{rate:.8});
   checkMilestone(perfect?4200:2600);
 }
 /* ---------- progress report data ---------- */
@@ -2402,9 +2419,10 @@ $$('.sw').forEach(b=>b.onclick=()=>{const k=b.dataset.set;
   if(k==='voice'){if(S.voice)say('Hello!');else{try{speechSynthesis.cancel();}catch(e){}}}
   if(k==='sound'&&S.sound){unlock();sfx.pop();}
   if(k==='restart'&&!$('#play').hidden)renderHearts();
-  if(k==='calm'){if(S.calm){prizeQ=[];PT=[];stopMusic();}else{unlock();musicSync();}}});
+  });
 $$('.seg button').forEach(b=>b.onclick=()=>{
   if(b.dataset.theme){if(S.theme===b.dataset.theme)return;S.theme=b.dataset.theme;applyTheme();if(!$('#play').hidden)renderProg();}
+  else if(b.dataset.ps){S.quiet=b.dataset.ps==='quiet';S.calm=b.dataset.ps!=='full';if(S.calm){prizeQ=[];PT=[];stopMusic();}else{unlock();musicSync();}renderSettings();if(!$('#play').hidden)renderHearts();}
   else if(b.dataset.mm){S.musicMode=b.dataset.mm;stopMusic();song=null;lastSong='';musicSync();}
   else if(b.dataset.art){if(S.art===b.dataset.art)return;S.art=b.dataset.art;applyTheme();if(!$('#play').hidden){renderProg();renderHearts();if(!cur.restarting&&!cur.locked)nextQ();}}
   renderSettings();save();sfx.pop();fitAll();});
@@ -2449,7 +2467,7 @@ function start(d){
   S.kids=S.kids||{};if(S.kid===undefined)S.kid=kidKey(S.name);
   if(!S.rv){cvRewards(S);Object.values(S.kids).forEach(cvRewards);S.rv=2;}
   kidStash();
-  $('#name').value=S.name||'';document.body.classList.toggle('calm',!!S.calm);renderJar();renderLevels();applyTheme();show('menu');
+  $('#name').value=S.name||'';document.body.classList.toggle('calm',!!S.calm);document.body.classList.toggle('quiet',!!S.quiet);renderJar();renderLevels();applyTheme();show('menu');
   if(lockStale())autoFree();else if(S.locked){timeUp();}else if(S.stopEnd){stopTick();stopLabel();}else stopClear();
   if(GATE&&S.sync){verifyEnt().then(renderLevels);refreshStatus();setInterval(refreshStatus,30*60*1000);}
 }
