@@ -374,7 +374,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 #prize .pe{font-size:clamp(100px,36vw,170px);line-height:1;animation:cast 1.3s}
 #prize h2{font-size:clamp(28px,8vw,40px)}
 #prize p{margin:0;font-size:20px;font-weight:600}
-#settings .sheet,#prize .sheet{transform-origin:50% 0}.legacy #settings .sheet,.legacy #prize .sheet{transform-origin:50% 50%}#settings{z-index:240}#gateM{z-index:260}
+#settings .sheet,#prize .sheet{transform-origin:50% 0}.legacy #settings .sheet,.legacy #prize .sheet{transform-origin:50% 50%}#settings{z-index:240}#gateM{z-index:270}#stopM{z-index:260}#stopM .sheet{text-align:center}#stopM p{margin:0;font-size:18px;font-weight:600}
 .stoprow{flex-direction:column;align-items:stretch;gap:4px;padding:8px 12px}
 .stoprow .sthead{display:flex;justify-content:space-between;align-items:center}
 .stoprow .sthead b{font-size:18px;color:var(--purple)}
@@ -384,11 +384,11 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 #stopR::-moz-range-progress{height:10px;border-radius:999px;background:var(--purple)}
 #stopR::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:#fff;border:4px solid var(--purple);box-shadow:0 3px 0 rgba(0,0,0,.15)}
 #stopR::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--purple)}
-.stticks{display:flex;justify-content:space-between;margin:-4px 15px 0;position:relative;height:30px}
-.stticks i{display:block;width:0;position:relative;height:8px;border-left:2px solid #b9b3c9;font-style:normal;font-size:12px;font-weight:600;color:var(--ink);opacity:.9}
-.stticks i.m{height:14px;border-left-color:var(--purple)}
-.stticks i.m::after{content:attr(data-t);font-size:12px;position:absolute;top:15px;left:0;transform:translateX(-50%)}
-.stticks i.m{font-size:0}
+.stticks{display:flex;justify-content:space-between;margin:-4px -7px 0}
+.stticks button{appearance:none;-webkit-appearance:none;border:0;background:none;margin:0;padding:10px 0 4px;width:44px;min-height:40px;position:relative;font:inherit;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer}
+.stticks button::before{content:'';position:absolute;top:0;left:50%;width:2px;height:8px;margin-left:-1px;background:var(--purple)}
+.stticks button.on{color:var(--purple);font-size:19px}
+#stopEdit{align-self:center}
 .legacy .screen .inner>*{flex-shrink:0}
 .legacy .rod{display:block!important}.legacy .rod i{float:left;width:calc(100% / var(--n));height:var(--seg);box-sizing:border-box}
 .legacy .door .dn,.legacy .door small{display:block;line-height:1.25}
@@ -421,8 +421,9 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <div class="srow theme"><span class="tx">Pictures</span><div class="seg" role="group" aria-label="Pictures"><button data-art="emoji">Emoji</button><button data-art="drawn">Drawn</button></div></div>
     <div class="srow theme"><span class="tx">My voice</span><button class="btn q small" id="openRec">Record</button></div>
     <div class="srow stoprow"><div class="sthead"><span class="tx">Auto stop</span><b id="stopVal">Off</b></div>
-      <input type="range" id="stopR" min="0" max="60" step="5" value="0" aria-label="Stop the game after this many minutes. Zero is off.">
-      <div class="stticks" aria-hidden="true"><i class="m" data-t="0"></i><i></i><i class="m" data-t="10"></i><i></i><i class="m" data-t="20"></i><i></i><i class="m" data-t="30"></i><i></i><i class="m" data-t="40"></i><i></i><i class="m" data-t="50"></i><i></i><i class="m" data-t="60"></i></div>
+      <div id="stopPick"><input type="range" id="stopR" min="0" max="30" step="5" value="0" aria-label="Stop the game after this many minutes. Zero is off.">
+      <div class="stticks"><button type="button" class="m" data-t="0" aria-label="Off">Off</button><button type="button" class="m" data-t="5" aria-label="5 minutes">5</button><button type="button" class="m" data-t="10" aria-label="10 minutes">10</button><button type="button" class="m" data-t="15" aria-label="15 minutes">15</button><button type="button" class="m" data-t="20" aria-label="20 minutes">20</button><button type="button" class="m" data-t="25" aria-label="25 minutes">25</button><button type="button" class="m" data-t="30" aria-label="30 minutes">30</button></div></div>
+      <button class="btn q small" id="stopEdit" hidden>&#128274; Grown-ups: change time</button>
       <small id="stopNote">Slide to set a time limit.</small></div>
     <div class="btns setfoot"><button class="btn q small" id="grownBtn">For Grown-ups</button><button class="btn q small" id="caseBtn">Trophies &amp; Reports</button><button class="btn p" id="closeSet">Done</button></div>
     <p class="note">No sound on iPhone or iPad? Turn the side silent switch off and raise the volume.</p>
@@ -434,6 +435,10 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
     <div class="avgrid" id="avGrid"></div>
     <div class="btns"><button class="btn small2" id="avClose">Close</button></div>
   </div>
+</div>
+<div class="modal" id="stopM" hidden role="alertdialog" aria-label="Start the timer">
+  <div class="sheet"><h2 id="stopQ">Start the timer?</h2><p id="stopP">Once it starts, only a grown-up can change it.</p>
+    <div class="btns"><button class="btn p" id="stopGo">Start and lock</button><button class="btn small2" id="stopBack">Go back</button></div></div>
 </div>
 <div class="modal" id="gateM" hidden role="dialog" aria-label="Grown-ups only">
   <div class="sheet" id="sheetG">
@@ -858,6 +863,65 @@ body.quiet .choice,body.quiet .tile,body.quiet .btn,body.quiet .door,body.quiet 
 <script src="legacy.js"></script>
 <script src="art-extra.js"></script>
 <script>
+window.SNDCFG={"music":{"spk-star":[55.38463,0.84],"spk-march":[31.30435,0.75],"spk-farm":[34.28571,0.76],"spr-3":[49.65517,0.84],"spr-2":[67.5,0.84]},"sfx":{"pop":3,"chime":2,"coin":2,"ping":1,"oops":1,"magic":2,"win":2,"fanfare":1,"clap":1,"sprinkle":1},"loops":{},"pack":{"chime1":[0,12582],"chime2":[12582,9657],"clap1":[22239,28883],"coin1":[51122,4850],"coin2":[55972,7985],"fanfare1":[63957,8403],"magic1":[72360,9448],"magic2":[81808,11537],"oops1":[93345,2969],"ping1":[96314,1297],"pop1":[97611,2133],"pop2":[99744,1924],"pop3":[101668,2133],"sprinkle1":[103801,19688],"win1":[123489,11119],"win2":[134608,8403]},"voices":{"girl":{"wonderful":[0,5277],"you did it":[5277,5037],"sparkly":[10314,5997],"magic":[16311,5277],"hooray":[21588,4677],"so smart":[26265,6597],"yay":[32862,4437],"royal job":[37299,6117],"awesome":[43416,4317],"roar":[47733,5517],"vroom vroom":[53250,5757],"super job":[59007,5877],"zoom":[64884,4797],"great work":[69681,5277],"power up":[74958,4557],"abracadabra":[79515,6117],"blast off":[85632,5037],"try again":[90669,4557],"hmm look again":[95226,8397],"look again":[103623,4077],"almost try again":[107700,8517],"hello":[116217,3357],"nice work":[119574,5157],"that is okay let us start again":[124731,10437],"perfect round all five on the first try":[135168,16317],"you earned a bronze badge":[151485,9117],"you earned a silver badge":[160602,9357],"you earned a gold badge":[169959,9717],"you got three of five on the first try":[179676,12597],"you got four of five on the first try":[192273,11757],"you got five of five on the first try":[204030,13077],"all done":[217107,3717],"you practiced":[220824,4437],"you caught the":[225261,3597],"you found the":[228858,4917],"you added the":[233775,3717],"to your castle":[237492,5037],"to your base":[242529,5037],"garden path":[247566,5037],"castle walls":[252603,5997],"front gate":[258600,4917],"tall tower":[263517,5517],"royal flag":[269034,5877],"flower garden":[274911,5517],"fountain":[280428,3957],"drawbridge":[284385,4917],"unicorn stable":[289302,6357],"bell tower":[295659,4917],"golden banners":[300576,5997],"crown on top":[306573,5517],"hard hat":[312090,4317],"dirt road":[316407,4677],"foundation":[321084,4677],"giant crane":[325761,6237],"workshop":[331998,3837],"tractor bay":[335835,4557],"fire station":[340392,5757],"launch pad":[346149,4437],"helipad":[350586,4197],"dino park":[354783,5037],"control tower":[359820,5517],"champion cup":[365337,5277],"stone path":[370614,5397],"dino flag":[376011,5157],"dino den":[381168,5277],"zero":[386445,3717],"one":[390162,3117],"two":[393279,2997],"three":[396276,3837],"four":[400113,3357],"five":[403470,4317],"six":[407787,4077],"seven":[411864,3837],"eight":[415701,3237],"nine":[418938,3837],"ten":[422775,2997],"eleven":[425772,3837],"twelve":[429609,4077],"thirteen":[433686,4437],"fourteen":[438123,4557],"fifteen":[442680,4437],"sixteen":[447117,4797],"seventeen":[451914,4797],"eighteen":[456711,3957],"nineteen":[460668,4557],"twenty":[465225,3717],"find the group with":[468942,5997],"please give me":[474939,3837],"on the plate":[478776,4677],"give me":[483453,2157],"you gave me":[485610,3237],"i need":[488847,2157],"take away":[491004,3237],"put":[494241,1437],"spindles in the box":[495678,7677],"you put":[503355,2397],"you made":[505752,2757],"make":[508509,1917],"with ten bars and single beads":[510426,11277],"which bar fills the snake to make":[521703,10317],"find the rod that is":[532020,5757],"long":[537777,2997],"this is":[540774,2757],"makes":[543531,2277],"leaves":[545808,2757],"and":[548565,1917],"is":[550482,2277],"even":[552759,3357],"odd":[556116,2637],"none":[558753,3357],"one ten and":[562110,5757],"no ones":[567867,4917],"two tens":[572784,4437],"ones":[577221,3597],"you got":[580818,2277],"of five on the first try":[583095,8877],"a new garden is open garden":[591972,15357],"at the end":[607329,4797],"tap them to pop them away":[612126,9117],"how many altogether":[621243,6837],"how many are left":[628080,6237],"tap each one to count them or pick the number you see":[634317,19797],"count the blocks":[654114,5757],"let us build the word tap the first sound":[659871,16797],"which word matches the picture":[676668,8877],"tap the word to hear it which picture is it":[685545,15597],"count along the path which number is missing":[701142,15597],"i spy with my little eye something that starts with":[716739,17517],"something that ends with":[734256,7197],"something that has":[741453,4797],"has this sound in the middle":[746250,8877],"in the middle":[755127,3957],"trace the letter with your finger say its sound":[759084,15837],"match each picture to its word tap a picture then its word":[774921,22437],"read the card then do what it says":[797358,12837],"read the sentence which word fits the picture":[810195,15837],"look at the word remember it":[826032,10317],"which word was it":[836349,5517],"find the word that is the same":[841866,9717],"tap the rods in order start with the shortest":[851583,16677],"trace the number with your finger":[868260,9237],"zero means none leave the box empty then tap the check":[877497,22917],"does every counter have a friend even means yes odd means one is left out":[900414,30717],"tap two socks that match":[931131,9717],"hold the button to pour let go when the water reaches the red line":[940848,21957],"tap a picture then tap the group where it belongs":[962805,15597],"put the pictures in order what comes first":[978402,15117],"a matching pair every sock has a friend":[993519,14517],"just right":[1008036,4677],"every one is sorted":[1012713,7677],"first next last in order":[1020390,17397],"too much pour again and let go at the line":[1037787,17037],"a little more":[1054824,5037],"which one ends with":[1059861,5637],"which one starts with":[1065498,6117],"garden two is part of the full game ask a grownup to unlock it":[1071615,20997],"tap the":[1092612,2757],"pat the":[1095369,2877],"get the":[1098246,2757],"hug the":[1101003,2997],"pick the":[1104000,2757],"grab the":[1106757,3117],"hop the":[1109874,2997],"jump the":[1112871,2997],"i see a":[1115868,3237],"zero means none":[1119105,8277],"cat":[1127382,3597],"map":[1130979,3837],"cap":[1134816,3477],"pan":[1138293,3597],"pin":[1141890,3237],"man":[1145127,3957],"can":[1149084,3597],"tap":[1152681,3357],"nap":[1156038,3837],"ant":[1159875,3477],"mat":[1163352,3837],"sit":[1167189,3717],"sip":[1170906,3717],"dog":[1174623,3237],"pig":[1177860,2997],"bat":[1180857,3717],"hat":[1184574,3597],"bag":[1188171,3717],"pot":[1191888,3357],"mop":[1195245,3477],"ham":[1198722,3597],"bin":[1202319,3237],"hot":[1205556,3597],"gas":[1209153,3957],"sad":[1213110,4077],"mad":[1217187,3957],"cab":[1221144,3477],"pad":[1224621,3477],"tag":[1228098,3477],"bib":[1231575,3237],"cog":[1234812,3357],"dig":[1238169,3117],"pod":[1241286,3357],"sun":[1244643,3597],"bus":[1248240,3717],"bug":[1251957,3117],"cup":[1255074,2877],"nut":[1257951,3237],"bed":[1261188,3237],"hen":[1264425,3117],"pen":[1267542,3117],"web":[1270659,3117],"leg":[1273776,3357],"jet":[1277133,3477],"fox":[1280610,3957],"box":[1284567,4317],"rug":[1288884,3117],"jug":[1292001,3957],"jam":[1295958,4317],"rat":[1300275,3477],"lip":[1303752,3117],"kid":[1306869,2997],"win":[1309866,3237],"log":[1313103,4077],"hug":[1317180,2997],"mug":[1320177,3237],"tub":[1323414,2997],"run":[1326411,3237],"cut":[1329648,2997],"gem":[1332645,3357],"red":[1336002,3117],"net":[1339119,3357],"wet":[1342476,3237],"van":[1345713,3717],"zap":[1349430,3477],"bun":[1352907,3357],"fan":[1356264,3837],"fin":[1360101,3477],"hut":[1363578,3117],"wig":[1366695,2997],"jar":[1369692,3477],"fig":[1373169,3237],"gum":[1376406,2997],"frog":[1379403,4077],"crab":[1383480,3477],"drum":[1386957,3597],"flag":[1390554,3837],"tent":[1394391,3117],"lamp":[1397508,3477],"sock":[1400985,3597],"duck":[1404582,3237],"fish":[1407819,3597],"ship":[1411416,3237],"milk":[1414653,3477],"nest":[1418130,3717],"bell":[1421847,3237],"hand":[1425084,3717],"plum":[1428801,3117],"sled":[1431918,3717],"moon":[1435635,3357],"clap":[1438992,3237],"drip":[1442229,3117],"wand":[1445346,3597],"stop":[1448943,4317],"gift":[1453260,3237],"swan":[1456497,3957],"clip":[1460454,3117],"plug":[1463571,3117],"sand":[1466688,3957],"grin":[1470645,3357],"spin":[1474002,3837],"swim":[1477839,3717],"dish":[1481556,3357],"shop":[1484913,3597],"lock":[1488510,3357],"chip":[1491867,2877],"rocket":[1494744,3837],"truck":[1498581,3357],"chick":[1501938,2997],"clock":[1504935,3237],"shell":[1508172,3477],"snail":[1511649,3837],"spoon":[1515486,4077],"sheep":[1519563,3477],"train":[1523040,3477],"shark":[1526517,3597],"plant":[1530114,2757],"skunk":[1532871,4437],"stick":[1537308,3597],"brush":[1540905,3597],"cloud":[1544502,3477],"goat":[1547979,3237],"boat":[1551216,3477],"coat":[1554693,3237],"soap":[1557930,3717],"rain":[1561647,3717],"mail":[1565364,3357],"paint":[1568721,3357],"chain":[1572078,3837],"tree":[1575915,3477],"bee":[1579392,3477],"feet":[1582869,3717],"jeep":[1586586,3597],"book":[1590183,3357],"boot":[1593540,3597],"broom":[1597137,3837],"tooth":[1600974,3477],"car":[1604451,3357],"arm":[1607808,3237],"cart":[1611045,3357],"scarf":[1614402,4317],"fork":[1618719,3837],"corn":[1622556,3597],"owl":[1626153,3237],"cow":[1629390,3357],"clown":[1632747,3837],"crown":[1636584,3837],"song":[1640421,3957],"sing":[1644378,3837],"ring":[1648215,3357],"king":[1651572,3357],"bank":[1654929,3477],"toy":[1658406,3357],"boy":[1661763,3237],"oil":[1665000,2997],"light":[1667997,3477],"night":[1671474,3477],"leaf":[1674951,3717],"peach":[1678668,3477],"beach":[1682145,3597],"tea":[1685742,3117],"sea":[1688859,3717],"meat":[1692576,3477],"bird":[1696053,3837],"girl":[1699890,3237],"shirt":[1703127,3597],"surf":[1706724,3957],"church":[1710681,3717],"spider":[1714398,4197],"tiger":[1718595,3597],"lunch":[1722192,3717],"math":[1725909,3477],"star":[1729386,4317],"apple":[1733703,3117],"turtle":[1736820,3237],"pizza":[1740057,3357],"nose":[1743414,4077],"mouse":[1747491,4197],"iguana":[1751688,3837],"snake":[1755525,3957],"octopus":[1759482,4557],"orange":[1764039,3717],"grapes":[1767756,3957],"banana":[1771713,3717],"bear":[1775430,3237],"horse":[1778667,3717],"house":[1782384,3597],"umbrella":[1785981,3837],"egg":[1789818,2637],"elephant":[1792455,3957],"lion":[1796412,3717],"rabbit":[1800129,3717],"rainbow":[1803846,3597],"whale":[1807443,3837],"watermelon":[1811280,4437],"zebra":[1815717,3597],"kite":[1819314,3117],"joystick":[1822431,3477],"cheese":[1825908,4437],"chair":[1830345,3237],"thumb":[1833582,3357],"thread":[1836939,3477],"igloo":[1840416,2877],"violin":[1843293,4677],"volcano":[1847970,4677],"key":[1852647,2997],"kiwi":[1855644,3357],"kangaroo":[1859001,4317],"zipper":[1863318,3357],"up":[1866675,2517],"the":[1869192,2757],"a":[1871949,2757],"i":[1874706,2877],"to":[1877583,3477],"go":[1881060,2877],"no":[1883937,3237],"my":[1887174,3597],"we":[1890771,2997],"me":[1893768,3117],"he":[1896885,2997],"she":[1899882,3477],"you":[1903359,3117],"was":[1906476,3837],"are":[1910313,2757],"for":[1913070,3477],"of":[1916547,2997],"see":[1919544,3477],"said":[1923021,3477],"have":[1926498,3717],"they":[1930215,3237],"like":[1933452,3357],"come":[1936809,2997],"here":[1939806,3117],"with":[1942923,3117],"there":[1946040,2997],"what":[1949037,3477],"where":[1952514,2877],"when":[1955391,3837],"little":[1959228,2997],"could":[1962225,3477],"do":[1965702,2877],"will":[1968579,3117],"this":[1971696,3357],"that":[1975053,3477],"look":[1978530,3237],"play":[1981767,3117],"want":[1984884,3597],"good":[1988481,2997],"aeh":[1991478,2157],"buh":[1993635,2037],"kuh":[1995672,1437],"duh":[1997109,2037],"eh":[1999146,1917],"fff":[2001063,1557],"guh":[2002620,2157],"huh":[2004777,2157],"ih":[2006934,1797],"juh":[2008731,2157],"lll":[2010888,3477],"mmm":[2014365,3957],"nnn":[2018322,3957],"ah":[2022279,2637],"puh":[2024916,1677],"rrr":[2026593,2997],"sss":[2029590,3237],"tuh":[2032827,1317],"uh":[2034144,1917],"wuh":[2036061,2277],"ks":[2038338,2397],"zzz":[2040735,3717],"shh":[2044452,2757],"chuh":[2047209,2157],"thh":[2049366,1437],"oooh":[2050803,3357],"eee":[2054160,3237],"ay":[2057397,3117],"ar":[2060514,3237],"ow":[2063751,3237],"vvv":[2066988,3237],"ng":[2070225,3117],"nk":[2073342,2757],"oh":[2076099,2877],"or":[2078976,2877],"er":[2081853,2877],"eye":[2084730,3117],"oy":[2087847,2877],"ee":[2090724,3237],"cap a hat with a brim":[2093961,8037],"pan a pan for cooking":[2101998,8637],"pin a pin that holds things":[2110635,9717],"can a tin can":[2120352,7437],"tap a tap that water comes out of":[2127789,11637],"nap a short sleep":[2139426,7197],"mat a mat on the floor":[2146623,8517],"tin a tin a small metal box":[2155140,12597],"sit to sit down":[2167737,6837],"sip to sip a drink":[2174574,7077],"pot a pot for cooking":[2181651,8397],"mop a mop for cleaning the floor":[2190048,10917],"ham ham a pink meat":[2200965,8637],"bin a bin for rubbish":[2209602,8277],"hot hot like fire":[2217879,8037],"gas gas for the car":[2225916,8397],"sad feeling sad":[2234313,6837],"mad feeling mad or cross":[2241150,9597],"cab a taxi cab":[2250747,7917],"pad a pad of paper for writing":[2258664,11397],"tag a tag with a price":[2270061,8997],"bib a bib you wear when you eat":[2279058,10317],"cog a cog a gear wheel":[2289375,9477],"dig to dig a hole":[2298852,7197],"pod a pea pod":[2306049,6957],"cup a cup to drink from":[2313006,8397],"pen a pen for writing":[2321403,8877],"web a spider web":[2330280,7917],"jet a jet plane":[2338197,7677],"rug a rug on the floor":[2345874,8997],"jug a jug for pouring":[2354871,9237],"jam sweet jam to spread":[2364108,9477],"kid a child":[2373585,6837],"win to win a prize":[2380422,7557],"hug to hug someone":[2387979,7197],"mug a mug for a hot drink":[2395176,10197],"tub a bath tub":[2405373,6957],"run to run fast":[2412330,7317],"cut to cut with scissors":[2419647,8517],"ten the number ten":[2428164,7677],"gem a shiny gem":[2435841,8157],"red the color red":[2443998,7317],"net a net":[2451315,6117],"wet wet covered in water":[2457432,9117],"zap a zap of lightning":[2466549,8757],"bun a bread bun":[2475306,7197],"fan a fan that blows cool air":[2482503,11037],"fin a fish fin":[2493540,7077],"hut a little hut":[2500617,6597],"wig a wig of hair":[2507214,7197],"jar a glass jar":[2514411,7917],"fig a fig fruit":[2522328,7197],"gum chewing gum":[2529525,6837],"clap to clap your hands":[2536362,8037],"drip a drip of water":[2544399,7917],"wand a magic wand":[2552316,8397],"stop a stop sign":[2560713,7797],"gift a gift with a bow":[2568510,8997],"plug a plug for electricity":[2577507,10197],"sand sand in the desert":[2587704,9357],"grin a big smile":[2597061,7677],"spin to spin around":[2604738,7917],"swim to swim in water":[2612655,8397],"dish a dish for food":[2621052,8157],"shop a shop to buy things":[2629209,9477],"pill a pill of medicine":[2638686,8757],"lock a lock that keeps things shut":[2647443,11037],"chip a crunchy potato chip":[2658480,10677],"plant a plant that grows":[2669157,8757],"stick a stick of wood":[2677914,7437],"brush a brush":[2685351,6237],"coat a warm coat to wear outside":[2691588,11637],"soap soap for washing":[2703225,8517],"mail letters in the mail box":[2711742,10917],"paint to paint a picture":[2722659,8157],"chain a metal chain":[2730816,8037],"feet two feet":[2738853,6477],"arm a strong arm":[2745330,7557],"cart a shopping cart":[2752887,8157],"song a song to sing":[2761044,7917],"sing to sing a song":[2768961,7437],"ring a ring for your finger":[2776398,8997],"bank a bank for money":[2785395,8037],"light a light bulb":[2793432,7677],"night night time":[2801109,6597],"tea a cup of tea":[2807706,7197],"sea the sea":[2814903,5757],"surf to surf on a wave":[2820660,8877],"lunch a lunch box":[2829537,7797],"math numbers and math":[2837334,8877],"sock a sock for your foot":[2846211,8877],"boot a boot for your foot":[2855088,8397],"scarf a scarf for your neck":[2863485,9357],"shirt a shirt to wear":[2872842,7677],"bat a bat that flies at night":[2880519,10197],"man a grown up man":[2890716,8517],"zipper a zipper that zips up":[2899233,10197],"up the arrow points up":[2909430,8157],"i spy with my little eye":[2917587,10557]},"boy":{"awesome":[0,4317],"roar":[4317,5277],"vroom vroom":[9594,5757],"you did it":[15351,5397],"super job":[20748,6477],"zoom":[27225,5277],"great work":[32502,5637],"power up":[38139,4317],"abracadabra":[42456,6957],"blast off":[49413,5277],"try again":[54690,4197],"hmm look again":[58887,8757],"look again":[67644,4677],"almost try again":[72321,9117],"hello":[81438,3477],"nice work":[84915,5517],"that is okay let us start again":[90432,10917],"perfect round all five on the first try":[101349,16557],"you earned a bronze badge":[117906,9117],"you earned a silver badge":[127023,9237],"you earned a gold badge":[136260,10317],"you got three of five on the first try":[146577,12717],"you got four of five on the first try":[159294,12477],"you got five of five on the first try":[171771,13677],"all done":[185448,3717],"you practiced":[189165,4557],"you caught the":[193722,3717],"you found the":[197439,4437],"you added the":[201876,3837],"to your base":[205713,5037],"hard hat":[210750,3957],"dirt road":[214707,4917],"foundation":[219624,5037],"giant crane":[224661,6477],"workshop":[231138,3957],"tractor bay":[235095,4797],"fire station":[239892,5757],"launch pad":[245649,4557],"helipad":[250206,4197],"dino park":[254403,5157],"control tower":[259560,5397],"champion cup":[264957,5517],"stone path":[270474,5517],"dino flag":[275991,5637],"dino den":[281628,5517],"zero":[287145,3477],"one":[290622,3117],"two":[293739,2757],"three":[296496,3597],"four":[300093,3837],"five":[303930,4077],"six":[308007,4557],"seven":[312564,3957],"eight":[316521,2877],"nine":[319398,3597],"ten":[322995,3237],"eleven":[326232,3717],"twelve":[329949,3957],"thirteen":[333906,4437],"fourteen":[338343,4557],"fifteen":[342900,4677],"sixteen":[347577,4797],"seventeen":[352374,5157],"eighteen":[357531,3957],"nineteen":[361488,4557],"twenty":[366045,3117],"find the group with":[369162,5037],"please give me":[374199,3597],"on the plate":[377796,4077],"give me":[381873,1917],"you gave me":[383790,2637],"i need":[386427,2037],"take away":[388464,2997],"put":[391461,1437],"spindles in the box":[392898,6717],"you put":[399615,1917],"you made":[401532,2397],"make":[403929,1797],"with ten bars and single beads":[405726,11157],"which bar fills the snake to make":[416883,9477],"find the rod that is":[426360,5637],"long":[431997,2997],"this is":[434994,2637],"makes":[437631,2037],"leaves":[439668,2277],"and":[441945,1797],"is":[443742,2397],"even":[446139,2997],"odd":[449136,2757],"none":[451893,3477],"one ten and":[455370,5757],"no ones":[461127,4797],"two tens":[465924,4197],"ones":[470121,3117],"you got":[473238,2037],"of five on the first try":[475275,8877],"a new garden is open garden":[484152,11757],"at the end":[495909,4437],"tap them to pop them away":[500346,8757],"how many altogether":[509103,6237],"how many are left":[515340,5997],"tap each one to count them or pick the number you see":[521337,17997],"count the blocks":[539334,5997],"let us build the word tap the first sound":[545331,15837],"which word matches the picture":[561168,8877],"tap the word to hear it which picture is it":[570045,14037],"count along the path which number is missing":[584082,14637],"i spy with my little eye something that starts with":[598719,17157],"something that ends with":[615876,6477],"something that has":[622353,4677],"has this sound in the middle":[627030,8157],"in the middle":[635187,3717],"trace the letter with your finger say its sound":[638904,15237],"match each picture to its word tap a picture then its word":[654141,21237],"read the card then do what it says":[675378,13077],"read the sentence which word fits the picture":[688455,14877],"look at the word remember it":[703332,10317],"which word was it":[713649,5037],"find the word that is the same":[718686,9117],"tap the rods in order start with the shortest":[727803,15597],"trace the number with your finger":[743400,9117],"zero means none leave the box empty then tap the check":[752517,21237],"does every counter have a friend even means yes odd means one is left out":[773754,29157],"tap two socks that match":[802911,9597],"hold the button to pour let go when the water reaches the red line":[812508,20997],"tap a picture then tap the group where it belongs":[833505,15717],"put the pictures in order what comes first":[849222,14397],"a matching pair every sock has a friend":[863619,14157],"just right":[877776,4677],"every one is sorted":[882453,7557],"first next last in order":[890010,15597],"too much pour again and let go at the line":[905607,15597],"a little more":[921204,5157],"which one ends with":[926361,5517],"which one starts with":[931878,5757],"garden two is part of the full game ask a grownup to unlock it":[937635,20877],"tap the":[958512,2757],"pat the":[961269,2397],"get the":[963666,2637],"hug the":[966303,2877],"pick the":[969180,2157],"grab the":[971337,3237],"hop the":[974574,2637],"jump the":[977211,3237],"i see a":[980448,2757],"zero means none":[983205,8037],"cat":[991242,3477],"map":[994719,3597],"cap":[998316,3237],"pan":[1001553,3597],"pin":[1005150,3477],"man":[1008627,3957],"can":[1012584,3717],"tap":[1016301,3237],"nap":[1019538,3597],"ant":[1023135,3237],"mat":[1026372,3717],"sit":[1030089,3477],"sip":[1033566,3717],"dog":[1037283,3837],"pig":[1041120,3117],"bat":[1044237,3477],"hat":[1047714,3117],"bag":[1050831,3717],"pot":[1054548,3117],"mop":[1057665,3477],"ham":[1061142,3357],"bin":[1064499,3477],"hot":[1067976,3237],"gas":[1071213,3957],"sad":[1075170,3957],"mad":[1079127,3717],"cab":[1082844,3237],"pad":[1086081,3117],"tag":[1089198,3477],"bib":[1092675,3237],"cog":[1095912,3477],"dig":[1099389,3237],"pod":[1102626,3237],"sun":[1105863,3597],"bus":[1109460,3597],"bug":[1113057,3357],"cup":[1116414,2997],"nut":[1119411,3117],"bed":[1122528,3117],"hen":[1125645,2997],"pen":[1128642,3597],"web":[1132239,2877],"leg":[1135116,3957],"jet":[1139073,2877],"fox":[1141950,3837],"box":[1145787,4317],"rug":[1150104,3357],"jug":[1153461,3597],"jam":[1157058,3837],"rat":[1160895,3357],"lip":[1164252,2637],"kid":[1166889,3717],"win":[1170606,3237],"log":[1173843,3597],"hug":[1177440,2997],"mug":[1180437,3357],"tub":[1183794,3357],"run":[1187151,2877],"cut":[1190028,3357],"gem":[1193385,3837],"red":[1197222,3237],"net":[1200459,3237],"wet":[1203696,3237],"van":[1206933,3477],"zap":[1210410,3477],"bun":[1213887,3117],"fan":[1217004,3717],"fin":[1220721,3357],"hut":[1224078,3237],"wig":[1227315,3237],"jar":[1230552,3597],"fig":[1234149,3357],"gum":[1237506,3237],"frog":[1240743,4317],"crab":[1245060,3597],"drum":[1248657,3357],"flag":[1252014,4317],"tent":[1256331,2997],"lamp":[1259328,3357],"sock":[1262685,3477],"duck":[1266162,3117],"fish":[1269279,3357],"ship":[1272636,3357],"milk":[1275993,3237],"nest":[1279230,3477],"bell":[1282707,3237],"hand":[1285944,3597],"plum":[1289541,3117],"sled":[1292658,3837],"moon":[1296495,3237],"clap":[1299732,2997],"drip":[1302729,3837],"wand":[1306566,3837],"stop":[1310403,3597],"gift":[1314000,3357],"swan":[1317357,3837],"clip":[1321194,3237],"plug":[1324431,3237],"sand":[1327668,3717],"grin":[1331385,3477],"spin":[1334862,3837],"swim":[1338699,3837],"dish":[1342536,3237],"shop":[1345773,3477],"lock":[1349250,3117],"chip":[1352367,2517],"rocket":[1354884,4197],"truck":[1359081,2997],"chick":[1362078,2757],"clock":[1364835,3117],"shell":[1367952,3477],"snail":[1371429,3837],"spoon":[1375266,4077],"sheep":[1379343,3117],"train":[1382460,3717],"shark":[1386177,3477],"plant":[1389654,3237],"skunk":[1392891,3717],"stick":[1396608,3237],"brush":[1399845,3477],"cloud":[1403322,3477],"goat":[1406799,3357],"boat":[1410156,3237],"coat":[1413393,2997],"soap":[1416390,3597],"rain":[1419987,3717],"mail":[1423704,3477],"paint":[1427181,3357],"chain":[1430538,3717],"tree":[1434255,3597],"bee":[1437852,3477],"feet":[1441329,3717],"jeep":[1445046,3717],"book":[1448763,3237],"boot":[1452000,3597],"broom":[1455597,3957],"tooth":[1459554,3237],"car":[1462791,3357],"arm":[1466148,3237],"cart":[1469385,3117],"scarf":[1472502,4197],"fork":[1476699,3597],"corn":[1480296,3597],"owl":[1483893,2997],"cow":[1486890,3357],"clown":[1490247,3717],"crown":[1493964,3837],"song":[1497801,3957],"sing":[1501758,3717],"ring":[1505475,3357],"king":[1508832,3357],"bank":[1512189,3477],"toy":[1515666,3237],"boy":[1518903,3477],"oil":[1522380,2877],"light":[1525257,3477],"night":[1528734,3357],"leaf":[1532091,3597],"peach":[1535688,3477],"beach":[1539165,3837],"tea":[1543002,2997],"sea":[1545999,3597],"meat":[1549596,3237],"bird":[1552833,3717],"girl":[1556550,3597],"shirt":[1560147,3477],"surf":[1563624,3717],"church":[1567341,3717],"spider":[1571058,4077],"tiger":[1575135,3477],"lunch":[1578612,3717],"math":[1582329,3477],"star":[1585806,4197],"apple":[1590003,2877],"turtle":[1592880,3237],"pizza":[1596117,3597],"nose":[1599714,3957],"mouse":[1603671,4437],"iguana":[1608108,3837],"snake":[1611945,3837],"octopus":[1615782,4677],"orange":[1620459,3597],"grapes":[1624056,3957],"banana":[1628013,3837],"bear":[1631850,3597],"horse":[1635447,3717],"house":[1639164,3837],"umbrella":[1643001,3837],"egg":[1646838,2517],"elephant":[1649355,4557],"lion":[1653912,3717],"rabbit":[1657629,3717],"rainbow":[1661346,4197],"whale":[1665543,3357],"watermelon":[1668900,4557],"zebra":[1673457,3837],"kite":[1677294,3117],"joystick":[1680411,4677],"cheese":[1685088,4077],"chair":[1689165,3357],"thumb":[1692522,3477],"thread":[1695999,3717],"igloo":[1699716,3237],"violin":[1702953,4557],"volcano":[1707510,4917],"key":[1712427,3117],"kiwi":[1715544,3597],"kangaroo":[1719141,4317],"zipper":[1723458,3597],"up":[1727055,2517],"the":[1729572,2757],"a":[1732329,2637],"i":[1734966,2877],"to":[1737843,3717],"go":[1741560,3117],"no":[1744677,3477],"my":[1748154,3477],"we":[1751631,3117],"me":[1754748,3117],"he":[1757865,2997],"she":[1760862,3597],"you":[1764459,2637],"was":[1767096,4677],"are":[1771773,2877],"for":[1774650,3477],"of":[1778127,2877],"see":[1781004,3477],"said":[1784481,3597],"have":[1788078,3477],"they":[1791555,3357],"like":[1794912,3477],"come":[1798389,3117],"here":[1801506,3477],"with":[1804983,3117],"there":[1808100,3597],"what":[1811697,3117],"where":[1814814,3237],"when":[1818051,3477],"little":[1821528,2997],"could":[1824525,3717],"do":[1828242,2277],"will":[1830519,4077],"this":[1834596,4317],"that":[1838913,3357],"look":[1842270,3117],"play":[1845387,3357],"want":[1848744,3597],"good":[1852341,3237],"aeh":[1855578,2037],"buh":[1857615,2157],"kuh":[1859772,1557],"duh":[1861329,2277],"eh":[1863606,2037],"fff":[1865643,2517],"guh":[1868160,2397],"huh":[1870557,2277],"ih":[1872834,2037],"juh":[1874871,2397],"lll":[1877268,3237],"mmm":[1880505,3837],"nnn":[1884342,3717],"ah":[1888059,2997],"puh":[1891056,1437],"rrr":[1892493,3357],"sss":[1895850,3477],"tuh":[1899327,1557],"uh":[1900884,2277],"wuh":[1903161,2517],"ks":[1905678,2757],"zzz":[1908435,3477],"shh":[1911912,2877],"chuh":[1914789,2277],"thh":[1917066,2277],"oooh":[1919343,3237],"eee":[1922580,3117],"ay":[1925697,2997],"ar":[1928694,3357],"ow":[1932051,3117],"vvv":[1935168,3597],"ng":[1938765,2877],"nk":[1941642,2877],"oh":[1944519,2877],"or":[1947396,3237],"er":[1950633,3237],"eye":[1953870,2997],"oy":[1956867,2877],"ee":[1959744,3117],"cap a hat with a brim":[1962861,7557],"pan a pan for cooking":[1970418,8157],"pin a pin that holds things":[1978575,9597],"can a tin can":[1988172,6717],"tap a tap that water comes out of":[1994889,11397],"nap a short sleep":[2006286,7077],"mat a mat on the floor":[2013363,8157],"tin a tin a small metal box":[2021520,11757],"sit to sit down":[2033277,6837],"sip to sip a drink":[2040114,6957],"pot a pot for cooking":[2047071,7797],"mop a mop for cleaning the floor":[2054868,10677],"ham ham a pink meat":[2065545,7797],"bin a bin for rubbish":[2073342,7797],"hot hot like fire":[2081139,7317],"gas gas for the car":[2088456,8157],"sad feeling sad":[2096613,6597],"mad feeling mad or cross":[2103210,8997],"cab a taxi cab":[2112207,7197],"pad a pad of paper for writing":[2119404,10557],"tag a tag with a price":[2129961,8517],"bib a bib you wear when you eat":[2138478,10437],"cog a cog a gear wheel":[2148915,8757],"dig to dig a hole":[2157672,7077],"pod a pea pod":[2164749,6717],"cup a cup to drink from":[2171466,7917],"pen a pen for writing":[2179383,8157],"web a spider web":[2187540,7317],"jet a jet plane":[2194857,7197],"rug a rug on the floor":[2202054,8157],"jug a jug for pouring":[2210211,8757],"jam sweet jam to spread":[2218968,8997],"kid a child":[2227965,5877],"win to win a prize":[2233842,7437],"hug to hug someone":[2241279,6957],"mug a mug for a hot drink":[2248236,9717],"tub a bath tub":[2257953,6477],"run to run fast":[2264430,6837],"cut to cut with scissors":[2271267,7917],"ten the number ten":[2279184,6717],"gem a shiny gem":[2285901,7797],"red the color red":[2293698,6477],"net a net":[2300175,5277],"wet wet covered in water":[2305452,8637],"zap a zap of lightning":[2314089,8037],"bun a bread bun":[2322126,6477],"fan a fan that blows cool air":[2328603,10557],"fin a fish fin":[2339160,6717],"hut a little hut":[2345877,6117],"wig a wig of hair":[2351994,6837],"jar a glass jar":[2358831,7197],"fig a fig fruit":[2366028,6717],"gum chewing gum":[2372745,6117],"clap to clap your hands":[2378862,7917],"drip a drip of water":[2386779,7917],"wand a magic wand":[2394696,7797],"stop a stop sign":[2402493,7197],"gift a gift with a bow":[2409690,8157],"plug a plug for electricity":[2417847,10197],"sand sand in the desert":[2428044,8397],"grin a big smile":[2436441,7197],"spin to spin around":[2443638,7677],"swim to swim in water":[2451315,8277],"dish a dish for food":[2459592,8037],"shop a shop to buy things":[2467629,9357],"pill a pill of medicine":[2476986,8517],"lock a lock that keeps things shut":[2485503,10797],"chip a crunchy potato chip":[2496300,10077],"plant a plant that grows":[2506377,8157],"stick a stick of wood":[2514534,7677],"brush a brush":[2522211,5757],"coat a warm coat to wear outside":[2527968,11397],"soap soap for washing":[2539365,7917],"mail letters in the mail box":[2547282,9957],"paint to paint a picture":[2557239,7557],"chain a metal chain":[2564796,7557],"feet two feet":[2572353,6117],"arm a strong arm":[2578470,7077],"cart a shopping cart":[2585547,7917],"song a song to sing":[2593464,7437],"sing to sing a song":[2600901,6957],"ring a ring for your finger":[2607858,8997],"bank a bank for money":[2616855,7197],"light a light bulb":[2624052,6837],"night night time":[2630889,6117],"tea a cup of tea":[2637006,7077],"sea the sea":[2644083,5037],"surf to surf on a wave":[2649120,8877],"lunch a lunch box":[2657997,7677],"math numbers and math":[2665674,8277],"sock a sock for your foot":[2673951,8757],"boot a boot for your foot":[2682708,8277],"scarf a scarf for your neck":[2690985,8877],"shirt a shirt to wear":[2699862,7317],"bat a bat that flies at night":[2707179,9717],"man a grown up man":[2716896,7557],"zipper a zipper that zips up":[2724453,9597],"up the arrow points up":[2734050,7677],"i spy with my little eye":[2741727,10317]}},"voice":null};
+/* Shared arcade sound: looping music with crossfades, one-shot effects with natural variation, and loops that follow the game.
+   Every game keeps its own files in snd/ and its own list in SNDCFG. */
+(function(){
+var C=window.SNDCFG||{},B=C.base||'snd/',ac=null,bus,mus,fx,lps,raw={},buf={},cur=null,want=null,loops={},on={mute:false,music:true},ready=false,last={};
+var S=window.SND={ctx:function(){return ac}};
+/* all effects travel in one file, snd/sfx.mp3; C.pack says which bytes belong to which sound */
+function get(n){return raw[n]||(raw[n]=fetch(B+n+'.mp3').then(function(r){if(!r.ok)throw Error(n);return r.arrayBuffer()}).catch(function(e){delete raw[n];throw e}))}
+function load(n){var p=(C.pack||{})[n];return p?get('sfx').then(function(a){return a.slice(p[0],p[0]+p[1])}):get(n)}
+function dec(n){return buf[n]||(buf[n]=load(n).then(function(a){return new Promise(function(k,x){var p=ac.decodeAudioData(a.slice(0),k,x);if(p&&p.catch)p.catch(x)})}).catch(function(e){delete buf[n];throw e}))}
+function gain(v,to){var g=ac.createGain();g.gain.value=v;g.connect(to);return g}
+/* call on any tap or key: browsers only allow sound after one */
+S.wake=function(){try{
+  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();var c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;c.release.value=.18;c.connect(ac.destination);
+    bus=gain(on.mute?0:1,c);mus=gain(on.music?1:0,bus);fx=gain(1,bus);lps=gain(1,bus);
+    ready=true;var q=[];(C.sfx?Object.keys(C.sfx):[]).forEach(function(k){for(var i=1;i<=C.sfx[k];i++)q.push(k+i)});var nx=function(){var n=q.shift();if(n)dec(n).catch(function(){}).then(function(){setTimeout(nx,30)})};setTimeout(function(){if(want)S.music(want)},250);setTimeout(nx,500)}
+  if(ac.state!=='running'&&!document.hidden)ac.resume()}catch(e){}};
+S.mute=function(v){on.mute=v;if(ac)bus.gain.setTargetAtTime(v?0:1,ac.currentTime,.04)};
+S.musicOn=function(v){on.music=v;if(ac)mus.gain.setTargetAtTime(v?1:0,ac.currentTime,.15)};
+S.level=function(v){if(ac&&on.music)mus.gain.setTargetAtTime(v,ac.currentTime,.25)};
+/* change tune: the old one fades under the new one */
+S.music=function(n,o){want=n;o=o||{};if(!ac)return;if(cur&&cur.n===n)return;var f=o.fade||.9,old=cur;cur=n?{n:n,v:C.music[n][1]}:null;var me=cur;
+  if(old&&old.g){old.g.gain.cancelScheduledValues(ac.currentTime);old.g.gain.setTargetAtTime(0,ac.currentTime,f/3);old.s.stop(ac.currentTime+f*2)}
+  if(old&&old.n&&!(C.keep||[]).includes(old.n))delete buf[old.n];
+  if(!n)return;dec(n).then(function(b){if(cur!==me)return;var s=ac.createBufferSource(),g=gain(0,mus),L=C.music[n][0];s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+L;s.playbackRate.value=o.rate||1;s.connect(g);s.start(0,.0);g.gain.setTargetAtTime(me.v,ac.currentTime,f/4);me.s=s;me.g=g}).catch(function(){if(cur===me)cur=null})};
+S.tempo=function(r){if(cur&&cur.s)cur.s.playbackRate.setTargetAtTime(r,ac.currentTime,.3)};
+S.duck=function(t,v){if(!cur||!cur.g)return;var g=cur.g.gain,n=ac.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime((v||.35)*cur.v,n,.05);g.setTargetAtTime(cur.v,n+(t||.8),.3)};
+/* one-shot: v loudness, rate pitch, pan -1..1, wait seconds. Small random changes keep repeats fresh */
+S.play=function(k,o){if(!ac||on.mute||!C.sfx||!C.sfx[k]||ac.state!=='running')return;o=o||{};var n=C.sfx[k],i=1+Math.floor(Math.random()*n);if(n>1&&last[k]===i)i=i%n+1;last[k]=i;var t=ac.currentTime+(o.wait||0);
+  dec(k+i).then(function(b){var s=ac.createBufferSource(),g=gain((o.v===undefined?1:o.v)*(.93+Math.random()*.07),fx);s.buffer=b;s.playbackRate.value=(o.rate||1)*(o.fix?1:.97+Math.random()*.06);if(o.pan&&ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,o.pan));s.connect(p);p.connect(g)}else s.connect(g);s.start(Math.max(t,ac.currentTime))}).catch(function(){})};
+/* a sound that keeps going, such as an engine or crickets. Call as often as you like with a new volume and rate */
+S.loop=function(k,v,rate,glide){if(!ac)return;var L=loops[k],n=ac.currentTime;if(!L){if(v<=0)return;L=loops[k]={g:gain(0,lps)};dec(k).then(function(b){var s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+C.loops[k];s.connect(L.g);s.start();L.s=s;if(L.r)s.playbackRate.value=L.r}).catch(function(){})}
+  if(L.v!==v){L.v=v;L.g.gain.setTargetAtTime(v,n,glide||.08)}if(rate&&L.r!==rate){L.r=rate;if(L.s)L.s.playbackRate.setTargetAtTime(rate,n,glide||.08)}};
+S.hush=function(){for(var k in loops)S.loop(k,0)};
+/* recorded voice: a sentence is put together from the longest recorded pieces. Resolves when it has been said, or returns null when a piece is missing */
+var NUM='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' '),vcur=[],vtok=0,vend=0,vbuf={},vkeys=[],vg=null;
+S.clips=function(text){var V=C.voice;if(!V)return null;var parts=[],w=[],t=String(text).toLowerCase().replace(/\d+/g,function(m){return ' '+(NUM[+m]||m)+' '});
+  t.split(/([.,!?:;])/).forEach(function(x){if(/^[.,!?:;]$/.test(x)){if(w.length)w[w.length-1].p=x===','?.1:.2;return}x.replace(/[^a-z0-9]+/g,' ').trim().split(' ').forEach(function(y){if(y)w.push({w:y,p:0})})});
+  var n=w.length,best=[];best[n]=[];if(!n)return null;
+  for(var i=n-1;i>=0;i--){best[i]=null;for(var j=Math.min(n,i+24);j>i;j--){if(!best[j])continue;var k=w.slice(i,j).map(function(x){return x.w}).join(' ');if(V[k]&&(!best[i]||best[j].length+1<best[i].length))best[i]=[[k,w[j-1].p]].concat(best[j])}}
+  return best[0]};
+/* a game can carry several recorded voices and swap between them */
+function vname(){return C.vn?'voice-'+C.vn:'voice'}
+S.voiceSet=function(n){if(!C.voices||!C.voices[n]||C.vn===n)return;S.stopVoice();C.vn=n;C.voice=C.voices[n];vbuf={};vkeys=[];if(ac)get(vname()).catch(function(){})};
+function vdec(k){if(vbuf[k])return vbuf[k];vkeys.push(k);if(vkeys.length>70)delete vbuf[vkeys.shift()];var p=C.voice[k];return vbuf[k]=get(vname()).then(function(a){return new Promise(function(y,x){var q=ac.decodeAudioData(a.slice(p[0],p[0]+p[1]),y,x);if(q&&q.catch)q.catch(x)})}).catch(function(e){delete vbuf[k];throw e})}
+S.stopVoice=function(){vtok++;var n=ac?ac.currentTime:0;vcur.forEach(function(c){try{c.g.gain.cancelScheduledValues(n);c.g.gain.setTargetAtTime(0,n,.02);c.s.stop(n+.1)}catch(e){}});vcur=[];vend=0};
+S.say=function(text,o){o=o||{};if(!ac||on.mute||ac.state!=='running')return null;var ks=S.clips(text);if(!ks)return null;if(!o.queue)S.stopVoice();var me=vtok;
+  return Promise.all(ks.map(function(k){return vdec(k[0])})).then(function(bs){if(me!==vtok)return;if(!vg)vg=gain(1.15,bus);var t=Math.max(ac.currentTime+.02,vend),t0=t;
+    bs.forEach(function(b,i){var s=ac.createBufferSource(),g=gain(1,vg);s.buffer=b;s.connect(g);s.start(t);vcur.push({s:s,g:g});t+=Math.max(.05,b.duration-.05)+ks[i][1]});vend=t;if(vcur.length>12)vcur.splice(0,vcur.length-12);
+    S.duck(t-ac.currentTime,.4);return new Promise(function(r){setTimeout(r,Math.max(0,t-ac.currentTime)*1000)})}).catch(function(){})};
+/* fetch quietly while the title screen is up, so nothing has to load at the first tap */
+S.early=function(){get('sfx').catch(function(){}).then(function(){if(C.voice)return get(vname())}).catch(function(){}).then(function(){if(want)return get(want)}).catch(function(){})};
+if(document.readyState==='complete')setTimeout(S.early,300);else addEventListener('load',function(){setTimeout(S.early,300)});
+S.state=function(){return{ctx:ac&&ac.state,music:cur&&cur.n,playing:!!(cur&&cur.s),loops:Object.keys(loops).map(function(k){return k+':'+(loops[k].v||0).toFixed(2)}),files:Object.keys(buf).length}};
+document.addEventListener('visibilitychange',function(){if(!ac)return;document.hidden?ac.suspend():ac.resume()});
+['pointerdown','touchend','keydown','click'].forEach(function(n){addEventListener(n,S.wake,{capture:true,passive:true})});
+})();
+</script>
+<script>
 (function(){
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1098,9 +1162,9 @@ const WANDI=()=>drawn()?ART[D().wand]:T().wand;
 
 /* ---------- content ---------- */
 const VOW='aeiou';
-const SND={a:'aeh',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fff',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'ah',p:'puh',r:'rrr',s:'sss',t:'tuh',u:'uh',w:'wuh',x:'ks',z:'zzz',sh:'shh',ch:'chuh',th:'thh',ck:'kuh',ll:'lll',oo:'oooh',ee:'eee',ai:'ay',ar:'ar',ou:'ow',v:'vvv',ng:'ng',nk:'nk',oa:'oh',or:'or',ir:'er',er:'er',ur:'er',igh:'eye',ea:'ee',oy:'oy',oi:'oy',ow:'ow',ay:'ay'};
+const SNDWORDS={a:'aeh',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fff',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'ah',p:'puh',r:'rrr',s:'sss',t:'tuh',u:'uh',w:'wuh',x:'ks',z:'zzz',sh:'shh',ch:'chuh',th:'thh',ck:'kuh',ll:'lll',oo:'oooh',ee:'eee',ai:'ay',ar:'ar',ou:'ow',v:'vvv',ng:'ng',nk:'nk',oa:'oh',or:'or',ir:'er',er:'er',ur:'er',igh:'eye',ea:'ee',oy:'oy',oi:'oy',ow:'ow',ay:'ay'};
 const VT=['a','e','i','o','u','ee','ea','oa','ai','ay','oo','ow','oy','oi','ar','or','er','ir','ur','igh','ou'];
-const snd=t=>SND[t]||t;
+const snd=t=>SNDWORDS[t]||t;
 const base3='atpnmcisodgbhuefljrwzkv'.split('');
 const DIST5=['sh','ch','th','ck','ng','oo','ee','ai','oa','ar','or','ow','ou'];
 const LET={1:'atpnmcis'.split(''),2:'atpnmcisodgbh'.split(''),3:base3,4:base3,5:[...base3,'sh','ch','th']};
@@ -1198,38 +1262,19 @@ const sfx={
  fanfare(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>bell(f,i*.13,.6,.11));}
 };
 /* ---------- audio: background music, several tunes per theme ---------- */
-const SONGS={
- twinkle:{t:['girl'],step:.34,wave:'triangle',v:.16,perc:0,bass:[48,45,41,43],mel:[76,0,79,0,81,79,76,0,74,0,76,0,79,76,74,0,72,0,76,0,79,81,79,0,81,79,76,74,72,0,0,0]},
- lullaby:{t:['girl','calm'],step:.42,wave:'sine',v:.2,perc:0,bass:[48,43,45,41],mel:[72,0,0,76,0,0,79,0,0,76,0,0,74,0,0,72,0,0,67,0,0,72,0,0,76,0,74,0,72,0,0,0]},
- waltz:{t:['girl'],step:.3,wave:'triangle',v:.16,perc:0,bass:[41,38,46,48],mel:[77,0,81,0,84,0,81,0,79,0,77,0,74,0,77,0,79,0,82,0,84,0,82,0,81,0,79,0,77,0,0,0]},
- meadow:{t:['calm'],step:.36,wave:'triangle',v:.13,perc:0,bass:[48,41,43,45],mel:[72,0,76,0,79,0,76,0,77,0,76,0,74,0,72,0,71,0,74,0,77,0,74,0,72,0,0,0,67,0,0,0]},
- pads:{t:['calm'],step:.6,wave:'sine',v:.13,perc:0,bass:[48,45,41,43],mel:[76,0,0,0,79,0,0,0,84,0,0,0,79,0,0,0,77,0,0,0,81,0,0,0,84,0,0,0,81,0,0,0]},
- rainbow:{t:['girl'],step:.27,wave:'triangle',v:.15,perc:0,bass:[43,40,48,38],mel:[79,81,83,0,86,0,83,81,79,0,76,0,79,81,83,0,88,86,83,0,81,0,79,0,76,79,83,81,79,0,0,0]},
- stomp:{t:['boy'],step:.3,wave:'square',v:.06,perc:1,bass:[45,45,41,43],mel:[69,0,0,72,0,69,0,0,74,0,0,76,0,74,0,0,69,0,0,72,0,76,0,79,76,0,74,0,72,0,69,0]},
- rally:{t:['boy'],step:.25,wave:'sawtooth',v:.04,perc:1,bass:[38,38,34,36],mel:[74,0,77,0,74,0,81,0,79,0,77,0,74,0,72,0,74,0,77,0,81,0,84,0,81,79,77,74,72,74,0,0]},
- rocket:{t:['boy'],step:.26,wave:'square',v:.055,perc:1,bass:[40,45,36,43],mel:[76,79,83,0,86,83,79,0,76,79,83,0,88,86,83,0,81,0,84,0,88,0,84,0,83,0,79,0,76,0,0,0]}
-};
+/* recorded sounds in place of the made-up beeps */
+{const p=(k,o)=>{if(S.sound&&!quiet()&&!S.locked)SND.play(k,o)};Object.assign(sfx,{
+ win(){p('win',{v:.85});p('sprinkle',{v:.5,wait:.4});SND.duck(1.6,.4)},milestone(){p('fanfare',{v:.9});p('clap',{v:.6,wait:.5});p('magic',{v:.6,wait:1});SND.duck(3.5,.35)},
+ chime(){p('chime',{v:.5})},coin(){p('coin',{v:.5})},pop(){p('pop',{v:.6})},oops(){p('oops',{v:.4})},ping(i){p('ping',{v:.6,rate:Math.min(2,.85+(i||0)*.07),fix:1})},boom(){p('magic',{v:.35})},fanfare(){p('fanfare',{v:.8})}})}
+const SONGS={'spk-star':{t:['girl','calm']},'spr-3':{t:['girl','calm']},'spr-2':{t:['girl']},'spk-march':{t:['boy']},'spk-farm':{t:['boy']}};
 /* Calm mode: the big reward sounds become one soft note, and fireworks sounds are dropped. */
 ['win','milestone','chime','coin','boom','fanfare','oops'].forEach(k=>{const f=sfx[k];sfx[k]=()=>{if(S.quiet)return;if(!S.calm||k==='oops')return f.call(sfx);if(k!=='boom')bell(660,0,.45,.06);};});
 const mf=m=>440*Math.pow(2,(m-69)/12);
-let mg=null,mTimer=0,mNext=0,mStep=0,song=null,lastSong='';
-function mt(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.05);}
+let mTimer=0,song=null,lastSong='';
 function songPool(){const m=S.musicMode,all=Object.keys(SONGS);if(m==='all')return all;const tag=m==='auto'?S.theme:m;if(tag==='mix')return all;const r=all.filter(k=>SONGS[k].t.includes(tag));return r.length?r:all;}
-function chooseSong(){const pool=songPool(),ks=pool.filter(k=>k!==lastSong);lastSong=pick(ks.length?ks:pool);return SONGS[lastSong];}
-function sched(){if(!mg||!ac)return;if(mNext<ac.currentTime)mNext=ac.currentTime+.05;
-  while(mNext<ac.currentTime+.7){
-    const i=mStep%32;if(i===0||!song)song=chooseSong();
-    const f=song.mel[i];if(f)mt(mf(f),mNext,song.step*1.6,song.wave,song.v);
-    if(i%8===0)mt(mf(song.bass[(i/8)|0]),mNext,song.step*7,'sine',.2);
-    if(i%8===4)mt(mf(song.bass[(i/8)|0]+12),mNext,song.step*2,'sine',.08);
-    if(song.perc){
-      if(i%4===0){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(160,mNext);o.frequency.exponentialRampToValueAtTime(45,mNext+.15);g.gain.setValueAtTime(.35,mNext);g.gain.exponentialRampToValueAtTime(.001,mNext+.18);o.connect(g);g.connect(mg);o.start(mNext);o.stop(mNext+.2);}
-      if(i%2===1){const s=ac.createBufferSource();s.buffer=noiseBuf();const fl=ac.createBiquadFilter();fl.type='highpass';fl.frequency.value=7000;const g=ac.createGain();g.gain.setValueAtTime(.07,mNext);g.gain.exponentialRampToValueAtTime(.001,mNext+.05);s.connect(fl);fl.connect(g);g.connect(mg);s.start(mNext);s.stop(mNext+.08);}
-    }
-    mNext+=song.step;mStep++;
-  }}
-function startMusic(){const a=au();if(!a||a.state!=='running'||mTimer)return;mg=a.createGain();mg.gain.value=.55;mg.connect(a.destination);mNext=a.currentTime+.1;mStep=0;song=null;mTimer=setInterval(sched,150);sched();}
-function stopMusic(){if(mTimer){clearInterval(mTimer);mTimer=0;}if(mg){const g=mg;mg=null;try{g.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>{try{g.disconnect();}catch(e){}},600);}catch(e){}}}
+function chooseSong(){const pool=songPool(),ks=pool.filter(k=>k!==lastSong);lastSong=pick(ks.length?ks:pool);SND.music(lastSong,{fade:1.6});return SONGS[lastSong];}
+function startMusic(){const a=au();if(!a||a.state!=='running'||mTimer)return;SND.wake();SND.musicOn(true);song=chooseSong();mTimer=setInterval(chooseSong,120000);}
+function stopMusic(){if(mTimer){clearInterval(mTimer);mTimer=0;}SND.music(null);}
 function musicSync(){if(S.music&&!S.calm&&!S.mute&&ac&&ac.state==='running')startMusic();else stopMusic();}
 /* iOS keeps web audio quiet unless the page plays a real media element, so loop a silent clip */
 function makeSilent(){const n=800,sr=8000,buf=new ArrayBuffer(44+n),v=new DataView(buf);const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};ws(0,'RIFF');v.setUint32(4,36+n,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);ws(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));}
@@ -1249,7 +1294,8 @@ let voice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en[-_]US/i.test(v.lang)&&/(Samantha|Google US English|Jenny|Aria|Zira|Female|Ava|Allison)/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))||null;}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
 function say(text,o){o=o||{};
-  if(S.voice&&!quiet()&&typeof REC!=='undefined'&&REC[text]){try{speechSynthesis.cancel();}catch(e){}return playClip(REC[text]);}
+  if(S.voice&&!quiet()&&typeof REC!=='undefined'&&REC[text]){try{SND.stopVoice();speechSynthesis.cancel();}catch(e){}return playClip(REC[text]);}
+  if(S.voice&&!quiet()&&!S.locked){const n=nm(),x=n?String(text).split(n+', you').join('You').split(', '+n).join('').split(n+', ').join('').split(' '+n).join(''):text,q=SND.say(x,{queue:o.cancel===false});if(q){try{speechSynthesis.cancel();}catch(e){}return Promise.race([q,sleep(9000)]);}}
   if(!S.voice||quiet()||!('speechSynthesis' in window))return sleep(o.quiet||350);
   return new Promise(res=>{
     let done=false;const fin=()=>{if(!done){done=true;res();}};
@@ -1413,13 +1459,13 @@ function enter(id,from){
   if(['menu','reading','math','helpers'].includes(id)){el.classList.add('in-stag');el.querySelectorAll('.door,.gcard,.menubtns>*').forEach((n,i)=>n.style.setProperty('--i',i));}
   setTimeout(()=>all.forEach(c=>el.classList.toggle(c,false)),700);
 }
-function show(id){try{speechSynthesis.cancel();}catch(e){}cur.tok++;const was=($('.screen:not([hidden])')||{}).id;$$('.screen').forEach(s=>{s.hidden=s.id!==id;});enter(id,was);$('#home').hidden=id==='menu';const bk=$('#back');bk.hidden=!((id==='play'||id==='done')&&cur.key);if(!bk.hidden){const w=GAMES[cur.key].w;bk.innerHTML=IC('back');bk.setAttribute('aria-label',w==='reading'?'Back to the reading games':(w==='math'?'Back to the number games':'Back to the helper games'));}if(id==='prizes')renderPrizes();fitAll();}
+function show(id){try{SND.stopVoice();speechSynthesis.cancel();}catch(e){}cur.tok++;const was=($('.screen:not([hidden])')||{}).id;$$('.screen').forEach(s=>{s.hidden=s.id!==id;});enter(id,was);$('#home').hidden=id==='menu';const bk=$('#back');bk.hidden=!((id==='play'||id==='done')&&cur.key);if(!bk.hidden){const w=GAMES[cur.key].w;bk.innerHTML=IC('back');bk.setAttribute('aria-label',w==='reading'?'Back to the reading games':(w==='math'?'Back to the number games':'Back to the helper games'));}if(id==='prizes')renderPrizes();fitAll();}
 function renderLevels(){$$('.lv').forEach(b=>{const w=b.dataset.world;b.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',+x.dataset.lvl===effLvl(w));const lk=!isPro()&&+x.dataset.lvl>1;x.classList.toggle('lock',lk);x.setAttribute('aria-label','Garden '+x.dataset.lvl+(lk?', locked':''));});$('#desc-'+w).textContent='Garden '+effLvl(w)+': '+DESC[w][effLvl(w)];});}
 const playStyle=()=>S.quiet?'quiet':(S.calm?'calm':'full');
 const PSNOTE={full:'Music, sparkles and prizes',calm:'No sparkles, prizes or music',quiet:'Still screen, no hearts or buzzer'};
 function renderSettings(){document.body.classList.toggle('calm',!!S.calm);document.body.classList.toggle('quiet',!!S.quiet);$('#psNote').textContent=PSNOTE[playStyle()];$('[data-set=restart]').parentNode.style.opacity=S.quiet?'.45':'';$$('.sw').forEach(b=>{const k=b.dataset.set;const on=!!S[k];b.setAttribute('aria-checked',on);b.querySelector('span').textContent=on?'ON':'OFF';});$$('.seg button').forEach(b=>{let on=false;if(b.dataset.theme)on=b.dataset.theme===S.theme;else if(b.dataset.mm)on=b.dataset.mm===S.musicMode;else if(b.dataset.art)on=b.dataset.art===S.art;else if(b.dataset.ps)on=b.dataset.ps===playStyle();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});const m=$('#mute');m.innerHTML=IC(S.mute?'muted':'speaker');m.classList.toggle('muted',S.mute);m.setAttribute('aria-pressed',S.mute);}
 function applyIcons(){$$('[data-ic]').forEach(e=>{e.innerHTML=IC(e.dataset.ic);});renderSettings();}
-function applyTheme(){const t=T();document.body.dataset.theme=S.theme;
+function applyTheme(){SND.voiceSet(S.theme==='boy'?'boy':'girl');const t=T();document.body.dataset.theme=S.theme;
   $('#ttl').textContent=t.title;$('#sub').textContent=t.sub;
   $('#hero').innerHTML=drawn()?[].concat(D().hero).map(k=>k.slice(-1)==='~'?'<span class="flip">'+ART[k.slice(0,-1)]+'</span>':k==='castle'?'<a class="egg" href="'+LMM+'" target="_blank" rel="noopener" tabindex="-1">'+ART[k]+'</a>':ART[k]).join(''):t.hero.replace('🏰','<a class="egg" href="'+LMM+'" target="_blank" rel="noopener" tabindex="-1">🏰</a>');$('#jarI').innerHTML=drawn()?ART[D().jar]:t.jar;renderAvatar();
   $$('[data-go]').forEach(b=>{const k=b.dataset.go;b.querySelector('.ico').innerHTML=drawn()?ART[D().doors[k]]:t.doors[k][0];b.querySelector('.dn').textContent=t.doors[k][1];});
@@ -1453,7 +1499,7 @@ function qConf(){const labs=[...stage().querySelectorAll('[aria-label]')].map(e=
 function nextQ(){const sb=$('#stagebox');if(sb&&cur.idx>0){sb.classList.toggle('q-in',false);void sb.offsetWidth;sb.classList.toggle('q-in',true);setTimeout(()=>sb.classList.toggle('q-in',false),400);}cur.t0=Date.now();cur.locked=false;cur.restarting=false;cur.q={wrong:0};const hist=QSIG[cur.key]||(QSIG[cur.key]=[]);let sig=null,retried=false;qWant=false;
   stage().innerHTML='';GAMES[cur.key].make(effLvl(GAMES[cur.key].w),cur.tok);sig=qSig();
   for(let t=0;t<8&&sig!==null&&(hist.includes(sig)||qConf());t++){
-    retried=true;try{speechSynthesis.cancel();}catch(e){}cur.tok++;qTry=true;qWant=false;stage().innerHTML='';
+    retried=true;try{SND.stopVoice();speechSynthesis.cancel();}catch(e){}cur.tok++;qTry=true;qWant=false;stage().innerHTML='';
     try{GAMES[cur.key].make(effLvl(GAMES[cur.key].w),cur.tok);}finally{qTry=false;}sig=qSig();}
   if(sig!==null){hist.push(sig);if(hist.length>40)hist.shift();}
   if(retried&&qWant&&cur.say)say(cur.say);}
@@ -1558,21 +1604,21 @@ stars:{w:'reading',make(L,tok){
   const nOpt=L>=4?4:3;let big,item,phrase,prompt,spoken,opts;
   const useEnd=L>=4&&Math.random()<.45;
   if(useEnd){
-    const pool=words().filter(w=>w.L<=L&&w.L>=3&&!VT.includes(w.t[w.t.length-1])&&SND[w.t[w.t.length-1]]);const w=fresh(pool,x=>x.word,'stars-end');cur.last=w.word;
+    const pool=words().filter(w=>w.L<=L&&w.L>=3&&!VT.includes(w.t[w.t.length-1])&&SNDWORDS[w.t[w.t.length-1]]);const w=fresh(pool,x=>x.word,'stars-end');cur.last=w.word;
     const t=w.t[w.t.length-1];
     const seen=new Set([snd(t)]),others=[];
     shuffle(pool).forEach(x=>{const e=snd(x.t[x.t.length-1]);if(others.length<nOpt-1&&!seen.has(e)&&x.pic!==w.pic){seen.add(e);others.push(x);}});
     opts=shuffle([w,...others]).map(x=>({html:named(P(x.pic),x.word,L),label:x.word,ok:x===w}));
-    big=t;phrase=SND[t]+' at the end, '+w.word;prompt='Which one ends with this sound?';spoken='Which one ends with '+SND[t]+'?';
+    big=t;phrase=SNDWORDS[t]+' at the end, '+w.word;prompt='Which one ends with this sound?';spoken='Which one ends with '+SNDWORDS[t]+'?';
   }else{
     const letters=LET[L].filter(l=>pics().some(p=>p[0]===l));const t=fresh(letters,x=>x,'stars-l');cur.last=t;
     item=fresh(pics().filter(p=>p[0]===t),p=>p[1],'stars-p');
     const seen=new Set([snd(t)]),others=[];
     shuffle(pics().filter(p=>letters.includes(p[0]))).forEach(p=>{if(others.length<nOpt-1&&!seen.has(snd(p[0]))){seen.add(snd(p[0]));others.push(p);}});
     opts=shuffle([item,...others]).map(p=>({html:named(P(p[1]),p[2],L),label:p[2],ok:p===item}));
-    big=t;phrase=SND[t]+', '+item[2];prompt='Which one starts with this sound?';spoken='Which one starts with '+SND[t]+'?';
+    big=t;phrase=SNDWORDS[t]+', '+item[2];prompt='Which one starts with this sound?';spoken='Which one starts with '+SNDWORDS[t]+'?';
   }
-  const bl=el('button','bigletter '+tokCls(big)+(big.length>1?' two':''),big);bl.setAttribute('aria-label','Hear the sound');bl.onclick=()=>{sfx.pop();say(SND[big],{rate:.7});};
+  const bl=el('button','bigletter '+tokCls(big)+(big.length>1?' two':''),big);bl.setAttribute('aria-label','Hear the sound');bl.onclick=()=>{sfx.pop();say(SNDWORDS[big],{rate:.7});};
   const ch=el('div','choices');
   opts.forEach(o=>{const b=el('button','choice',o.html);b.setAttribute('aria-label',o.label);b.onclick=()=>{if(cur.locked)return;if(o.ok)win(b,phrase);else slip(b);};ch.appendChild(b);});
   stage().append(bl,ch);setPrompt(prompt,spoken);
@@ -1592,10 +1638,10 @@ spell:{w:'reading',make(L,tok){
       if(l===toks[pos]){
         const s=sl[pos];s.textContent=l;s.classList.add(tokCls(l));b.disabled=true;b.classList.remove('hint');pos++;sfx.pop();
         const rc=s.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,3,.3);
-        if(pos<n){say(SND[l],{rate:.7});}
+        if(pos<n){say(SNDWORDS[l],{rate:.7});}
         else{
           cur.locked=true;
-          for(let i=0;i<n;i++){sl[i].classList.remove('lit');void sl[i].offsetWidth;sl[i].classList.add('lit');await say(SND[toks[i]],{rate:.65,cancel:i===0});if(tok!==cur.tok)return;}
+          for(let i=0;i<n;i++){sl[i].classList.remove('lit');void sl[i].offsetWidth;sl[i].classList.add('lit');await say(SNDWORDS[toks[i]],{rate:.65,cancel:i===0});if(tok!==cur.tok)return;}
           await say(w.word,{rate:.8,cancel:false});if(tok!==cur.tok)return;
           $('#prompt').textContent=T().castP;cur.say=T().castP;
           const wd=el('button','wand',WANDI());wd.setAttribute('aria-label','Finish the word');
@@ -1623,7 +1669,7 @@ wizard:{w:'reading',make(L,tok){
     stage().append(pc,wc);setPrompt('Which word matches the picture?','Which word matches the picture?');return;
   }
   const card=el('button','wordcard'+(w.word.length>=4?' long':''),w.t.map(t=>'<b class="'+tokCls(t)+'">'+t+'</b>').join(''));card.setAttribute('aria-label','Hear the word sounded out');
-  card.onclick=async()=>{const bs=[...card.querySelectorAll('b')];for(let i=0;i<bs.length;i++){bs[i].classList.remove('lit');void bs[i].offsetWidth;bs[i].classList.add('lit');await say(SND[w.t[i]],{rate:.65,cancel:i===0});if(tok!==cur.tok)return;}await say(w.word,{rate:.8,cancel:false});};
+  card.onclick=async()=>{const bs=[...card.querySelectorAll('b')];for(let i=0;i<bs.length;i++){bs[i].classList.remove('lit');void bs[i].offsetWidth;bs[i].classList.add('lit');await say(SNDWORDS[w.t[i]],{rate:.65,cancel:i===0});if(tok!==cur.tok)return;}await say(w.word,{rate:.8,cancel:false});};
   const ch=el('div','choices');
   opts.forEach(o=>{const b=el('button','choice',P(o.pic));b.setAttribute('aria-label',o.word);b.onclick=()=>{if(cur.locked)return;if(o===w)win(b,w.word);else slip(b);};ch.appendChild(b);});
   stage().append(card,ch);
@@ -1737,7 +1783,7 @@ async function recLoad(){try{recDB=await idb();const all=await new Promise(res=>
 async function recSave(k,blob){REC[k]=blob;try{if(!recDB)recDB=await idb();recDB.transaction('clips','readwrite').objectStore('clips').put({k,blob});}catch(e){}}
 async function recDel(k){delete REC[k];try{if(!recDB)recDB=await idb();recDB.transaction('clips','readwrite').objectStore('clips').delete(k);}catch(e){}}
 function playClip(blob){return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res();}};try{const a=new Audio(URL.createObjectURL(blob));a.onended=fin;a.onerror=fin;const p=a.play();if(p&&p.catch)p.catch(fin);setTimeout(fin,4500);}catch(e){fin();}});}
-const SOUNDKEYS=(()=>{const m={};Object.keys(SND).forEach(t=>{(m[SND[t]]=m[SND[t]]||[]).push(t);});return Object.entries(m);})();
+const SOUNDKEYS=(()=>{const m={};Object.keys(SNDWORDS).forEach(t=>{(m[SNDWORDS[t]]=m[SNDWORDS[t]]||[]).push(t);});return Object.entries(m);})();
 let recTab='sounds',recSel=null,mrec=null,mstream=null;
 const recItems=()=>recTab==='sounds'?SOUNDKEYS.map(([k,ts])=>({k,label:ts.join(' ')})):NW.map((n,i)=>({k:n,label:String(i)}));
 function renderRec(){
@@ -1765,7 +1811,7 @@ async function recStart(){
     setTimeout(()=>{if(mrec&&mrec.state==='recording')mrec.stop();},3500);
   }catch(e){mrec=null;msg.textContent='The microphone is not available in this window. Open the game in your own browser tab and allow the microphone.';}
 }
-$('#openRec').onclick=()=>{$('#settings').hidden=true;unlock();recLoad().then(renderRec);show('voice');renderRec();};
+$('#openRec').onclick=()=>leaveSet(()=>{unlock();recLoad().then(renderRec);show('voice');renderRec();});
 $('#recDone').onclick=()=>{if(mrec&&mrec.state==='recording')mrec.stop();show('menu');};
 $$('#recTabs button').forEach(b=>b.onclick=()=>{if(mrec)return;recTab=b.dataset.tab;recSel=null;renderRec();});
 $('#recGo').onclick=()=>{unlock();if(mrec&&mrec.state==='recording')mrec.stop();else recStart();};
@@ -1831,7 +1877,7 @@ ispy:{w:'reading',make(L,tok){
   const pool=words().filter(w=>w.L<=L);
   const get=(w,m)=>{const t=w.t;
     if(m==='begin')return(INITSET.has(t[0])&&w.word!=='gem')?t[0]:null;
-    if(m==='end'){const e=t[t.length-1];return(!VT.includes(e)&&SND[e])?e:null;}
+    if(m==='end'){const e=t[t.length-1];return(!VT.includes(e)&&SNDWORDS[e])?e:null;}
     return(t.length===3&&t[1].length===1&&VOW.includes(t[1])&&t[0].length<=2&&!VT.includes(t[2]))?t[1]:null;};
   let mode=pick(modes),cands=pool.filter(w=>get(w,mode));
   if(new Set(cands.map(w=>snd(get(w,mode)))).size<4){mode='begin';cands=pool.filter(w=>get(w,mode));}
@@ -2104,9 +2150,9 @@ $('#back').onclick=()=>{if(!cur.key)return;const w=GAMES[cur.key].w;renderLevels
 $('#toMenu').onclick=()=>{show('menu');};
 $('#jar').onclick=()=>{sfx.pop();show('prizes');};
 $('#again').onclick=()=>{startGame(cur.key);};
-$('#mute').onclick=()=>{S.mute=!S.mute;renderSettings();save();unlock();if(S.mute){try{speechSynthesis.cancel();}catch(e){}stopMusic();}else{musicSync();sfx.pop();}};
-$('#gear').onclick=()=>{$('#settings').hidden=false;renderSettings();stopLabel();fitAll();};
-$('#closeSet').onclick=()=>{$('#settings').hidden=true;};
+$('#mute').onclick=()=>{S.mute=!S.mute;renderSettings();save();unlock();if(S.mute){try{SND.stopVoice();speechSynthesis.cancel();}catch(e){}stopMusic();}else{musicSync();sfx.pop();}};
+$('#gear').onclick=()=>{$('#settings').hidden=false;renderSettings();stopReset();fitAll();};
+$('#closeSet').onclick=()=>leaveSet();
 /* ---------- parent account: email and password (Supabase functions, see supabase/) ---------- */
 const SB={url:'https://szsgxlbvleviuzobhuty.supabase.co',key:'sb_publishable_yGGdqiyY8HFbquC5b6KgDg_TqmmiclU'};
 async function rpc(fn,args){
@@ -2380,15 +2426,31 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventLi
 });}
 
 /* ---------- auto stop: a parent sets minutes, the game closes when time is up ---------- */
-function stopLabel(){const m=+S.stopMin||0,r=$('#stopR');if(!r)return;r.value=m;r.style.setProperty('--p',(m/60*100)+'%');
-  $('#stopVal').textContent=m?m+' min':'Off';
+const STOPMAX=30;
+let stopDraft=0,stopOpen=false; /* the slider only holds a draft until a grown-up confirms it. stopOpen: a grown-up passed the gate to change a running timer */
+const stopLocked=()=>!!S.stopEnd&&!stopOpen;
+function stopLabel(){const r=$('#stopR');if(!r)return;const run=stopLocked(),m=run?(+S.stopMin||0):stopDraft;
   const left=S.stopEnd?Math.max(0,Math.ceil((S.stopEnd-Date.now())/60000)):0;
-  $('#stopNote').textContent=m?(S.stopEnd?'Stops at '+new Date(S.stopEnd).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' ('+left+' min left).':'Starts when you close Settings.'):'Slide to set a time limit.';}
+  r.value=m;r.style.setProperty('--p',(m/STOPMAX*100)+'%');$('#stopPick').hidden=run;$('#stopEdit').hidden=!run;
+  $$('.stticks button').forEach(b=>b.classList.toggle('on',+b.dataset.t===m));
+  $('#stopVal').textContent=run?left+' min left':m?m+' min':'Off';
+  $('#stopNote').textContent=run?'Locked. Stops at '+new Date(S.stopEnd).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':m?'Tap Done to start and lock it.':stopOpen?'Tap Done to turn the timer off.':'Slide to set a time limit.';}
+/* opening Settings always starts from what is really set */
+function stopReset(){stopOpen=false;stopDraft=0;stopLabel();}
+/* every way out of Settings comes through here, so a new time is always confirmed and then locked */
+function leaveSet(then){
+  const go=()=>{$('#stopM').hidden=true;$('#settings').hidden=true;stopReset();if(then)then();};
+  if(!stopLocked()&&stopDraft>0){
+    $('#stopQ').textContent='Start a '+stopDraft+' minute timer?';$('#stopM').hidden=false;
+    $('#stopGo').onclick=()=>{S.stopMin=stopDraft;stopArm();go();};$('#stopBack').onclick=()=>{$('#stopM').hidden=true;};return;}
+  if(stopOpen)stopClear();
+  go();
+}
 function timeUp(){
   if(S.locked&&!$('#timeUp').hidden)return;
   if(!S.locked||!S.lockedAt)S.lockedAt=S.stopEnd&&S.stopEnd<Date.now()?S.stopEnd:Date.now();
-  S.locked=true;S.stopEnd=0;S.stopMin=0;save();stopLabel();
-  try{speechSynthesis.cancel();}catch(e){}stopMusic();cur.tok++;
+  S.locked=true;S.stopEnd=0;S.stopMin=0;stopOpen=false;stopDraft=0;$('#stopM').hidden=true;save();stopLabel();
+  try{SND.stopVoice();speechSynthesis.cancel();}catch(e){}stopMusic();cur.tok++;
   try{if(ac&&ac.state==='running')ac.suspend();}catch(e){}
   $('#settings').hidden=true;$('#prize').hidden=true;
   $('#tuE').innerHTML=IC('moon')||'';if(!$('#tuE').innerHTML)$('#tuE').textContent='🌙';
@@ -2402,21 +2464,22 @@ function stopClear(){S.stopMin=0;S.stopEnd=0;save();stopLabel();}
 function autoFree(){S.locked=false;S.lockedAt=0;$('#timeUp').hidden=true;stopArm();unlock();fitAll();}
 function stopTick(){if(lockStale()){autoFree();return;}if(S.locked||!S.stopEnd)return;if(Date.now()>=S.stopEnd){if(Date.now()-S.stopEnd>HOUR)stopClear();else timeUp();}else if(!$('#settings').hidden)stopLabel();}
 function stopArm(){if(+S.stopMin>0&&!S.locked)S.stopEnd=Date.now()+S.stopMin*60000;else S.stopEnd=0;save();stopLabel();}
-$('#stopR').addEventListener('input',()=>{
-  const r=$('#stopR'),v=+r.value;
-  S.stopMin=v;stopArm();});
-$('#tuMore').onclick=()=>{gateAsk(()=>{S.locked=false;S.lockedAt=0;$('#timeUp').hidden=true;stopArm();unlock();$('#settings').hidden=false;renderSettings();stopLabel();fitAll();});};
+const stopSet=v=>{if(stopLocked())return;stopDraft=v;stopLabel();};
+$('#stopR').addEventListener('input',()=>stopSet(+$('#stopR').value));
+$$('.stticks button').forEach(b=>b.onclick=()=>stopSet(+b.dataset.t));
+$('#stopEdit').onclick=()=>gateAsk(()=>{stopOpen=true;stopDraft=Math.min(STOPMAX,+S.stopMin||0);stopLabel();fitAll();});
+$('#tuMore').onclick=()=>{gateAsk(()=>{S.locked=false;S.lockedAt=0;$('#timeUp').hidden=true;stopClear();unlock();$('#settings').hidden=false;renderSettings();stopReset();fitAll();});};
 setInterval(stopTick,1000);
-$('#caseBtn').onclick=()=>{sfx.pop();$('#settings').hidden=true;show('prizes');};
+$('#caseBtn').onclick=()=>{sfx.pop();leaveSet(()=>show('prizes'));};
 $('#grownBtn').onclick=()=>{sfx.pop();$('#grownM').hidden=false;};
 $('#grownClose').onclick=()=>{$('#grownM').hidden=true;};
 $('#grownM').addEventListener('click',e=>{if(e.target.id==='grownM')$('#grownM').hidden=true;});
-$('#settings').addEventListener('click',e=>{if(e.target.id==='settings')$('#settings').hidden=true;});
+$('#settings').addEventListener('click',e=>{if(e.target.id==='settings')leaveSet();});
 $$('.sw').forEach(b=>b.onclick=()=>{const k=b.dataset.set;
   S[k]=!S[k];
   renderSettings();save();
   if(k==='music'){unlock();if(S.music)musicSync();else stopMusic();}
-  if(k==='voice'){if(S.voice)say('Hello!');else{try{speechSynthesis.cancel();}catch(e){}}}
+  if(k==='voice'){if(S.voice)say('Hello!');else{try{SND.stopVoice();speechSynthesis.cancel();}catch(e){}}}
   if(k==='sound'&&S.sound){unlock();sfx.pop();}
   if(k==='restart'&&!$('#play').hidden)renderHearts();
   });

@@ -2,13 +2,14 @@
    and still works on a weak or missing connection. With a connection, pages and files always come from the
    network, so a new release shows up on the next visit. With none, the saved copy opens. Calls to other sites (saving, plans) are untouched.
    Bump CACHE with each release that changes files, so old copies are dropped. */
-const CACHE = 'sparkle-v26';
+const CACHE = 'sparkle-v27';
 const FILES = [
   './', 'index.html', 'terms.html', 'privacy.html', 'legal.css', 'legal.js', 'art-extra.js', 'legacy.js', 'manifest.webmanifest',
   'fonts/fonts.css',
   'fonts/andika-latin-400-normal.woff2', 'fonts/andika-latin-700-normal.woff2',
   'fonts/fredoka-latin-400-normal.woff2', 'fonts/fredoka-latin-500-normal.woff2',
   'fonts/fredoka-latin-600-normal.woff2', 'fonts/fredoka-latin-700-normal.woff2',
+  'snd/sfx.mp3', 'snd/voice-girl.mp3', 'snd/voice-boy.mp3',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
 ];
 self.addEventListener('install', e => {

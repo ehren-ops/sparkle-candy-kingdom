@@ -24,7 +24,7 @@ Open `index.html` in any modern browser, or visit the GitHub Pages link once it 
 
 ## Auto stop
 
-Settings has an Auto stop slider, 0 to 60 minutes in 10 minute steps with a notch every 5. 0 is off. When time is up the game shows an "All done for today!" screen and stays locked, even after a reload, until a grown-up answers the multiplication question under "Grown-ups: more time", or until an hour has passed since time ran out. The slider goes back to Off after each use. A web page cannot close its own tab, so the lock screen does the stopping.
+Settings has an Auto stop slider, 0 to 30 minutes in 5 minute steps. 0 is off. Closing Settings with a new time asks "Start a 15 minute timer?". Once started it is locked, even after a reload: the slider is hidden and "Grown-ups: change time" asks the multiplication question first. When time is up the game shows an "All done for today!" screen and stays locked until a grown-up answers under "Grown-ups: more time", or an hour has passed.
 
 ## Clear pictures
 
@@ -51,3 +51,7 @@ Settings, Play style: Full, Calm, Quiet. Quiet includes everything Calm turns of
 ## Pictures
 
 Every picture now uses one look (Style A: thin plum outline, small white highlights). They all live in `art-extra.js` (about 200 drawings, plain shapes; `index.html` adds the outline and overrides the older shapes still left in `ART`). To add a picture, add it to `art-extra.js`, map its emoji in `E2A` (or use `svg:name` in a word list when no emoji exists), and bump `CACHE` in `sw.js`. With drawn pictures on, a word or sound only appears if it has a drawing; with emoji on, words with no emoji show the drawing instead. Three letter words: 75 (was 56), all with drawings.
+
+## Voices and sound
+
+Recorded voices are in snd/: voice-girl.mp3 (a warm princess, also used by Mix) and voice-boy.mp3 (dad). Settings, Voice turns them on. Lines were made with ElevenLabs; the short picture meanings with Kokoro (Apache 2.0). Sentences are put together from recorded pieces, with the device voice as a fallback for anything new. Music and effects are public domain or CC0.
